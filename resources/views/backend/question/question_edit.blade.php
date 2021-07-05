@@ -1,0 +1,148 @@
+@extends('backend.layouts.admin')
+@section('css')
+    <style>
+        .col-md-11,.col-md-1 {
+            padding-left: 0px;
+            margin-top: 10px;
+        }
+    </style>
+@endsection
+@section('js')
+@endsection
+@section('content')
+    <form action="{{ URL('/followup/question/edit') }}" method="post" class="form_single">
+        <div class="box">
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>所属医院：</label>
+                            <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
+                                <option value="">请选择医院</option>
+                                @foreach($hospitals as $hospital)
+                                    <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>题型分类：</label>
+                            <select name="type" id="type" class="form-control" data-rule="required">
+                                <option disabled value="" selected>请选择题型</option>
+                                @foreach($type_array as $key => $type)
+                                    <option value="{{$key}}" @if($info['type'] == $key) selected @endif>{{$type}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>疾病分类：</label>
+                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
+                                @if($hospital_id || $info['hospital_id'])
+                                    @foreach($disease_list as $key => $val)
+                                        <option value="{{$key}}">{{$val['dict_name']}}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+                    </div>
+                    <script type="text/javascript">
+                        $("#hospital_id").select2();
+                        $("#disease_id").select2();
+                        var disease_id ='{{$info['disease_id']}}';
+                        $("#disease_id").val(disease_id.split(',')).trigger('change');
+                    </script>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>题目：</label>
+                            <input class="form-control" name="question" placeholder="请输入题目" value="{{ $info['question'] }}" type="text" data-rule="required">
+                        </div>
+                    </div>
+
+                    <div class="col-md-10 value" @if($info['type'] == 3) hidden @endif>
+                        <div class="form-group">
+                            <label>选项：</label>
+                            <a class="btn btn-sm add" style="float:right;"><i class="fa fa-plus"></i> 新 增</a>
+                        </div>
+                        @if(count($info['value']) > 0)
+                            @foreach($info['value'] as $val)
+                                <div class="value-item">
+                                    <div class="col-md-11" style="padding-left: 0px;">
+                                        <input class="form-control" name="value[]" placeholder="请输入选项" value="{{$val}}" type="text">
+                                    </div>
+                                    <div class="col-md-1">
+                                        <a class="btn del"><i class="fa fa-trash-o"></i> 删 除</a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <input type="hidden" name="id" value="{{$info['id']}}"/>
+                <input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
+                <button  type="submit" class="btn ladda-button ajax-post" data-style="slide-up" target-form="form_single">
+                    <span class="ladda-label">确 定</span>
+                </button>
+
+                <a class="btn" onclick="javascript:history.back(-1);return false;"> 返 回</a>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        $("#hospital_id").change(function() {
+            var hospital_id = $("#hospital_id").val();
+            if (hospital_id=='' || hospital_id == undefined){
+                $("#disease_id").find("option").remove();
+                $('#disease_id').attr('disabled','disabled')
+            }else {
+                $('#disease_id').removeAttr('disabled');
+                $.ajax({
+                    url: "/followup/question/getDisease",
+                    type: "post",
+                    data: {hospital_id: hospital_id},
+                    success: function (data) {
+                        $("#disease_id").empty();
+                        $("#disease_id").select2({
+                            data: data,
+                            placeholder:'请选择疾病',//默认文字提示
+                            language: "zh-CN",//汉化
+                            allowClear: true//允许清空
+                        })
+                    }
+                });
+            }
+        });
+
+        $(".del").click(function(){
+            $(this).parent().parent().remove();
+        });
+        $('.add').click(function () {
+            var html = '<div class="value-item"><div class="col-md-11" style="padding-left: 0px;">\n' +
+                '<input class="form-control" name="value[]" placeholder="请输入选项" value="" type="text">\n' +
+                '</div>\n' +
+                '<div class="col-md-1">\n' +
+                '<a class="btn del"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                '</div></div>'
+            $(".value").append(html).find(".del").click(function(){
+                $(this).parent().parent().remove();
+                $('.add').show();
+            });
+        });
+        $(document).ready(function() {
+            $("#type").change(function () {
+                if ($(this).children('option:selected').val() != 3){
+                    $('.value').show();
+                }else {
+                    $('.value').hide();
+                    $('.value-item').remove();
+                }
+            });
+        });
+    </script>
+
+@endsection

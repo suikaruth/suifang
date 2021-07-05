@@ -1,0 +1,123 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: 葛灬先生
+ * Date: 2018/11/23
+ * Time: 13:52
+ */
+
+namespace App\Http\Controllers\Followup;
+
+
+use App\Http\Controllers\BackendController;
+use App\Http\Logic\DictLogic;
+use App\Http\Logic\QuestionLogic;
+use App\Http\Models\Question;
+use Illuminate\Http\Request;
+
+class QuestionController extends BackendController
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->logic = new QuestionLogic();
+        $this->model = new Question();
+        $this->dictLogic = new DictLogic();
+    }
+
+    /**
+     * 列表
+     */
+    public function index(Request $request)
+    {
+        $where = [];
+        $question = $request->input('question');
+        if ($question)
+            $where[] = ['question','like','%'.$question.'%'];
+        $type = $request->input('type');
+        if ($type){
+            $where['type'] = $type;
+        }
+
+        $type_array = $this->model->mp_type;
+        $this->assign('type_array',$type_array);
+        $hospital_id = $request->input('hospital_id');
+        if ($hospital_id){
+            $this->assign('hospital_id',$hospital_id);
+            $where['hospital_id'] = $hospital_id;
+            $list = $this->logic->getList($where);
+        }elseif ($this->hospital_id){
+            $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
+            $list = $this->logic->getList($where,'',$whereIn);
+        }else{
+            $list = $this->logic->getList($where);
+        }
+
+        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+        $this->assign('disease_list',$disease_list);
+
+        foreach ($list as $key => $val){
+            $list[$key]['type'] = $type_array[$val['type']];
+            $disease_id = explode(',',$val['disease_id']);
+            $disease = [];
+            foreach ($disease_id as $ke => $va){
+                $disease[] = $disease_list[$va]['dict_name'];
+            }
+            $list[$key]['disease'] = implode(',',$disease);
+        }
+        $list->appends($_GET);
+        $this->assign('list',$list);
+
+        return view('backend.question.question_index');
+    }
+
+    /**
+     * 编辑、添加
+     */
+    public function edit(Request $request, $id = 0){
+        if($this->isPost()){
+            $post = $request->all();
+            if ($post['type'] != 3) {
+                if (array_key_exists('value', $post) && !empty($post['value'])) {
+                    $post['value'] = array_filter($post['value']);
+                    $post['value'] = implode(',', $post['value']);
+                    if (empty($post['value'])){
+                        $msg['msg'] = '选项值至少存在一项内容';
+                        return $this->ajaxReturn($msg);
+                    }
+                }else{
+                    $msg['msg'] = '选项值至少存在一项内容';
+                    return $this->ajaxReturn($msg);
+                }
+            }else
+                $post['value'] = '';
+            $post['disease_id'] = implode(',',$post['disease_id']);
+            $msg = $this->logic->edit($post);
+            $msg['url'] = '/followup/question/index';
+            return $this->ajaxReturnWithQuery($msg);
+        }
+        $info = $this->logic->getInfo($id);
+        $info['value'] = explode(',',$info['value']);
+        $this->assign('info', $info);
+        $type_array = $this->model->mp_type;
+        $this->assign('type_array',$type_array);
+        if (!empty($info)){
+            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1);
+        }else{
+            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+        }
+        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+        $this->assign('disease_list',$disease_list);
+        return view('backend.question.question_edit');
+    }
+
+    public function detail(Request $request){
+        $id = $request->input('id');
+        $info = $this->logic->getInfo($id);
+        $info['value'] = explode(',',$info['value']);
+        $this->assign('info', $info);
+        return view('backend.question.question_detail');
+    }
+
+}

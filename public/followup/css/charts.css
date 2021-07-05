@@ -1,0 +1,223 @@
+@charset "utf-8";
+/*********************************************
+* CSS Document for 统计
+* Start Time 2017-11-16
+* Author : hex
+**********************************************/
+* {
+    margin: 0;
+    padding: 0;
+}
+
+h5 {
+    color: #666;
+    font-weight: bold;
+    margin: 0 auto;
+    font-size: 16px
+}
+
+label{
+    font-weight: normal;
+}
+
+.pl0{
+    padding-left: 0;
+}
+
+.p15 {
+    padding: 15px;
+}
+
+.pb0{
+    padding-bottom: 0;
+}
+.mt10{
+  margin-top: 10px;
+}
+
+.box {
+    background-color: transparent;
+}
+
+.box-header, .box-content{
+    background:#fff;
+    box-shadow: 0 0 5px #888;
+}
+
+.charts-top {
+    width: 100%;
+    margin: 10px auto;
+    list-style: none;
+}
+
+.charts-top li {
+    float: left;
+    width: 285px;
+    height: 115px;
+    border-radius: 5px;
+}
+
+.charts-top li:first-child {
+    background: #7c88cc;
+    margin-right: 10px;
+}
+
+.charts-top li:nth-child(2) {
+    background: #5d6977;
+    margin-right: 10px;
+}
+
+.charts-top li:nth-child(3) {
+    background: #7c88cc;
+    margin-right: 10px;
+}
+
+.charts-top li:last-child {
+    background: #fff;
+    border: 1px solid #f0f1f9;
+}
+
+.charts-top li > div {
+    width: 100%;
+}
+
+.charts-top li:first-child > div, .charts-top li:nth-child(2) > div,.charts-top li:nth-child(3) > div{
+    height:50px;
+    margin: 32px auto;
+}
+
+.charts-top li > div div {
+    float: left;
+    height: 100%;
+}
+
+.charts-top li > div div:first-child {
+    width: 50px;
+    margin-left: 5px;
+    border-radius: 50%;
+}
+
+.charts-top li > div div:first-child img {
+    display: block;
+    margin: 9px auto 0 auto;
+}
+
+.charts-top li > div div:nth-child(2) {
+    margin-left: 8px;
+    color: #fff;
+}
+
+.charts-top li > div div:nth-child(2) p {
+    height: 25px;
+    line-height: 25px;
+    margin: 0;
+}
+
+.charts-top li > div div:nth-child(2) b {
+    font-size: 19px
+}
+
+.charts-top li > div div:nth-child(3) {
+    width: 50px;
+    margin-left: 5px;
+    border-radius: 50%;
+}
+
+.charts-top li > div div:nth-child(3) img {
+    display: block;
+    margin: 9px auto 0 auto;
+}
+
+.charts-icon1 {
+    background-color: #7580bd;
+}
+
+.charts-icon2 {
+    background-color: #596470;
+}
+
+.charts-num-up {
+    color: #93d36e;
+    margin-right: 8px;
+}
+
+.charts-num-down {
+    color: #f23e30;
+    margin-right: 8px;
+}
+
+.triangle {
+    font-size: 0;
+    line-height: 0;
+    vertical-align: middle;
+    margin-left: 30px;
+    margin-right: 5px;
+}
+
+.triangle-up {
+    border-color: #93d36e;
+    border-width: 4px;
+    border-top-width: 0;
+    border-style: dashed;
+    border-bottom-style: solid;
+    border-left-color: transparent;
+    border-right-color: transparent;
+}
+
+.triangle-down {
+    border-color: #f23e30;
+    border-width: 4px;
+    border-bottom-width: 0;
+    border-style: dashed;
+    border-top-style: solid;
+    border-left-color: transparent;
+    border-right-color: transparent;
+}
+
+.charts-top li:nth-child(4) div:first-child {
+    width: 90%;
+    height: 55px;
+    margin: 15px auto 5px auto;
+}
+
+.charts-top li:nth-child(4) div:first-child p {
+    margin: 0;
+}
+
+.charts-top li:nth-child(4) div:first-child p:nth-child(3) {
+    font-size: 28px;
+}
+
+.charts-top li:nth-child(4) div:nth-child(3) {
+    width: 100%;
+    height: 38px;
+}
+
+.charts-top li:nth-child(4) div:nth-child(3) img {
+    width: 100%;
+    height: 100%;
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+}
+
+.box-content>div{
+    margin-top: 15px;
+}
+
+.box-charts{
+    width: 78%;
+    height:330px;
+}
+
+.form-group{
+    font-weight: 200;
+    color: #ccc;
+}
+
+.nav-pills>li>a {
+    color: #2196f3!important;
+}
+
+.nav-pills>li.active>a{
+    color: #fff!important;
+}

@@ -1,0 +1,14 @@
+</section>
+<!-- /.content -->
+</div>
+<!-- /.content-wrapper -->
+
+<footer class="main-footer">
+    <div class="pull-right hidden-xs">
+        <b>版本号</b> 1.0.0
+    </div>
+    <strong>
+        版权©2014 - 2018  .
+    </strong>
+    保留所有权利。
+</footer>

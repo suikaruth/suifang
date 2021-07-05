@@ -1,0 +1,45 @@
+@charset "utf-8";
+/*********************************************
+* CSS Document for 搜索样式
+* Start Time 2017-09-05
+* Author : hex
+**********************************************/
+/*基础样式*/
+.searchbar {
+    position: relative;
+}
+.input-group {
+    width:73px;
+    display: inline-table;
+    vertical-align: middle;
+}
+.input-group .input-group-addon {
+    border-top-left-radius: 5px  !important;
+    border-bottom-left-radius: 5px  !important;
+}
+.input-group .form-control {
+    border-radius: 5px !important;
+}
+.input-group input{
+    min-width: 200px !important;
+}
+.input-group select{
+    min-width: 200px !important;
+}
+.select2-container .select2-selection--single {
+    height: 34px !important;
+    line-height: 34px !important;
+}
+.select2-container--default .select2-selection--single {
+    border: 1px solid #d2d6de !important;
+    border-top-left-radius: 0px !important;
+    border-top-right-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
+    border-bottom-left-radius: 0px !important;
+}
+.select2-dropdown {
+    border: 1px solid #d2d6de !important;
+}
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border: 1px solid #d2d6de !important;
+}

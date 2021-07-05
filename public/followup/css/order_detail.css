@@ -1,0 +1,261 @@
+@charset "utf-8";
+/*********************************************
+* CSS Document for 订单详情
+* Start Time 2017-09-08
+* Author : hex
+**********************************************/
+.main {
+    width: 92%;
+    margin: 0 auto;
+}
+
+.dn{
+    display: none;
+}
+
+.fl{
+    float: left;
+}
+
+.fr{
+    float:right;
+}
+.clr {
+    clear: both;
+}
+
+.line-group {
+    margin-bottom: 40px;
+}
+
+.bl5 {
+    border-left: 5px solid #3e50b4;
+    padding-left: 10px;
+}
+
+table > tbody > tr > td:nth-child(odd) {
+    width: 11%;
+    background: #f7f8fc;
+}
+
+table > tbody > tr > td:nth-child(even) {
+    width: 22%;
+}
+
+.box-footer {
+    margin-bottom: 40px;
+    text-align: left;
+}
+
+.layui-layer-dialog .layui-layer-content {
+    padding: 40px;
+    font-size: 16px;
+}
+
+.layui-layer-dialog .layui-layer-content, .layui-layer-btn {
+    text-align: center;
+}
+
+.layui-layer-dialog {
+    min-width: 280px;
+    min-height: 160px;
+}
+
+.layui-layer-btn a {
+    height: 35px;
+    line-height: 35px;
+    padding: 0 25px;
+}
+
+.form-horizontal .form-group {
+    width: 95%;
+    margin: 0 auto;
+    padding-top: 25px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid #ddd;
+}
+
+.select2-dropdown {
+    z-index: 30000000;
+}
+
+.select2-container {
+    width: 220px !important;
+}
+
+.select2-container .select2-selection--single {
+    height: 34px;
+    line-height: 34px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 34px;
+}
+
+.special > img {
+    max-width: 120px;
+    max-height: 120px;
+}
+
+/* 状态轴 */
+.ml1{
+    margin-left: 1%;
+}
+.ml5{
+    margin-left: 5%;
+}
+.ml8{
+    margin-left: 8%;
+}
+.ml15{
+    margin-left: 15%;
+}
+.ml22{
+    margin-left: 22%;
+}
+.ml29{
+    margin-left: 29%;
+}
+.ml36{
+    margin-left: 36%;
+}
+.status-bar {
+    position: relative;
+    width: 100%;
+    margin: 30px auto;
+    text-align: center;
+}
+.status-mid {
+    overflow: hidden;
+    counter-reset: step;
+    padding: 0;
+}
+
+.status-mid li {
+     position: relative;
+     float: left;
+     list-style-type: none;
+     width: 14%;
+     color: #60be29;
+     font-size: 16px;
+     text-transform: uppercase;
+}
+.status-mid li:after {
+    content: counter(step);
+    counter-increment: step;
+    display: block;
+    width: 28px;
+    line-height: 28px;
+    font-size: 14px;
+    color: #fdfefc;
+    background: #eff9ea;
+    border-radius: 50%;
+    -moz-box-shadow:0 0 10px #def1d2;
+    -webkit-box-shadow:0 0 10px #def1d2;
+    box-shadow:0 0 10px #def1d2;
+    margin: 5px auto;
+}
+
+.status-mid li:before {
+    content: '';
+    width: 100%;
+    height: 6px;
+    background: #eff9ea;
+    position: absolute;
+    left: -50%;
+    top: 38px;
+    z-index: -1;
+}
+.status-mid li:first-child:before {
+    content: none;
+}
+
+.status-mid li.active:before, .status-mid li.active:after{
+    background: #60be29;
+    color: #fff;
+}
+.intro-list{
+    float: left;
+    width: 100%;
+    text-align: left;
+    padding-bottom: 30px;
+}
+.intro-list-last .intro-list{
+    padding-bottom: 0px;
+}
+
+.intro-list>span{
+    float: left;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    font-size: 18px;
+    color: #fff;
+    display: block;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: #ddd;
+    margin-top: 3%;
+}
+
+.intro-list>span:before {
+    content: '';
+    width: 2px;
+    height: 260px;
+    background: #ddd;
+    position: absolute;
+    left: 13px;
+    top:36px;
+    z-index: -1;
+}
+.intro-list-content{
+    float: left;
+    color: #ddd;
+    font-size: 13px;
+    padding: 10px 20px;
+    position: relative;
+    left: 2%;
+    width: 85%;
+    line-height: 18px;
+}
+
+
+.intro-list-content p:first-child{
+    font-size: 18px;
+    color: #000;
+}
+
+.intro-list-content p:first-child>span{
+    background: #79d279;
+    font-size: 14px;
+    color: #fff;
+    padding: 5px;
+    margin-left: 10px;
+    display: inline-block;
+}
+
+.intro-list .active{
+    border: 1px solid #ddd;
+}
+
+.daterangepicker.dropdown-menu{
+    z-index: 9999999999!important;
+}
+
+.layui-layer-msg{
+    min-width: 128px!important;
+    min-height: 45px!important;
+}
+
+.layui-layer-msg .layui-layer-content{
+    padding:10px!important;
+}
+.haocai-list{ }
+.haocai-list table tr th{
+    background-color: #f7f8fc !important;
+    font-weight: normal !important;
+}
+.haocai-list table tr td{
+    background-color: #ffffff !important;
+}

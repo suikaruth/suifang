@@ -1,0 +1,142 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Admin Routes
+|--------------------------------------------------------------------------
+|
+| This file is where you may define all of the routes that are handled
+| by your application. Just tell Laravel the URIs it should respond
+| to using a Closure or controller method. Build something great!
+|
+*/
+
+Route::group(['middleware' => ['web']], function () {
+    /*登陆*/
+    Route::any('/login', ['uses' => 'LoginController@login']);
+    /*登录注销*/
+    Route::get('/logout', ['uses' => 'LoginController@logout']);
+    /*验证码*/
+    Route::get('/captcha', ['uses' => 'LoginController@captcha']);
+    /* 后台首页 */
+    Route::get('/index/dashboard', ['uses' => 'IndexController@dashboard']);
+    Route::any('/password/reset', ['uses' => 'IndexController@passwordReset']);
+    /*菜单*/
+    Route::get('/menu/index',['uses' => 'MenuController@index']);
+    Route::any('/menu/edit/{id?}',['uses' => 'MenuController@edit']);
+    Route::get('/menu/drop/{ids}',['uses' => 'MenuController@drop']);
+    Route::post('/menu/batchDrop',['uses' => 'MenuController@batchDrop']);
+
+    /*管理员管理*/
+    Route::get('/user/index',['uses' => 'UserController@index',]);
+    Route::any('/user/edit/{id?}',['uses' => 'UserController@edit']);
+    Route::get('/user/drop/{ids}',['uses' => 'UserController@drop']);
+    Route::post('/user/batchDrop',['uses' => 'UserController@batchDrop']);
+    Route::get('/user/paswordReset/{id}',['uses' => 'UserController@paswordReset']);
+    Route::get('/user/changeStatus/{id}',['uses' => 'UserController@changeStatus']);
+
+    /*角色管理*/
+    Route::get('/role/index',['uses' => 'RoleController@index']);
+    Route::any('/role/edit/{id?}',['uses' => 'RoleController@edit']);
+    Route::get('/role/drop/{ids}',['uses' => 'RoleController@drop']);
+    Route::post('/role/batchDrop',['uses' => 'RoleController@batchDrop']);
+
+    /*部门管理*/
+    Route::get('/department/index',['uses' => 'DepartmentController@index']);
+    Route::any('/department/edit/{id?}',['uses' => 'DepartmentController@edit']);
+    Route::get('/department/drop/{ids}',['uses' => 'DepartmentController@drop']);
+    Route::post('/department/batchDrop',['uses' => 'DepartmentController@batchDrop']);
+
+    /*随访组*/
+    Route::get('/followupgroup/index',['uses' => 'FollowupGroupController@index']);
+    Route::get('/followupgroup/adminlist',['uses' => 'FollowupGroupController@adminlist']);
+    Route::any('/followupgroup/addadmin/{id?}',['uses' => 'FollowupGroupController@addadmin']);
+    Route::any('/followupgroup/edit/{id?}',['uses' => 'FollowupGroupController@edit']);
+    Route::post('/followupgroup/delete',['uses' => 'FollowupGroupController@delete']);
+    Route::post('/followupgroup/batchDelete',['uses' => 'FollowupGroupController@batchDelete']);
+
+
+    Route::any('/ajax/upload',['uses' => 'AjaxController@upload']);
+    Route::any('/ajax/api',['uses' => 'AjaxController@api']);
+    Route::any('/ajax/getDepartment',['uses' => 'AjaxController@getDepartment']);
+    Route::any('/ajax/getFollowupGroup',['uses' => 'AjaxController@getFollowupGroup']);
+    Route::any('/ajax/getAdmin',['uses' => 'AjaxController@getAdmin']);
+
+    /*宣教模板*/
+    Route::get('/mission/index',['uses' => 'MissionController@index',]);
+    Route::any('/mission/edit/{id?}',['uses' => 'MissionController@edit',]);
+    Route::get('/mission/drop/{id?}',['uses' => 'MissionController@drop',]);
+    Route::post('/mission/getDisease',['uses' => 'MissionController@getDisease',]);
+    Route::any('/mission/copy/{id?}',['uses' => 'MissionController@copy',]);
+
+    /*题库*/
+    Route::get('/question/index',['uses' => 'QuestionController@index',]);
+    Route::any('/question/edit/{id?}',['uses' => 'QuestionController@edit',]);
+    Route::get('/question/drop/{ids}',['uses' => 'QuestionController@drop']);
+    Route::get('/question/detail',['uses' => 'QuestionController@detail',]);
+    Route::post('/question/getDisease',['uses' => 'QuestionController@getDisease',]);
+
+    /*数据字典*/
+    Route::get('/dict/index',['uses' => 'DictController@index']);
+    Route::any('/dict/edit/{id?}',['uses' => 'DictController@edit']);
+    Route::get('/dict/drop/{ids}',['uses' => 'DictController@drop']);
+    Route::post('/dict/batchDrop',['uses' => 'DictController@batchDrop']);
+
+    /*随访模板*/
+    Route::get('/followup/index',['uses' => 'FollowupController@index',]);
+    Route::any('/followup/edit/{id?}',['uses' => 'FollowupController@edit',]);
+    Route::get('/followup/drop/{id?}',['uses' => 'FollowupController@drop',]);
+    Route::any('/followup/question_select',['uses' => 'FollowupController@questionSelect',]);
+    Route::post('/followup/getDisease',['uses' => 'FollowupController@getDisease',]);
+    Route::any('/followup/copy/{id?}',['uses' => 'FollowupController@copy',]);
+    Route::any('/followup/add_question',['uses' => 'FollowupController@addQuestion',]);
+
+    /*患者管理*/
+    Route::get('/patient/index',['uses' => 'PatientController@index']);
+    Route::any('/patient/edit/{id?}',['uses' => 'PatientController@edit']);
+    Route::any('/patient/rsynchospitalpatient',['uses' => 'PatientController@rsynchospitalpatient']); //出院患者信息同步
+    Route::any('/patient/batchsendmessage',['uses' => 'PatientController@batchsendmessage']); //群发留言
+    Route::any('/patient/batchsendsms',['uses' => 'PatientController@batchsendsms']); //群发短信
+    Route::any('/patient/batchaddfollowupgroup',['uses' => 'PatientController@batchaddfollowupgroup']); //批量加入随访组
+    Route::any('/patient/addfollowupgroup',['uses' => 'PatientController@addfollowupgroup']); //加入随访组
+    Route::get('/patient/followupgrouplist',['uses' => 'PatientController@followupgrouplist']); //随访组列表
+    Route::get('/patient/medicalrecord',['uses' => 'PatientController@medicalrecord']); //病案查看
+    Route::get('/patient/gettizheng',['uses' => 'PatientController@gettizheng']); //获取体征数据
+    Route::any('/patient/addsuifangtask',['uses' => 'PatientController@addsuifangtask']); // 增加随访任务
+    Route::any('/patient/addxuanjiaotask',['uses' => 'PatientController@addxuanjiaotask']); //增加宣教任务
+    Route::get('/patient/deletepatientplan',['uses' => 'PatientController@deletepatientplan']); //删除任务
+    Route::get('/patient/over',['uses' => 'PatientController@over']); //结束计划
+    Route::get('/patient/suifangdetail',['uses' => 'PatientController@suifangdetail']); //随访详情
+    Route::get('/patient/xuanjiaodetail',['uses' => 'PatientController@xuanjiaodetail']); //宣教详情
+
+
+    /*计划制定*/
+    Route::get('/plan/index',['uses' => 'PlanController@index',]);
+    Route::get('/plan/editStatusStop/{id?}',['uses' => 'PlanController@editStatusStop',]);
+    Route::get('/plan/editStatusStart/{id?}',['uses' => 'PlanController@editStatusStart',]);
+    Route::get('/plan/taskEditStatus/{id?}',['uses' => 'PlanController@taskEditStatus',]);
+    Route::any('/plan/edit/{id?}',['uses' => 'PlanController@edit',]);
+    Route::get('/plan/add_template',['uses' => 'PlanController@addTemplate',]);
+    Route::post('/plan/getDisease',['uses' => 'PlanController@getDisease',]);
+    Route::get('/plan/template',['uses' => 'PlanController@templateDetail',]);
+    Route::get('/plan/edit_template',['uses' => 'PlanController@editTemplate',]);
+
+    /*自定义患者分组*/
+    Route::get('/patientgroup/index',['uses' => 'PatientGroupController@index']);
+    Route::any('/patientgroup/addpatient',['uses' => 'PatientGroupController@addpatient']);
+    Route::any('/patientgroup/edit/{id?}',['uses' => 'PatientGroupController@edit']);
+    Route::get('/patientgroup/drop/{ids}',['uses' => 'PatientGroupController@drop']);
+    Route::post('/patientgroup/batchDrop',['uses' => 'PatientGroupController@batchDrop']);
+
+    Route::get('/patient_plan/index',['uses' => 'PatientPlanController@index',]);
+    Route::any('/patient_plan/edit/{id?}',['uses' => 'PatientPlanController@edit',]);
+    Route::post('/patient_plan/get_patient_group',['uses' => 'PatientPlanController@getPatientGroupByFollowupGroup',]);
+    Route::post('/patient_plan/by_patient_group',['uses' => 'PatientPlanController@getNoPlanPatientByPatientGroup',]);
+    Route::post('/patient_plan/by_followup_group',['uses' => 'PatientPlanController@getNoPlanPatientByFollowupGroup',]);
+    Route::any('/patient_plan/detail',['uses' => 'PatientPlanController@detail',]);
+
+
+    Route::get('/charts/charts_by_department',['uses' => 'ChartsController@chartsByDepartment',]);
+    Route::get('/charts/charts_by_admin_id',['uses' => 'ChartsController@chartsByAdminId',]);
+
+});

@@ -1,0 +1,54 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: 葛灬先生
+ * Date: 2018/11/28
+ * Time: 10:18
+ */
+
+namespace App\Http\Logic;
+
+
+use App\Http\Models\Plan;
+
+class PlanLogic extends BaseLogic
+{
+    public function __construct()
+    {
+        $this->model = new Plan();
+    }
+
+    /**
+     * 列表
+     */
+    public function getList($where=[],$whereIn=[],$field=['*'],$limit=10,$orWhere=[]){
+        $where['is_del'] = 0;
+        if (!empty($whereIn)){
+            return $this->model->where($where)->whereIn($whereIn[0],$whereIn[1])->orWhere($orWhere)->select($field)->simplepaginate($limit);
+        }else{
+            return $this->model->where($where)->orWhere($orWhere)->select($field)->simplepaginate($limit);
+        }
+    }
+
+    public function getInfo($id)
+    {
+        return $this->model
+            ->with(['plan_task'])
+            ->where('is_del',0)
+            ->where('id',$id)
+            ->first();
+    }
+
+    /**
+     * 统计
+     */
+    public function getCount($where=[],$whereIn=[]){
+        $where['is_del'] = 0;
+        if (!empty($whereIn)){
+            return $this->model->where($where)->whereIn($whereIn[0],$whereIn[1])->count();
+        }else{
+            return $this->model->where($where)->count();
+        }
+    }
+
+}

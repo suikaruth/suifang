@@ -1,0 +1,57 @@
+<?php
+/**
+ * 后台管理员
+ * User: alan
+ * Date: 17/5/2
+ * Time: 上午11:26
+ */
+namespace App\Http\Models;
+
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+
+
+class Admin extends Base implements AuthenticatableContract, CanResetPasswordContract
+{
+    use Authenticatable, CanResetPassword;
+
+    protected $table = 'admin';
+
+    protected $primarykey = 'id';
+
+    public $mp_status = [
+        1 => '启用',
+        2 => '禁用'
+    ];
+
+    protected $fillable = [
+        'hospital_id',
+        'department_id',
+        'role_id',
+        'realname',
+        'username',
+        'password',
+        'status',
+        'is_del'
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    public function role(){
+        return $this->hasOne(Role::class,'id','role_id')->where('is_del',0);
+    }
+
+    public function department(){
+        return $this->hasOne(Department::class,'id','department_id')->where('is_del',0);
+    }
+
+    public function hospital(){
+        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
+    }
+
+}

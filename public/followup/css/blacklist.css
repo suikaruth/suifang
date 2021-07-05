@@ -1,0 +1,18 @@
+@charset "utf-8";
+/*******************************************************************************************/
+* {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-decoration: none;
+}
+
+.select2-box{
+    display: inline-block;
+}
+
+#select-user-list-box{overflow: hidden;margin-left:63px;}
+#select-user-list-box li{margin-top:10px;}
+#select-user-list-box li span{margin-left:30px;}
+
+

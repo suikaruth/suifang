@@ -1,0 +1,22 @@
+<?php
+/**
+ * 就诊信息表
+ * @author: alan
+ * @Date: 17/5/2
+ */
+namespace App\Http\Models;
+
+class Diagnosis extends Base {
+
+    protected $table = 'diagnosis';
+
+    protected $primarykey = 'id';
+
+    public function department(){
+        return $this->belongsTo(Department::class,'department_id','id')->where('is_del',0);
+    }
+
+    public function getInfoByPatientId($patient_id){
+        return $this->where('patient_id',$patient_id)->first();
+    }
+}
