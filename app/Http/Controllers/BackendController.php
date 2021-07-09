@@ -42,6 +42,7 @@ class BackendController extends Controller
         $this->middleware(function ($request, $next) {
             $this->admin_user = Auth::guard('admin')->user();
             $this->hospital_id = $this->admin_user->hospital_id;
+            $this->department_id = $this->admin_user->department_id;
             $this->admin_id = Auth::id();
             view()->share('admin_id',$this->admin_id);
             view()->share('hospital_id',$this->hospital_id);
@@ -61,6 +62,8 @@ class BackendController extends Controller
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
+        if($this->department_id)
+            $where['id'] = $this->department_id;
         $where['is_del'] = 0;
         $depModel = new Department();
         $deps = $depModel->selectData($where,['sort'=>'asc','created_at'=>'desc'])->toArray();
@@ -102,7 +105,8 @@ class BackendController extends Controller
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
-        
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
         $followupModel = new Followup();
         $followups = $followupModel->selectData($where);
         $this->assign('followups',$followups);
@@ -133,6 +137,8 @@ class BackendController extends Controller
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
         //获取所属随访组成员
         $followupgroupModel = new FollowupGroup();
         $groups = $followupgroupModel->selectData($where);

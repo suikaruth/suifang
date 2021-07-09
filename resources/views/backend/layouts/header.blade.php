@@ -36,7 +36,7 @@
                                      alt="User Image">
 
                                 <p>
-                                    {{$adminInfo['username']}} | {{$adminInfo['role_name']}}
+                                    {{$adminInfo['username']}} | {{$adminInfo['role']['name']}}
                                     <small>本次登录时间：{{$adminInfo['login_time']}}</small>
                                 </p>
                             </li>

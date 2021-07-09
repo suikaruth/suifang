@@ -8,6 +8,7 @@ use App\Http\Models\FollowupGroupPatient;
 use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientGroupRelation;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 
 class PatientGroupController extends BackendController
@@ -33,6 +34,7 @@ class PatientGroupController extends BackendController
 
         $name = $request->input('name');
         $followup_group_id = $request->input('followup_group_id');
+        $username = $request->input('username');
         if ($name){
             $where[] = ['name','like','%'.$name.'%'];
         }
@@ -44,8 +46,14 @@ class PatientGroupController extends BackendController
         if ($list){
             $patientgrouprelationModel = new PatientGroupRelation();
             foreach ($list as &$item){
-                $patients = $patientgrouprelationModel->getpatientdata($item['id']);
+                $patients = $patientgrouprelationModel->getpatientdata($item['id'],$username);
                 $item['patients'] = join(',',array_column($patients,'name'));
+            }
+            if(!empty($username)) {
+                $newList = $list->reject(function ($value) {
+                    return empty($value['patients']);
+                });
+                $list = new LengthAwarePaginator($newList, count($newList), 20);
             }
         }
         $this->getfollowupgroup();
@@ -68,6 +76,7 @@ class PatientGroupController extends BackendController
         }
         $info = $this->logic->getInfo($id);
         $this->getfollowupgroup($info->hospital_id);
+        $this->getDeps();
         return admin_view('patientgroup.edit')->with('info',$info);
     }
 

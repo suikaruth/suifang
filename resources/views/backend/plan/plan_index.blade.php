@@ -123,12 +123,22 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
                     </div>
+                    @if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
                                 <option value="{{$hospital['id']}}" @if(is_numeric($get['hospital_id']) && $get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
+                    <div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control">
+                            <option value="">请选择随访组</option>
+                            @foreach($groups as $gp)
+                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -142,6 +152,7 @@
             </div>
             <script type="text/javascript">
                 $("#hospital_id").select2();
+                $("#followup_group_id").select2();
             </script>
         </div>
         <div class="box-body">
@@ -172,8 +183,10 @@
                                 <li>
                                     <a href="?plan_id={{$vo['id']}}&status={{$status}}&name={{$name}}&hospital_id={{$hospital_id}}&page={{$get['page']}}" @if($vo['id'] == $plan_id)class="active"@endif>
                                         <p>{{$vo['name']}}</p>
-                                        <p>{{$vo['hospital']['hospital_name']}}</p>
-                                        <p>疾病分类：{{$vo['disease']}}</p>
+                                        @if($admin_id == 1)
+                                            <p>{{$vo['hospital']['hospital_name']}}</p>
+                                        @endif
+                                        <p>{{$vo['department']['name']}}</p>
                                     </a>
                                 </li>
                             @endforeach
@@ -206,12 +219,18 @@
                             <li class="col-md-6">
                                 <label>状态：<span style="color: #303133">@if($info){{$status_array[$info['status']]}}@endif</span></label>
                             </li>
+                            @if($admin_id == 1)
+                                <li class="col-md-6">
+                                    <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
+                                </li>
+                            @endif
                             <li class="col-md-6">
-                                <label>疾病分类：<span style="color: #303133">@if($info){{$info['disease']}}@endif</span></label>
+                                <label>所属随访组：<span style="color: #303133">@if($info){{$info['followup_group']}}@endif</span></label>
                             </li>
                             <li class="col-md-6">
-                                <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
+                                <label>患者分组：<span style="color: #303133">@if($info){{$info['patient_group']}}@endif</span></label>
                             </li>
+
                         </ul>
                     </div>
                     <div class="form-title">
@@ -225,6 +244,7 @@
                                     <th>随访表单</th>
                                     <th>计划开始时间</th>
                                     <th>计划结束时间</th>
+                                    <th>随访率</th>
                                 </tr>
                             </thead>
                             @if (count($followup_list) > 0)
@@ -235,31 +255,7 @@
                                         <th>{{$vo['info']['name']}}</th>
                                         <th>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</th>
                                         <th>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</th>
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                            @endif
-                        </table>
-                    </div>
-                    <div class="form-title">
-                        <span>宣教计划</span>
-                    </div>
-                    <div class="col-md-12 form-group"  style="padding: 0px;">
-                        <table  class="table table-bordered table-hover">
-                            <thead>
-                            <tr>
-                                <th>序号</th>
-                                <th>宣教表单</th>
-                                <th>计划开始时间</th>
-                            </tr>
-                            </thead>
-                            @if (count($mission_list) > 0)
-                                <tbody>
-                                @foreach($mission_list as $vo)
-                                    <tr data-template-id="{{$vo['template_id']}}" data-type="2" class="template">
-                                        <th>{{$ke+1}}</th>
-                                        <th>{{$vo['info']['name']}}</th>
-                                        <th>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</th>
+                                        <th>{{$vo['sfpercent']}}</th>
                                     </tr>
                                 @endforeach
                                 </tbody>

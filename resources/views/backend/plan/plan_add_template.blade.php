@@ -45,6 +45,12 @@
                     </div>
                 </div>
             @endif
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon">随访率</span>
+                    <input type="text" name="sfpercent" class="form-control" value="" placeholder="百分比">
+                </div>
+            </div>
         </div>
 
     </div>
@@ -61,6 +67,7 @@
             data['end_day_type'] = $('#end_day_type').val();
             data['start_day_type_text'] = $('#start_day_type option:selected').text();
             data['end_day_type_text'] =  $('#end_day_type option:selected').text();
+            data['sfpercent'] = $("input[name='sfpercent']").val();
             if (data['template_id']==null || data['template_id']==undefined || data['template_id']=='') {
                 parent.layer.msg('请选择模板');return;
             }
@@ -69,6 +76,9 @@
             }
             if (data['start_day_type_text']==null || data['start_day_type_text']==undefined || data['start_day_type_text']=='') {
                 parent.layer.msg('请填写开始时间类型');return;
+            }
+            if (data['sfpercent']==null || data['sfpercent']==undefined || data['sfpercent']=='') {
+                parent.layer.msg('请填写随访率');return;
             }
 
             return data;

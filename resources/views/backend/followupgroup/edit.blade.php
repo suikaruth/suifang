@@ -24,15 +24,16 @@
                 </div>
                 @endif
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">科室（非必须）</label>
+                    <label class="col-sm-2">科室</label>
                     <div class="col-sm-6">
-                        <select name="department_id" id="department_id" class="form-control" style="width: 300px;" >
+                        <select name="department_id" id="department_id" class="form-control" style="width: 300px;" data-rule="required" data-msg="请选择科室" data-ok="ok" data-target="#depart_error">
                             <option value="">请选择科室</option>
                             @foreach($deps as $dep)
                                 <option value="{{$dep['id']}}" @if($info['department_id'] == $dep['id']) selected @endif>{{$dep['name']}}</option>
                             @endforeach
                         </select>
                     </div>
+                    <div id="depart_error"></div>
                 </div>
                 <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
             </div>

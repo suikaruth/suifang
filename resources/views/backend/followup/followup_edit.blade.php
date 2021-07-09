@@ -1,5 +1,6 @@
 @extends('backend.layouts.admin')
 @section('css')
+    <link rel="stylesheet" href="{{ asset('/followup/css/pretty.min.css') }}">
     <style>
         .form-title {
             position: relative;
@@ -24,6 +25,14 @@
             background: #d2d6de69;
             border-radius: 10px;
         }
+        .pretty.primary input[type='radio']:checked+label i.default:before {
+            background-color:#8977f6 !important;
+            color:transparent
+        }
+        .pretty.primary input[type='radio']:checked+label i.default:after {
+            background-color:initial !important;
+            border-color:#8977f6
+        }
     </style>
 @endsection
 @section('js')
@@ -46,6 +55,29 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
+                            <span style="font-size: 16px">模板类型：</span>
+                            @foreach($mp_type as $key=>$vo)
+                                <div class="pretty circle primary">
+                                    <input type="radio" name="type" value="{{$key}}" @if($key==$info['type'] || $key == 1) checked @endif >
+                                    <label><i class="default"></i>{{$vo}}</label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <span style="font-size: 16px">随访方式：</span>
+                            @foreach($mp_fangshi as $key=>$vo)
+                                <div class="pretty circle primary">
+                                    <input type="radio" name="fangshi" value="{{$key}}" @if($key==$info['fangshi'] || $key == 1) checked @endif >
+                                    <label><i class="default"></i>{{$vo}}</label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @if($admin_id == 1)
+                    <div class="col-md-10">
+                        <div class="form-group">
                             <label>所属医院：</label>
                             <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
                                 <option value="">请选择医院</option>
@@ -55,22 +87,31 @@
                             </select>
                         </div>
                     </div>
+                    @endif
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">疾病分类：</span>
-                            <select name="disease_id[]" id="disease_id" multiple class="form-control" @if(!$hospital_id && !$info['hospital_id']) disabled @endif>
-                                @foreach($disease_list as $key => $val)
-                                    <option value="{{$key}}">{{$val['dict_name']}}</option>
+                            <label>科室：</label>
+                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                                <option value="">请选择科室</option>
+                                @foreach($deps as $des)
+                                    <option value="{{$des['id']}}" @if($info['department_id'] == $des['id']) selected @endif>{{$des['name']}}</option>
                                 @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>随访组：</label>
+                            <select name="followup_group_id" id="followup_group_id" class="form-control" data-rule="required">
+                                <option value="">请选择随访组</option>
                             </select>
                         </div>
                     </div>
                 </div>
                 <script type="text/javascript">
                     $("#hospital_id").select2();
-                    $("#disease_id").select2();
-                    var disease_id ='{{$info['disease_id']}}';
-                    $("#disease_id").val(disease_id.split(',')).trigger('change');
+                    $("#department_id").select2();
+                    $("#followup_group_id").select2();
                 </script>
                 <div class="form-title">
                     <span style="font-size: 20px">表单详情</span>
@@ -139,33 +180,85 @@
         </form>
     </div>
     <script>
-
+        getFollowupgroup($("#department_id").val());
         $("#hospital_id").change(function() {
             var hospital_id = $("#hospital_id").val();
             $("#question").find(".question").remove();
             $('#question_ids').attr('value','')
             if (hospital_id=='' || hospital_id == undefined){
-                $("#disease_id").find("option").remove();
-                $('#disease_id').attr('disabled','disabled')
+                // $("#disease_id").find("option").remove();
+                // $('#disease_id').attr('disabled','disabled')
             }else {
-                $('#disease_id').removeAttr('disabled');
+                // $('#disease_id').removeAttr('disabled');
+                // $.ajax({
+                //     url: "/followup/followup/getDisease",
+                //     type: "post",
+                //     data: {hospital_id: hospital_id},
+                //     success: function (data) {
+                //         $("#disease_id").empty();
+                //         $("#disease_id").select2({
+                //             data: data,
+                //             placeholder:'请选择疾病',//默认文字提示
+                //             language: "zh-CN",//汉化
+                //             allowClear: true//允许清空
+                //         })
+                //     }
+                // });
                 $.ajax({
-                    url: "/followup/followup/getDisease",
-                    type: "post",
-                    data: {hospital_id: hospital_id},
-                    success: function (data) {
-                        $("#disease_id").empty();
-                        $("#disease_id").select2({
+                    type:"get",
+                    url:"/followup/ajax/getDepartment",
+                    data:{
+                        hospital_id: hospital_id
+                    },
+                    dataType:"json",
+                    async:false,
+                    contentType:"application/json",
+                    success:function(data){
+                        $("#department_id").empty();
+                        $("#department_id").select2({
                             data: data,
-                            placeholder:'请选择疾病',//默认文字提示
+                            placeholder:'请选择科室',//默认文字提示
                             language: "zh-CN",//汉化
                             allowClear: true//允许清空
                         })
+                    },
+                    error:function(data){
                     }
                 });
             }
         });
+        $("#department_id").change(function () {
+            getFollowupgroup()
+        });
+        function getFollowupgroup(id) {
+            if(id == '') return
+            var did = $("#department_id").val()
+            if(id)
+                did = id
 
+            $.ajax({
+                type:"get",
+                url:"/followup/ajax/getFollowupGroup",
+                data:{
+                    department_id:did
+                },
+                dataType:"json",
+                async:false,
+                contentType:"application/json",
+                success:function(data){
+                    $("#followup_group_id").empty();
+                    $("#followup_group_id").select2({
+                        data: data,
+                        placeholder:'请选择随访组',//默认文字提示
+                        language: "zh-CN",//汉化
+                        allowClear: true//允许清空
+                    })
+                },
+                error:function(data){}
+            });
+            if(id)
+                $("#followup_group_id").select2('val',id)
+        }
         var question = document.getElementById('question');
         var sortable = Sortable.create(question,{
             onEnd: function (/**Event*/evt) {

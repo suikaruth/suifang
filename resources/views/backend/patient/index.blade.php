@@ -51,15 +51,15 @@
                 <!--<a href="javascript:void(0);"  data-title="出院患者信息同步" data-width="90%" data-height="80%"  class="btn open-dialog">
                     <i class="fa fa-plus"></i> 出院患者信息同步
                 </a>-->
-                <a href="javascript:void(0);"  data-title="群发留言" data-width="80%" data-height="80%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/batchsendmessage')}}" class="btn open-dialog">
-                    <i class="fa fa-envelope-o"></i> 群发留言
-                </a>
+{{--                <a href="javascript:void(0);"  data-title="群发留言" data-width="80%" data-height="80%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/batchsendmessage')}}" class="btn open-dialog">--}}
+{{--                    <i class="fa fa-envelope-o"></i> 群发留言--}}
+{{--                </a>--}}
                 <!--<a href="javascript:void(0);"  data-title="群发短信" data-width="90%" data-height="80%"  class="btn open-dialog">
                     <i class="fa fa-mobile"></i> 群发短信
                 </a>-->
-                <a href="javascript:void(0);" data-validate="1"  data-title="批量加入随访组" data-width="800px" data-height="300px" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/batchaddfollowupgroup')}}" class="btn open-dialog">
-                    <i class="fa fa-plus"></i> 批量加入随访组
-                </a>
+{{--                <a href="javascript:void(0);" data-validate="1"  data-title="批量加入随访组" data-width="800px" data-height="300px" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/batchaddfollowupgroup')}}" class="btn open-dialog">--}}
+{{--                    <i class="fa fa-plus"></i> 批量加入随访组--}}
+{{--                </a>--}}
             </div>
             <script type="text/javascript">
                 $(".open-dialog").each(function () {

@@ -40,7 +40,7 @@
                     </div>
                 @endif
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">科室（非必须）</label>
+                    <label class="col-sm-2">科室</label>
                     <div class="col-sm-6">
                        {{$info->department->name}}
                     </div>

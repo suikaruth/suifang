@@ -14,6 +14,7 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
+                    @if($admin_id == 1)
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
@@ -21,6 +22,18 @@
                                 <option value="">请选择医院</option>
                                 @foreach($hospitals as $hospital)
                                     <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    @endif
+                    <div class="col-md-10">
+                        <label>科室</label>
+                        <div class="form-group">
+                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                                <option value="">请选择科室</option>
+                                @foreach($deps as $dep)
+                                    <option value="{{$dep['id']}}" @if($info['department_id'] == $dep['id']) selected @endif>{{$dep['name']}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -38,7 +51,7 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>疾病分类：</label>
+                            <label>诊断：</label>
                             <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
                                 @if($hospital_id || $info['hospital_id'])
                                     @foreach($disease_list as $key => $val)
@@ -58,10 +71,12 @@
                         <div class="form-group">
                             <label>题目：</label>
                             <input class="form-control" name="question" placeholder="请输入题目" value="{{ $info['question'] }}" type="text" data-rule="required">
+
+                            <textarea name="question" class="form-control hidden" rows="3">{{ $info['question'] }}</textarea>
                         </div>
                     </div>
 
-                    <div class="col-md-10 value" @if($info['type'] == 3) hidden @endif>
+                    <div class="col-md-10 value" @if(in_array($info['type'],[3,4])) hidden @endif>
                         <div class="form-group">
                             <label>选项：</label>
                             <a class="btn btn-sm add" style="float:right;"><i class="fa fa-plus"></i> 新 增</a>
@@ -135,7 +150,15 @@
         });
         $(document).ready(function() {
             $("#type").change(function () {
-                if ($(this).children('option:selected').val() != 3){
+                var key = $(this).children('option:selected').val()
+                if(key == 4){
+                    $("input[name='question']").addClass('hidden')
+                    $("textarea[name='question']").removeClass('hidden')
+                }else{
+                    $("input[name='question']").removeClass('hidden')
+                    $("textarea[name='question']").addClass('hidden')
+                }
+                if ($.inArray(key,['3','4']) < 0){
                     $('.value').show();
                 }else {
                     $('.value').hide();

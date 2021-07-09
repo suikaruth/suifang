@@ -37,6 +37,7 @@
                             <input name="name" class="form-control" value="@if($info){{$info['name']}}@endif" data-rule="required">
                         </div>
                     </div>
+                    @if($admin_id == 1)
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">所属医院：</span>
@@ -48,24 +49,40 @@
                             </select>
                         </div>
                     </div>
+                    @else
+                        <input name="hospital_id" id="hospital_id" value="{{$hospital_id}}"/>
+                    @endif
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">疾病分类：</span>
-                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required" >
-                                @if($hospital_id || $info['hospital_id'])
-                                    @foreach($disease_list as $key => $val)
-                                        <option value="{{$key}}">{{$val['dict_name']}}</option>
-                                    @endforeach
-                                @endif
+                            <label>科室：</label>
+                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                                <option value="">请选择科室</option>
+                                @foreach($deps as $des)
+                                    <option value="{{$des['id']}}" @if($info['department_id'] == $des['id']) selected @endif>{{$des['name']}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <span style="font-size: 16px">所属随访组：</span>
+                            <select name="followup_group_id[]" id="followup_group_id" class="form-control" data-rule="required" multiple="multiple">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <span style="font-size: 16px">患者分组：</span>
+                            <select name="patient_group_id[]" id="patient_group_id" class="form-control" data-rule="required" multiple="multiple">
                             </select>
                         </div>
                     </div>
                 </div>
                 <script type="text/javascript">
                     $("#hospital_id").select2();
-                    $("#disease_id").select2();
-                    var disease_id ='{{$info['disease_id']}}';
-                    $("#disease_id").val(disease_id.split(',')).trigger('change');
+                    $("#department_id").select2();
+                    $("#followup_group_id").select2();
+                    $("#patient_group_id").select2();
 
                     $("#hospital_id").change(function() {
                         var hospital_id = $("#hospital_id").val();
@@ -74,25 +91,73 @@
                         $("#mission").find("tr").remove();
                         $('#mission_ids').attr('value','')
                         if (hospital_id=='' || hospital_id == undefined){
-                            $("#disease_id").find("option").remove();
-                            $('#disease_id').attr('disabled','disabled')
                         }else {
-                            $('#disease_id').removeAttr('disabled');
                             $.ajax({
-                                url: "/followup/plan/getDisease",
-                                type: "post",
-                                data: {hospital_id: hospital_id},
-                                success: function (data) {
-                                    $("#disease_id").empty();
-                                    $("#disease_id").select2({
+                                type:"get",
+                                url:"/followup/ajax/getDepartment",
+                                data:{
+                                    hospital_id: hospital_id
+                                },
+                                dataType:"json",
+                                async:false,
+                                contentType:"application/json",
+                                success:function(data){
+                                    $("#department_id").empty();
+                                    $("#department_id").select2({
                                         data: data,
-                                        placeholder:'请选择疾病',//默认文字提示
+                                        placeholder:'请选择科室',//默认文字提示
                                         language: "zh-CN",//汉化
                                         allowClear: true//允许清空
                                     })
+                                },
+                                error:function(data){
                                 }
                             });
                         }
+                    });
+                    $("#department_id").change(function () {
+                        $.ajax({
+                            type:"get",
+                            url:"/followup/ajax/getFollowupGroup",
+                            data:{
+                                department_id:$("#department_id").val(),
+                            },
+                            dataType:"json",
+                            async:false,
+                            contentType:"application/json",
+                            success:function(data){
+                                $("#followup_group_id").empty();
+                                $("#followup_group_id").select2({
+                                    data: data,
+                                    placeholder:'请选择随访组',//默认文字提示
+                                    language: "zh-CN",//汉化
+                                    allowClear: true//允许清空
+                                })
+                            },
+                            error:function(data){}
+                        });
+                    });
+                    $("#followup_group_id").change(function () {
+                        $.ajax({
+                            type:"get",
+                            url:"/followup/ajax/getPatientGroup",
+                            data:{
+                                followup_group_id:$("#followup_group_id").val(),
+                            },
+                            dataType:"json",
+                            async:false,
+                            contentType:"application/json",
+                            success:function(data){
+                                $("#patient_group_id").empty();
+                                $("#patient_group_id").select2({
+                                    data: data,
+                                    placeholder:'请选择随访组',//默认文字提示
+                                    language: "zh-CN",//汉化
+                                    allowClear: true//允许清空
+                                })
+                            },
+                            error:function(data){}
+                        });
                     });
                 </script>
                 <div class="form-title">
@@ -103,22 +168,26 @@
                     <table class="table table-bordered table-hover">
                         <thead>
                             <tr>
+                                <th>序号</th>
                                 <th>随访表单</th>
                                 <th>计划开始时间</th>
                                 <th>计划结束时间</th>
+                                <th>随访率</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
                         <tbody id="followup">
                             @if (count($followup_list) > 0)
-                                @foreach($followup_list as $vo)
+                                @foreach($followup_list as $key => $vo)
                                     <tr>
+                                        <th>{{$key+1}}</th>
                                         <th>{{$vo['info']['name']}}<input name="followup_id[]" style="display: none" value="{{$vo['info']['id']}}"></th>
 
                                         <th><span>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</span><input name="followup_start_day[]" style="display: none" value="{{$vo['start_day']}}"><input name="followup_start_day_type[]" style="display: none" value="{{$vo['start_day_type']}}"></th>
 
                                         <th><span>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</span><input name="followup_end_day[]" style="display: none" value="{{$vo['end_day']}}"><input name="followup_end_day_type[]" style="display: none" value="{{$vo['end_day_type']}}"></th>
 
+                                        <th>{{$vo['sfpercent']}}</th>
                                         <th>
                                             <a class="btn edit_template" data-type="1" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-edit"></i> 编 辑</a>
                                             <a class="btn btn-danger del_followup" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-trash-o"></i> 删 除</a>
@@ -129,38 +198,6 @@
                         </tbody>
                     </table>
                     <input id="followup_ids" style="display: none" value="{{$followup_ids}}">
-                </div>
-                <div class="form-title">
-                    <span style="font-size: 20px">宣教计划</span>
-                    <a class="btn add_template" data-type="2" style="float:right;margin-right: 20px"><i class="fa fa-plus"></i> 新 增</a>
-                </div>
-                <div class="form-group">
-                    <table  class="table table-bordered table-hover">
-                        <thead>
-                            <tr>
-                                <th>宣教表单</th>
-                                <th>计划开始时间</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
-                            <tbody id="mission">
-                                @if (count($mission_list) > 0)
-                                    @foreach($mission_list as $vo)
-                                        <tr>
-                                            <th>{{$vo['info']['name']}}<input name="mission_id[]" style="display: none" value="{{$vo['info']['id']}}"></th>
-
-                                            <th><span>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</span><input name="mission_start_day[]" style="display: none" value="{{$vo['start_day']}}"><input name="mission_start_day_type[]" style="display: none" value="{{$vo['start_day_type']}}"></th>
-
-                                            <th>
-                                                <a class="btn edit_template" data-type="2" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-edit"></i> 编 辑</a>
-                                                <a class="btn btn-danger del_mission" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-trash-o"></i> 删 除</a>
-                                            </th>
-                                        </tr>
-                                    @endforeach
-                                @endif
-                            </tbody>
-                    </table>
-                    <input id="mission_ids" style="display: none" value="{{$mission_ids}}">
                 </div>
             </div>
             <div class="box-footer">
@@ -211,7 +248,7 @@
                 layer.msg('请优先选择所属医院');
             }else {
                 var mission_ids = $('#mission_ids').val();
-                var followup_ids = $('#followup_ids').val();
+                var followup_ids = $('#followup_group_id').val();
                 var type = $(this).attr('data-type');
                 if (type == 1) {
                     layer.open({
@@ -225,6 +262,7 @@
                         yes: function (index, layero) {
                             var iframeWin = window[layero.find('iframe')[0]['name']];
                             var data = iframeWin.getData();
+                            console.log(data)
                             if (data['end_day'] == null || data['end_day'] == undefined || data['end_day'] == '') {
                                 parent.layer.msg('请填写结束时间');
                                 return;
@@ -237,12 +275,17 @@
                                 parent.layer.msg('结束时间需在开始时间之后');
                                 return;
                             }
+                            var trlen = $("#followup").find("tr").length + 1
                             var html = '<tr>\n' +
+                                '<th>'+trlen+'</th>\n' +
+
                                 '<th>'+ data['name'] + '<input name="followup_id[]" style="display: none" value="' + data['template_id'] + '">' + '</th>\n' +
 
                                 '<th><span>'+ data['start_day_type_text'] + data['start_day']+ '天' + '</span><input name="followup_start_day[]" style="display: none" value="' + data['start_day'] + '"><input name="followup_start_day_type[]" style="display: none" value="' + data['start_day_type'] + '">' + '</th>\n' +
 
                                 '<th><span>'+ data['end_day_type_text'] + data['end_day']+ '天' + '</span><input name="followup_end_day[]" style="display: none" value="' + data['end_day'] + '"><input name="followup_end_day_type[]" style="display: none" value="' + data['end_day_type'] + '">' + '</th>' +
+
+                                '<th>'+ data['sfpercent'] + '<input name="sfpercent[]" style="display: none" value="' + data['sfpercent'] + '">' + '</th>\n' +
 
                                 '<th>\n' +
                                 '<a class="btn edit_template" data-type="1" data-template-id="'+ data['template_id'] +'"><i class="fa fa-edit"></i> 编 辑</a>\n'+
@@ -302,6 +345,7 @@
                 var start_day_type = $(this).parent().parent().find("input[name='followup_start_day_type[]']").val();
                 var end_day = $(this).parent().parent().find("input[name='followup_end_day[]']").val();
                 var end_day_type = $(this).parent().parent().find("input[name='followup_end_day_type[]']").val();
+                var sfpercent = $(this).parent().parent().find("input[name='sfpercent[]']").val();
             }else if (type == 2){
                 var start_day = $(this).parent().parent().find("input[name='mission_start_day[]']").val();
                 var start_day_type = $(this).parent().parent().find("input[name='mission_start_day_type[]']").val();
@@ -317,7 +361,7 @@
                 area: ['60%', '60%'],
                 btn: ['确定', '关闭'],
                 content: '/followup/plan/edit_template?type='+type+'&template_id='+template_id+ '&hospital_id='+hospital_id
-                +'&start_day='+start_day+'&start_day_type='+start_day_type+'&end_day='+end_day+'&end_day_type='+end_day_type,
+                +'&start_day='+start_day+'&start_day_type='+start_day_type+'&end_day='+end_day+'&end_day_type='+end_day_type+'&sfpercent='+sfpercent,
                 yes: function (index, layero) {
                     var iframeWin = window[layero.find('iframe')[0]['name']];
                     var data = iframeWin.getData();
@@ -341,6 +385,8 @@
                         item.find("input[name='followup_end_day[]']").attr('value',data['end_day']);
                         item.find("input[name='followup_end_day_type[]']").attr('value',data['end_day_type']);
                         item.find("input[name='followup_end_day[]']").parent().find('span').html(data['end_day_type_text']+data['end_day']+'天');
+
+                        item.find("input[name='sfpercent']").parent().html(data['sfpercent']);
 
                     }else if (type == 2){
                         item.find("input[name='mission_start_day[]']").attr('value',data['start_day']);

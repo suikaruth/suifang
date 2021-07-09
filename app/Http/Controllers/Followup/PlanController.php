@@ -16,8 +16,10 @@ use App\Http\Logic\MissionLogic;
 use App\Http\Logic\PlanLogic;
 use App\Http\Logic\PlanTaskLogic;
 use App\Http\Logic\QuestionLogic;
+use App\Http\Models\FollowupGroup;
 use App\Http\Models\Plan;
 use App\Http\Models\PlanTask;
+use App\Http\Models\PatientGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -46,6 +48,9 @@ class PlanController extends BackendController
         $this->assign('name',$name);
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
+        $followup_group_id = $request->input('followup_group_id');
+        if ($followup_group_id)
+            $where['followup_group_id'] = $followup_group_id;
         $hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
@@ -78,17 +83,11 @@ class PlanController extends BackendController
             $StopCount = $this->logic->getCount($statusWhere);
         }
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
-        $this->assign('disease_list',$disease_list);
-
+        $followup_group_list = FollowupGroup::get();
+        $followup_group_list = array_column(json_decode(json_encode($followup_group_list),true), NULL, 'id');
+        $patent_group_list = PatientGroup::get();
+        $patent_group_list = array_column(json_decode(json_encode($patent_group_list),true), NULL, 'id');
         foreach ($list as $key => $val){
-            $disease_id = explode(',',$val['disease_id']);
-            $disease = [];
-            foreach ($disease_id as $ke => $va){
-                $disease[] = $disease_list[$va]['dict_name'];
-            }
-            $list[$key]['disease'] = implode(',',$disease);
             if ($key == 0){
                 $plan_id_temp = $val['id'];
             }
@@ -119,17 +118,25 @@ class PlanController extends BackendController
                     }
                 }
 
-                $disease_id = explode(',', $info['disease_id']);
-                $disease = [];
-                foreach ($disease_id as $ke => $va) {
-                    $disease[] = $disease_list[$va]['dict_name'];
+                $followup_group_id = explode(',',$info['followup_group_id']);
+                $followup_group = [];
+                foreach ($followup_group_id as $ke => $va){
+                    $followup_group[] = $followup_group_list[$va]['name'];
                 }
-                $info['disease'] = implode(',', $disease);
+                $info['followup_group'] = implode(',',$followup_group);
+                $patient_group_id = explode(',',$info['patient_group_id']);
+                $patent_group = [];
+                foreach ($patient_group_id as $ke => $va){
+                    $patent_group[] = $patent_group_list[$va]['name'];
+                }
+                $info['patient_group'] = implode(',',$patent_group);
             }
         }
 
         $day_type_list = $this->dictLogic->getListByType($info['hospital_id'],2);
         $day_type_list = array_column(json_decode(json_encode($day_type_list),true), NULL, 'dict_id');
+
+        $this->getfollowupgroup();
         $this->assign('day_type_list',$day_type_list);
 
         $this->assign('status_array',$this->model->mp_status);
@@ -177,29 +184,26 @@ class PlanController extends BackendController
                 $plan_data['id'] = $post['id'];
             }
 
-            if (empty($post['followup_id']) && empty($post['mission_id'])){
-                $msg = ['msg' => '请添加随访计划或宣教计划'];
+            if (empty($post['followup_id'])){
+                $msg = ['msg' => '请添加随访计划'];
                 return $this->ajaxReturn($msg);
             }
 
             $plan_data['name'] = $post['name'];
-            $plan_data['disease_id'] = implode(',',$post['disease_id']);
             $plan_data['hospital_id'] = $post['hospital_id'];
             $plan_data['admin_id'] = $this->admin_id;
+            $plan_data['department_id'] = $post['department_id'];
+            $plan_data['followup_group_id'] = implode(',',$post['followup_group_id']);
+            $plan_data['patient_group_id'] = implode(',',$post['patient_group_id']);
 
             $followup_id_array = $post['followup_id'];
             $followup_start_day_array = $post['followup_start_day'];
             $followup_start_day_type_array = $post['followup_start_day_type'];
             $followup_end_day_array = $post['followup_end_day'];
             $followup_end_day_type_array = $post['followup_end_day_type'];
+            $sfpercent_array = $post['sfpercent'];
 
             $plan_task_followup['type'] = 1;
-
-            $mission_id_array = $post['mission_id'];
-            $mission_start_day_array = $post['mission_start_day'];
-            $mission_start_day_type_array = $post['mission_start_day_type'];
-
-            $plan_task_mission['type'] = 2;
 
             DB::beginTransaction();
             $msg = $this->logic->edit($plan_data);
@@ -224,21 +228,8 @@ class PlanController extends BackendController
                     $plan_task_followup['end_day'] = $followup_end_day_array[$key];
                     $plan_task_followup['end_day_type'] = $followup_end_day_type_array[$key];
                     $plan_task_followup['created_at'] = time();
+                    $plan_task_followup['sfpercent'] = $sfpercent_array[$key];
                     $id = $this->planTaskModel->insertGetId($plan_task_followup);
-                    if ($id <= 0){
-                        $msg = ['msg' => '保存失败'];
-                        DB::rollback();
-                        return $this->ajaxReturn($msg);
-                    }
-                }
-            }
-            if ($mission_id_array) {
-                foreach ($mission_id_array as $key => $val) {
-                    $plan_task_mission['template_id'] = $val;
-                    $plan_task_mission['start_day'] = $mission_start_day_array[$key];
-                    $plan_task_mission['start_day_type'] = $mission_start_day_type_array[$key];
-                    $plan_task_mission['created_at'] = time();
-                    $id = $this->planTaskModel->insertGetId($plan_task_mission);
                     if ($id <= 0){
                         $msg = ['msg' => '保存失败'];
                         DB::rollback();
@@ -281,6 +272,7 @@ class PlanController extends BackendController
 
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $day_type_list = array_column(json_decode(json_encode($day_type_list),true), NULL, 'dict_id');
+        $this->getDeps();
         $this->assign('disease_list',$disease_list);
 
         $this->assign('day_type_list',$day_type_list);
@@ -383,6 +375,7 @@ class PlanController extends BackendController
         $this->assign('start_day_type',$post['start_day_type']);
         $this->assign('end_day',$post['end_day']);
         $this->assign('end_day_type',$post['end_day_type']);
+        $this->assign('sfpercent',$post['sfpercent']);
 
         return admin_view('plan.plan_edit_template');
     }

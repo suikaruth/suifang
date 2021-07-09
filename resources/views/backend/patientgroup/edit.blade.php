@@ -24,6 +24,18 @@
                     </div>
                 @endif
                 <div class="form-group clearfix">
+                    <label class="col-sm-2">所属科室</label>
+                    <div class="col-sm-6">
+                        <select name="department_id" id="department_id" @if(!empty($info))disabled="disabled"@endif class="form-control" data-rule="required" data-msg="请选择科室" data-ok="ok" data-target="#department_error">
+                            <option value="">请选择科室</option>
+                            @foreach($deps as $dep)
+                                <option value="{{$dep['id']}}" @if($info['department_id'] == $dep['id']) selected @endif>{{$dep['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div id="department_error"></div>
+                </div>
+                <div class="form-group clearfix">
                     <label class="col-sm-2">随访组</label>
                     <div class="col-sm-6">
                         <select name="followup_group_id" id="followup_group_id" @if(!empty($info))disabled="disabled"@endif class="form-control" data-rule="required" data-msg="请选择随访组" >
@@ -34,14 +46,50 @@
                         </select>
                     </div>
                 </div>
+                <div class="form-group clearfix">
+                    <label class="col-sm-2">规则</label>
+                    <div class="col-sm-10">
+                        <label>医嘱：</label>
+                        <input class="form-inline" name="yizhu" value="{{ $info['yizhu'] }}"/>
+                        <label>诊断：</label>
+                        <input class="form-inline" name="zhenduan" value="{{ $info['zhenduan'] }}"/>
+                        <label>*该规则用于自动为患者分组，如不设置可手动分组</label>
+                    </div>
+                </div>
                 <script type="text/javascript">
                     $("#hospital_id").change(function () {
                         var dataList = [];
                         $.ajax({
                             type:"get",
-                            url:"/followup/ajax/getFollowupGroup",
+                            url:"/followup/ajax/getDepartment",
                             data:{
                                 hospital_id:$("#hospital_id").val(),
+                            },
+                            dataType:"json",
+                            async:false,
+                            contentType:"application/json",
+                            success:function(data){
+                                dataList = data;
+                            },
+                            error:function(data){
+
+                            }
+                        });
+                        $("#department_id").empty();
+                        $("#department_id").select2({
+                            data: dataList,
+                            placeholder:'请选择随访组',//默认文字提示
+                            language: "zh-CN",//汉化
+                            allowClear: true//允许清空
+                        })
+                    });
+                    $("#department_id").change(function () {
+                        var dataList = [];
+                        $.ajax({
+                            type:"get",
+                            url:"/followup/ajax/getFollowupGroup",
+                            data:{
+                                department_id:$("#department_id").val(),
                             },
                             dataType:"json",
                             async:false,

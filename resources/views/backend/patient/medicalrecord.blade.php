@@ -290,7 +290,7 @@
                                             @endif
                                         </div>
                                         <div class="right">
-                                            <p>{{$vo['name']}}({{$vo['age']}})</p>
+                                            <p>{{$vo['name']}}</p>
                                             <p>诊断：{{$vo['diagnosis']['ruyuan_zhengduan']}}</p>
                                         </div>
                                     </div>
@@ -475,46 +475,6 @@
                                    data-url="{{url('/followup/'.$CONTROLLER_NAME.'/suifangdetail?patient_id='.$patient_id.'&id='.$suifang->id)}}" class="btn btn-sm ajax-dialog"><img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 详情</a>
                                 @if($suifang['status'] == 1)
                                     <a href="{{url('/followup/'.$CONTROLLER_NAME.'/deletepatientplan?patient_id='.$patient_id.'&id='.$suifang->id)}}"
-                                       class="btn btn-sm confirm ajax-get">
-                                        <i class="fa fa-trash-o"></i> 删 除
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </table>
-
-                <div class="title">
-                    <span>宣教反馈</span>
-                    &nbsp;&nbsp;
-                    @if($info['followup_status'] != 2 && $patient_id)
-                        <a href="javascript:void(0);" data-title="添加宣教表单" data-width="80%" data-height="80%"
-                           data-url="{{url('/followup/'.$CONTROLLER_NAME.'/addxuanjiaotask?patient_id='.$patient_id)}}"
-                           class="btn btn-sm ajax-dialog">
-                            <i class="fa fa-plus"></i> 添加宣教表单
-                        </a>
-                    @endif
-                </div>
-
-                <table class="table table-bordered">
-                    <tr>
-                        <td>宣教表单</td>
-                        <td>状态</td>
-                        <td>计划开始时间</td>
-                        <td>实际完成时间</td>
-                        <td>操作</td>
-                    </tr>
-                    @foreach($xuanjiaos as $xuanjiao)
-                        <tr>
-                            <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{$xuanjiao['mission']['name']}}</td>
-                            <td>{{$xuanjiao['format_status']}}</td>
-                            <td>{{$xuanjiao['format_start_time']}}</td>
-                            <td>{{$xuanjiao['format_finish_time']}}</td>
-                            <td>
-                                <a href="javascript:void(0)" data-width="90%" data-height="90%" data-title="宣教详情"
-                                   data-url="{{url('/followup/'.$CONTROLLER_NAME.'/xuanjiaodetail?patient_id='.$patient_id.'&id='.$xuanjiao->id)}}" class="btn btn-sm ajax-dialog"> <img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 详情</a>
-                                @if($xuanjiao['status'] == 1)
-                                    <a href="{{url('/followup/'.$CONTROLLER_NAME.'/deletepatientplan?patient_id='.$patient_id.'&id='.$xuanjiao->id)}}"
                                        class="btn btn-sm confirm ajax-get">
                                         <i class="fa fa-trash-o"></i> 删 除
                                     </a>

@@ -18,10 +18,15 @@ class Question extends Base
     public $mp_type =[
         1 => '单选',
         2 => '多选',
-        3 => '填空'
+        3 => '填空',
+        4 => '主观题'
     ];
 
     public function hospital(){
         return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
+    }
+
+    public function department(){
+        return $this->belongsTo(Department::class,'department_id','id')->where('is_del',0);
     }
 }

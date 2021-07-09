@@ -60,6 +60,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/ajax/api',['uses' => 'AjaxController@api']);
     Route::any('/ajax/getDepartment',['uses' => 'AjaxController@getDepartment']);
     Route::any('/ajax/getFollowupGroup',['uses' => 'AjaxController@getFollowupGroup']);
+    Route::any('/ajax/getPatientGroup',['uses' => 'AjaxController@getPatientGroup']);
     Route::any('/ajax/getAdmin',['uses' => 'AjaxController@getAdmin']);
 
     /*宣教模板*/

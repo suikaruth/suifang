@@ -21,6 +21,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" data-msg="请选择医院">
@@ -30,6 +31,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @endif
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
@@ -41,6 +43,7 @@
             <script type="text/javascript">
                 $("#type").select2();
                 $("#hospital_id").select2();
+                $("#department_id").select2();
             </script>
         </div>
         <!-- /.box-header -->
@@ -50,9 +53,12 @@
                 <tr>
                     <th>序号</th>
                     <th>题目</th>
-                    <th>疾病分类</th>
+                    <th>诊断</th>
                     <th>题型分类</th>
-                    <th>所属医院</th>
+                    @if($admin_id == 1)
+                        <th>所属医院</th>
+                    @endif
+                    <th>科室</th>
                     <th>操作</th>
                 </tr>
                 </thead>
@@ -60,11 +66,14 @@
                     <tbody>
                     @foreach($list as $ke => $vo)
                         <tr>
-                            <th>{{$ke+1}}</th>
+                            <th>{{($ke+1)+20*(($_GET['page']??1)-1)}}</th>
                             <th>{{$vo['question']}}</th>
                             <th>{{$vo['disease']}}</th>
                             <th>{{$vo['type']}}</th>
-                            <th>{{$vo['hospital']['hospital_name']}}</th>
+                            @if($admin_id == 1)
+                                <th>{{$vo['hospital']['hospital_name']}}</th>
+                            @endif
+                            <th>{{$vo['department']['name']}}</th>
                             <th>
                                 <a class="btn detail" data-id="{{$vo['id']}}"><img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 查 看</a>
                                 <a class="btn" href="{{url('/followup/question/edit', array('id' => $vo['id']))}}"><i class="fa fa-edit"></i> 编 辑</a>

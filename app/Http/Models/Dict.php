@@ -13,8 +13,9 @@ class Dict extends Base {
     protected $primarykey = 'id';
 
     public $mp_dict_type = [
-        1 => '疾病分类',
+        1 => '诊断',
         2 => '计划时间类型',
+        3 => '计划',
     ];
 
     public function hospital(){

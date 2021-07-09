@@ -16,11 +16,18 @@ class PatientGroupRelation extends Base {
         return $this->belongsTo(Patient::class,'patient_id','id')->where('is_del',0);
     }
 
-    public function getpatientdata($patient_group_id){
+    public function patientgroup(){
+        return $this->belongsTo(PatientGroup::class,'patient_group_id','id')->where('is_del',0);
+    }
+
+    public function getpatientdata($patient_group_id,$username){
         if (!$patient_group_id) return false;
         return $this->from('zpd_patient_group_relation as p1')
             ->where(['p1.patient_group_id'=>$patient_group_id,'p1.is_del'=>0,'p2.is_del'=>0])
             ->leftJoin('zpd_patient as p2','p1.patient_id','=','p2.id')
+            ->when(!empty($username),function ($query) use ($username){
+                return $query->where('p2.name','like',"%{$username}%");
+            })
             ->select('p2.name','p2.id')
             ->get()
             ->toArray();

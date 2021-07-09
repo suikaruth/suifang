@@ -80,11 +80,16 @@
                 <li class="col-md-6">
                     <label >状态：<span style="color: #303133">@if($plan_id){{$status_array[$info['status']]}}@endif</span></label>
                 </li>
+                @if($admin_id == 1)
+                    <li class="col-md-6">
+                        <label>所属医院：<span style="color: #303133">@if($plan_id){{$info['hospital']['hospital_name']}}@endif</span></label>
+                    </li>
+                @endif
                 <li class="col-md-6">
-                    <label>疾病分类：<span style="color: #303133">@if($plan_id){{$info['disease']}}@endif</span></label>
+                    <label>所属随访组：<span style="color: #303133">@if($plan_id){{$info['followup_group']}}@endif</span></label>
                 </li>
                 <li class="col-md-6">
-                    <label>所属医院：<span style="color: #303133">@if($plan_id){{$info['hospital']['hospital_name']}}@endif</span></label>
+                    <label>患者分组：<span style="color: #303133">@if($plan_id){{$info['patient_group']}}@endif</span></label>
                 </li>
             </ul>
         </div>
@@ -95,6 +100,7 @@
             <table  class="table table-bordered table-hover">
                 <thead>
                 <tr>
+                    <th>患者分组</th>
                     <th>姓名</th>
                     <th>住院号</th>
                     <th>性别</th>
@@ -111,6 +117,7 @@
                 <tbody>
                 @foreach($patientPlanList as $vo)
                 <tr>
+                    <th>{{$vo['patient_group_name']}}</th>
                     <th>{{$vo['patient']['name']}}</th>
                     <th>{{$vo['patient']['zhuyuan_num']}}</th>
                     <th>@if ($vo['patient']['sex'] ==1 ) 男 @elseif ($vo['patient']['sex'] == 2) 女 @endif</th>

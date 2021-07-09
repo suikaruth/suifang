@@ -25,8 +25,8 @@
                         <div class="input-group">
                             <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                         </div>
-                        <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit') }}"><i class="fa fa-plus"></i> 新 增</a>
-                        <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>
+{{--                        <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit') }}"><i class="fa fa-plus"></i> 新 增</a>--}}
+{{--                        <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>--}}
                 </form>
             </div>
         </div>
@@ -42,9 +42,11 @@
                     @endif
                     <th>科室名称</th>
                     <th>科室负责人</th>
-                    <th>排序号</th>
-                    <th>创建时间</th>
-                    <th>操作</th>
+                    @if($admin_id == 1)
+                        <th>排序号</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    @endif
                 </tr>
                 </thead>
                 @if (!empty($list))
@@ -58,16 +60,18 @@
                             @endif
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->admin->realname }}</td>
-                            <td>{{ $item->sort }}</td>
-                            <td>{{ $item->created_at > 0 ? date("Y-m-d H:i:s", $item->created_at) : '' }}</td>
-                            <td>
-                                <a href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn">
-                                    <i class="fa fa-edit"></i> 编 辑
-                                </a>
-                                <a href="{{url('/followup/'.$CONTROLLER_NAME.'/drop',['id'=>$item->id])}}" class="btn btn-danger confirm ajax-get">
-                                    <i class="fa fa-trash-o"></i> 删 除
-                                </a>
-                            </td>
+                            @if($admin_id == 1)
+                                <td>{{ $item->sort }}</td>
+                                <td>{{ $item->created_at > 0 ? date("Y-m-d H:i:s", $item->created_at) : '' }}</td>
+                                <td>
+                                    <a href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn">
+                                        <i class="fa fa-edit"></i> 编 辑
+                                    </a>
+                                    <a href="{{url('/followup/'.$CONTROLLER_NAME.'/drop',['id'=>$item->id])}}" class="btn btn-danger confirm ajax-get">
+                                        <i class="fa fa-trash-o"></i> 删 除
+                                    </a>
+                                </td>
+                            @endif
                         </tr>
                     @endforeach
                     </tbody>

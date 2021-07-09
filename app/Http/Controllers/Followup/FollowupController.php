@@ -54,16 +54,7 @@ class FollowupController extends BackendController
         }else{
             $list = $this->logic->getList($where);
         }
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
-        $this->assign('disease_list',$disease_list);
         foreach ($list as $key => $val){
-            $disease_id = explode(',',$val['disease_id']);
-            $disease = [];
-            foreach ($disease_id as $ke => $va){
-                $disease[] = $disease_list[$va]['dict_name'];
-            }
-            $list[$key]['disease'] = implode(',',$disease);
             if ($key == 0){
                 $followup_id_temp = $val['id'];
             }
@@ -85,17 +76,13 @@ class FollowupController extends BackendController
                         $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',',$questionInfo['value']);
                     }
                 }
-
-                $disease_id = explode(',',$info['disease_id']);
-                $disease = [];
-                foreach ($disease_id as $ke => $va){
-                    $disease[] = $disease_list[$va]['dict_name'];
-                }
-                $info['disease'] = implode(',',$disease);
+                $info['mp_type_text'] = $this->model->mp_type[$info['type']];
+                $info['mp_fangshi_text'] = $this->model->mp_fangshi[$info['fangshi']];
             }
         }else{
             $info = [];
         }
+        $this->getfollowupgroup();
         $this->assign('info',$info);
         $this->assign('followup_id',$followup_id);
         $list->appends($_GET);
@@ -107,7 +94,7 @@ class FollowupController extends BackendController
             $post = $request->all();
             $sort = $post['sort'];
             $question_ids = $post['question_id'];
-            $post['disease_id'] = implode(',',$post['disease_id']);
+//            $post['disease_id'] = implode(',',$post['disease_id']);
             unset($post['sort']);
             unset($post['question_id']);
             DB::beginTransaction();
@@ -154,10 +141,12 @@ class FollowupController extends BackendController
             $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
         }
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+        $this->getDeps();
         $this->assign('disease_list',$disease_list);
         $this->assign('question_ids',implode(',',$question_ids));
         $this->assign('info',$info);
-        $this->assign('type',$this->model->mp_type);
+        $this->assign('mp_type',$this->model->mp_type);
+        $this->assign('mp_fangshi',$this->model->mp_fangshi);
         return admin_view('followup.followup_edit');
     }
 

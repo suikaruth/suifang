@@ -104,12 +104,22 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
                     </div>
+                    @if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
                                 <option value="{{$hospital['id']}}" @if(is_numeric($get['hospital_id']) && $get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
+                    <div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control">
+                            <option value="">请选择随访组</option>
+                            @foreach($groups as $gp)
+                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -120,6 +130,7 @@
             </div>
             <script type="text/javascript">
                 $("#hospital_id").select2();
+                $("#followup_group_id").select2();
             </script>
         </div>
         <div class="box-body">
@@ -131,8 +142,10 @@
                                 <li>
                                     <a href="?plan_id={{$vo['id']}}&name={{$name}}&hospital_id={{$hospital_id}}&page={{$get['page']}}" @if($vo['id'] == $plan_id) class="active" @endif>
                                         <p>{{$vo['name']}}</p>
-                                        <p>{{$vo['hospital']['hospital_name']}}</p>
-                                        <p>疾病分类：{{$vo['disease']}}</p>
+                                        @if($admin_id == 1)
+                                            <p>{{$vo['hospital']['hospital_name']}}</p>
+                                        @endif
+                                        <p>{{$vo['department']['name']}}</p>
                                     </a>
                                 </li>
                             @endforeach

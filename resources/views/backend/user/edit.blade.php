@@ -40,14 +40,13 @@
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">科室</label>
                     <div class="col-sm-6 col-xs-12">
-                        <select name="department_id" id="department_id" class="form-control" data-rule="required" data-msg="请选择科室" data-ok="ok" data-target="#department_error">
+                        <select name="department_id" id="department_id" class="form-control">
                             <option value="">请选择科室</option>
                             @foreach($deps as $dep)
                                 <option value="{{$dep['id']}}" @if($user['department_id'] == $dep['id']) selected @endif>{{$dep['name']}}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div id="department_error"></div>
                 </div>
                 <script type="text/javascript">
                     $("#hospital_id").change(function () {

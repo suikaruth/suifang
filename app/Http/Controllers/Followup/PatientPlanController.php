@@ -21,7 +21,9 @@ use App\Http\Logic\PatientPlanLogic;
 use App\Http\Logic\PlanLogic;
 use App\Http\Logic\PlanTaskLogic;
 use App\Http\Models\Diagnosis;
+use App\Http\Models\FollowupGroup;
 use App\Http\Models\Patient;
+use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\Plan;
 use Illuminate\Http\Request;
@@ -68,17 +70,7 @@ class PatientPlanController extends BackendController
             $list = $this->planLogic->getList($where);
         }
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
-        $this->assign('disease_list',$disease_list);
-
         foreach ($list as $key => $val){
-            $disease_id = explode(',',$val['disease_id']);
-            $disease = [];
-            foreach ($disease_id as $ke => $va){
-                $disease[] = $disease_list[$va]['dict_name'];
-            }
-            $list[$key]['disease'] = implode(',',$disease);
             if ($key == 0){
                 $plan_id_temp = $val['id'];
             }
@@ -87,7 +79,7 @@ class PatientPlanController extends BackendController
         if (!$plan_id){
             $plan_id = $plan_id_temp;
         }
-
+        $this->getfollowupgroup();
         $this->assign('list',$list);
 
         $list->appends($_GET);
@@ -101,20 +93,27 @@ class PatientPlanController extends BackendController
     public function detail(Request $request){
         $plan_id = $request->input('plan_id');
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
-        $this->assign('disease_list',$disease_list);
-
+        $followup_group_list = FollowupGroup::get();
+        $followup_group_list = array_column(json_decode(json_encode($followup_group_list),true), NULL, 'id');
+        $patent_group_list = PatientGroup::get();
+        $patent_group_list = array_column(json_decode(json_encode($patent_group_list),true), NULL, 'id');
         $info = $this->planLogic->getInfo($plan_id);
         if ($info){
-            $disease_id = explode(',',$info['disease_id']);
-            $disease = [];
-            foreach ($disease_id as $ke => $va){
-                $disease[] = $disease_list[$va]['dict_name'];
+            $followup_group_id = explode(',',$info['followup_group_id']);
+            $followup_group = [];
+            foreach ($followup_group_id as $ke => $va){
+                $followup_group[] = $followup_group_list[$va]['name'];
             }
-            $info['disease'] = implode(',',$disease);
+            $info['followup_group'] = implode(',',$followup_group);
+            $patient_group_id = explode(',',$info['patient_group_id']);
+            $patent_group = [];
+            foreach ($patient_group_id as $ke => $va){
+                $patent_group[] = $patent_group_list[$va]['name'];
+            }
+            $info['patient_group'] = implode(',',$patent_group);
         }
         $patientPlanList = $this->logic->getList(['zpd_patient_plan.plan_id' => $plan_id],'patient_id');
+
         foreach ($patientPlanList as &$val){
             $departmentInfo = $this->departmentLogic->getInfo($val['patient']['department_id']);
             $val['patient']['department_name'] = $departmentInfo['name'];
@@ -126,6 +125,8 @@ class PatientPlanController extends BackendController
             }else{
                 $val['patient']['zhuyuan_num'] = '';
             }
+            $pgInfo = $this->patientGroupRelationLogic->getInfoByPatientId($val['patient_id']);
+            $val['patient_group_name'] = $pgInfo['patientgroup']['name'];
         }
         $this->assign('status_array',$this->planModel->mp_status);
         $this->assign('info',$info);

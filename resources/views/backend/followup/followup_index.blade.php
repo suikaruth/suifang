@@ -104,12 +104,22 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
                     </div>
+                    @if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
                                 <option value="{{$hospital['id']}}" @if(is_numeric($get['hospital_id']) && $get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
+                    <div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control">
+                            <option value="">请选择随访组</option>
+                            @foreach($groups as $gp)
+                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -123,6 +133,7 @@
             </div>
             <script type="text/javascript">
                 $("#hospital_id").select2();
+                $("#followup_group_id").select2();
             </script>
         </div>
         <div class="box-body">
@@ -134,8 +145,10 @@
                             <li>
                                 <a href="?followup_id={{$vo['id']}}&hospital_id={{$hospital_id}}&name={{$name}}&page={{$get['page']}}" @if($vo['id'] == $followup_id)class="active"@endif>
                                     <p>{{$vo['name']}}</p>
-                                    <p>{{$vo['hospital_name']}}</p>
-                                    <p>疾病分类：{{$vo['disease']}}</p>
+                                    @if($admin_id == 1)
+                                        <p>{{$vo['hospital']['hospital_name']}}</p>
+                                    @endif
+                                    <p>{{$vo['department']['name']}}</p>
                                 </a>
                             </li>
                         @endforeach
@@ -160,13 +173,21 @@
                 <div class="col-md-12 form-group">
                     <ul class="col-md-12 form-group" style="font-size: 14px;color: #909399;">
                         <li class="col-md-6">
-                            <label >模板名称：<span style="color: #303133">@if($info){{$info['name']}}@endif</span></label>
+                            <label>模板名称：<span style="color: #303133">@if($info){{$info['name']}}@endif</span></label>
                         </li>
                         <li class="col-md-6">
-                            <label>疾病分类：<span style="color: #303133">@if($info){{$info['disease']}}@endif</span></label>
+                            <label>模板类型：<span style="color: #303133">@if($info){{$info['mp_type_text']}}@endif</span></label>
+                        </li>
+                        @if($admin_id == 1)
+                            <li class="col-md-6">
+                                <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
+                            </li>
+                        @endif
+                        <li class="col-md-6">
+                            <label>所属随访组：<span style="color: #303133">@if($info){{$info['followupgroup']['name']}}@endif</span></label>
                         </li>
                         <li class="col-md-6">
-                            <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
+                            <label>随访方式：<span style="color: #303133">@if($info){{$info['mp_fangshi_text']}}@endif</span></label>
                         </li>
                     </ul>
                 </div>
