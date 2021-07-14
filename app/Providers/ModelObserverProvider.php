@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Models\PatientPlan;
 use Illuminate\Support\ServiceProvider;
 
 
@@ -12,7 +13,7 @@ class ModelObserverProvider extends ServiceProvider
      */
     public function boot()
     {
-
+        PatientPlan::observe(\App\Observers\PatientPlanObserver::class);
     }
 
     public function register()

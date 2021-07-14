@@ -40,4 +40,11 @@ class Followup extends Base
     public function department(){
         return $this->belongsTo(Department::class,'department_id','id')->where('is_del',0);
     }
+
+
+    public function question()
+    {
+        return $this->belongsToMany(Question::class, 'zpd_followup_question', 'followup_id', 'question_id')->withPivot('is_del')->wherePivot('is_del', 0);
+    }
+
 }

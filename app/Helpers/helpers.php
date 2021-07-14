@@ -421,3 +421,23 @@ if(!function_exists('arrToObj')){
         return (object)$array;
     }
 }
+
+/**
+ * 获取当前时间
+ */
+if (!function_exists('now')) {
+    function now($tz = null)
+    {
+        return Carbon::now($tz);
+    }
+}
+
+/**
+ * 格式化时间戳
+ */
+if (!function_exists('formatTime')) {
+    function formatTime($val)
+    {
+        return $val?Carbon::createFromTimestamp($val)->toDateString():'';
+    }
+}

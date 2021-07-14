@@ -14,6 +14,8 @@ use App\Http\Models\PatientPlan;
 
 class PatientPlanLogic extends Base
 {
+    protected $model;
+
     public function __construct()
     {
         parent::__construct();
@@ -58,6 +60,20 @@ class PatientPlanLogic extends Base
 
     public function getCountByAdminId($where=[]){
         return $this->model->where($where)->where('is_del',0)->count();
+    }
+
+
+    /**
+     * 获取患者随访计划数据
+     * @param $patient_id
+     * @return PatientPlan[]|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getListsByPatientId($patient_id)
+    {
+        $list = $this->model->with('followup','plan')
+            ->where(['patient_id' => $patient_id, 'type' => 1, 'is_del' => 0])->get();
+
+        return $list;
     }
 
 }
