@@ -101,7 +101,6 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/patient/batchaddfollowupgroup',['uses' => 'PatientController@batchaddfollowupgroup']); //批量加入随访组
     Route::any('/patient/addfollowupgroup',['uses' => 'PatientController@addfollowupgroup']); //加入随访组
     Route::get('/patient/followupgrouplist',['uses' => 'PatientController@followupgrouplist']); //随访组列表
-    Route::get('/patient/medicalrecord',['uses' => 'PatientController@medicalrecord']); //病案查看
     Route::get('/patient/gettizheng',['uses' => 'PatientController@gettizheng']); //获取体征数据
     Route::any('/patient/addsuifangtask',['uses' => 'PatientController@addsuifangtask']); // 增加随访任务
     Route::any('/patient/addxuanjiaotask',['uses' => 'PatientController@addxuanjiaotask']); //增加宣教任务
@@ -139,5 +138,21 @@ Route::group(['middleware' => ['web']], function () {
 
     Route::get('/charts/charts_by_department',['uses' => 'ChartsController@chartsByDepartment',]);
     Route::get('/charts/charts_by_admin_id',['uses' => 'ChartsController@chartsByAdminId',]);
+
+    # ------------------ 病案查看 ------------------------
+    Route::get('/patient/medicalrecord',['uses' => 'PatientController@medicalrecord']);
+
+
+
+    # ------------------ 病案查看（日历） ------------------------
+    Route::get('/medical/record',['uses' => 'MedicalController@index','as'=>'medical.record']);
+    Route::get('/patient/detail/{patient}',['uses' => 'MedicalController@detail','as'=>'patient.detail']);
+    Route::get('/patient/edit/{patient}',['uses' => 'MedicalController@edit','as'=>'patient.edit']);
+
+    Route::get('/schedule/add/{patient}',['uses' => 'ScheduleController@add','as'=>'schedule.add']);
+    Route::get('/schedule/show/{patient_plan}',['uses' => 'ScheduleController@show','as'=>'schedule.show']);
+    Route::get('/schedule/edit/{patient_plan}',['uses' => 'ScheduleController@detail','as'=>'schedule.edit']);
+    Route::get('/schedule/delete',['uses' => 'ScheduleController@delete','as'=>'schedule.delete']);
+
 
 });
