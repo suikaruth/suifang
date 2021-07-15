@@ -26,6 +26,8 @@ class DepartmentController extends BackendController
         $where = [];
         if ($this->admin_id != 1){
             $where['hospital_id'] = $this->hospital_id;
+            if($this->department_id)
+                $where['depart_id'] = $this->department_id;
         }elseif($request->input('hospital_id')){
             $where['hospital_id'] = $request->input('hospital_id');
         }

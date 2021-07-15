@@ -9,10 +9,10 @@
                         <input type="text"
                                class="form-control"
                                name="username"
-                               placeholder="用户名"
+                               placeholder="工号"
                                @if($user) disabled @endif
                                value="@if(!empty($user)){{ $user['username'] }}@endif"
-                               data-rule="required,length(4~),remote[/followup/user/edit?_token={{csrf_token()}}&id={{$user->id}}&checkUsername=1]"
+                               data-rule="required,length(2~),remote[/followup/user/edit?_token={{csrf_token()}}&id={{$user->id}}&checkUsername=1]"
                         />
                     </div>
                 </div>
@@ -43,7 +43,7 @@
                         <select name="department_id" id="department_id" class="form-control">
                             <option value="">请选择科室</option>
                             @foreach($deps as $dep)
-                                <option value="{{$dep['id']}}" @if($user['department_id'] == $dep['id']) selected @endif>{{$dep['name']}}</option>
+                                <option value="{{$dep['depart_id']}}" @if($user['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                             @endforeach
                         </select>
                     </div>

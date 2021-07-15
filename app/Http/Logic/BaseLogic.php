@@ -112,4 +112,8 @@ class BaseLogic
         else
             return $this->model->find($id);
     }
+
+    public function getOne($where){
+        return $this->model->where($where)->first();
+    }
 }

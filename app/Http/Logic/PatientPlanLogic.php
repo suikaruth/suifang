@@ -41,7 +41,7 @@ class PatientPlanLogic extends Base
      */
     public function getListByPlanId($id){
 
-        return $this->model->join(env('DB_PREFIX').'patient',env('DB_PREFIX').'patient_plan.patient_id','=',env('DB_PREFIX').'patient.id')
+        return $this->model->join(env('DB_PREFIX').'patient',env('DB_PREFIX').'patient_plan.patient_id','=',env('DB_PREFIX').'patient.patientid')
             ->with(['patient'])
             ->where(env('DB_PREFIX').'patient.followup_status','<>',2)
             ->where(env('DB_PREFIX').'patient_plan.plan_id',$id)

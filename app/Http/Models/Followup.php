@@ -17,7 +17,7 @@ class Followup extends Base
 
     public $mp_type = [
         1 => '常规随访',
-        2 => '专科随访'
+        2 => '专病随访'
     ];
 
     public $mp_fangshi = [
@@ -38,6 +38,6 @@ class Followup extends Base
     }
 
     public function department(){
-        return $this->belongsTo(Department::class,'department_id','id')->where('is_del',0);
+        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
     }
 }

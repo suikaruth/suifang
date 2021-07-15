@@ -51,6 +51,8 @@ class PlanController extends BackendController
         $followup_group_id = $request->input('followup_group_id');
         if ($followup_group_id)
             $where['followup_group_id'] = $followup_group_id;
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
         $hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
@@ -201,7 +203,7 @@ class PlanController extends BackendController
             $followup_start_day_type_array = $post['followup_start_day_type'];
             $followup_end_day_array = $post['followup_end_day'];
             $followup_end_day_type_array = $post['followup_end_day_type'];
-            $sfpercent_array = $post['sfpercent'];
+//            $sfpercent_array = $post['sfpercent'];
 
             $plan_task_followup['type'] = 1;
 
@@ -228,7 +230,7 @@ class PlanController extends BackendController
                     $plan_task_followup['end_day'] = $followup_end_day_array[$key];
                     $plan_task_followup['end_day_type'] = $followup_end_day_type_array[$key];
                     $plan_task_followup['created_at'] = time();
-                    $plan_task_followup['sfpercent'] = $sfpercent_array[$key];
+//                    $plan_task_followup['sfpercent'] = $sfpercent_array[$key];
                     $id = $this->planTaskModel->insertGetId($plan_task_followup);
                     if ($id <= 0){
                         $msg = ['msg' => '保存失败'];
@@ -375,7 +377,7 @@ class PlanController extends BackendController
         $this->assign('start_day_type',$post['start_day_type']);
         $this->assign('end_day',$post['end_day']);
         $this->assign('end_day_type',$post['end_day_type']);
-        $this->assign('sfpercent',$post['sfpercent']);
+//        $this->assign('sfpercent',$post['sfpercent']);
 
         return admin_view('plan.plan_edit_template');
     }

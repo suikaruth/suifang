@@ -42,7 +42,8 @@ class FollowupController extends BackendController
         $where = [];
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
-
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
         $hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);

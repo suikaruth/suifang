@@ -35,7 +35,7 @@ class LoginLogic extends BaseLogic{
 //        }
 
         $adminModel = new Admin();
-        $adminInfo = $adminModel->selectOne(['username'=>$username]);
+        $adminInfo = $adminModel->selectOne(['user_number'=>$username]);
 
         if (empty($adminInfo)) {
             return $this->fail('用户不存在');
@@ -46,7 +46,7 @@ class LoginLogic extends BaseLogic{
             return $this->fail('账号已被禁用');
         }
 
-        if(Auth::attempt(['username' =>  $username, 'password' => $password,'is_del'=>0])){
+        if(Auth::attempt(['user_number' =>  $username, 'password' => $password,'is_del'=>0])){
             $adminlogModel = new AdminLog();
 
             $admin = Auth::user();

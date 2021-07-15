@@ -110,7 +110,7 @@
                     <th>入院日期</th>
                     <th>出院日期</th>
                     <th>电话</th>
-                    <th>微信号</th>
+{{--                    <th>微信号</th>--}}
                 </tr>
                 </thead>
                 @if (count($patientPlanList) > 0)
@@ -127,7 +127,7 @@
                     <th>{{$vo['diagnosis']['ruyuan_time']}}</th>
                     <th>{{$vo['diagnosis']['chuyuan_time']}}</th>
                     <th>{{$vo['patient']['phone']}}</th>
-                    <th>{{$vo['patient']['wechat']}}</th>
+{{--                    <th>{{$vo['patient']['wechat']}}</th>--}}
                 </tr>
                 @endforeach
 

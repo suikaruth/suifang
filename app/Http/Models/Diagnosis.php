@@ -13,7 +13,7 @@ class Diagnosis extends Base {
     protected $primarykey = 'id';
 
     public function department(){
-        return $this->belongsTo(Department::class,'department_id','id')->where('is_del',0);
+        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
     }
 
     public function getInfoByPatientId($patient_id){

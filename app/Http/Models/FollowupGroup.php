@@ -17,7 +17,7 @@ class FollowupGroup extends Base {
     }
 
     public function department(){
-        return $this->belongsTo(Department::class,'department_id','id')->where('is_del',0);
+        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
     }
 
     public function hospital(){

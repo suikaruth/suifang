@@ -34,7 +34,7 @@ class PatientPlan extends Base
     }
 
     public function patient(){
-        return $this->hasOne(Patient::class,'id','patient_id')->where('is_del',0);
+        return $this->hasOne(Patient::class,'patientid','patient_id')->where('is_del',0);
     }
     public function diagnosis(){
         return $this->hasOne(Diagnosis::class,'patient_id','patient_id')->where('is_del',0);

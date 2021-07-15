@@ -41,6 +41,8 @@ class FollowupGroupController extends BackendController
         }
         if ($department_id){
             $where['department_id'] = $department_id;
+        }else{
+            $where['department_id'] = $this->department_id;
         }
         $list = $this->logic->getList($where);
         if (count($list) > 0){

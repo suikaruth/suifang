@@ -38,6 +38,8 @@ class QuestionController extends BackendController
         if ($type){
             $where['type'] = $type;
         }
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
 
         $type_array = $this->model->mp_type;
         $this->assign('type_array',$type_array);

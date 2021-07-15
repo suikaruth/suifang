@@ -36,7 +36,7 @@ class PatientController extends BackendController
     public function index(Request $request)
     {
 
-        $list = $this->logic->getList($request,$this->admin_id,$this->hospital_id,true);
+        $list = $this->logic->getList($request,$this->admin_id,$this->hospital_id,$this->department_id,true);
 
         if ($list){
             foreach ($list as &$item){

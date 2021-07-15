@@ -115,7 +115,7 @@ class PatientPlanController extends BackendController
         $patientPlanList = $this->logic->getList(['zpd_patient_plan.plan_id' => $plan_id],'patient_id');
 
         foreach ($patientPlanList as &$val){
-            $departmentInfo = $this->departmentLogic->getInfo($val['patient']['department_id']);
+            $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
             $val['patient']['department_name'] = $departmentInfo['name'];
             $val['diagnosis']['ruyuan_time'] = date('Y-m-d H:i:s',$val['diagnosis']['ruyuan_time']);
             $val['diagnosis']['chuyuan_time'] = date('Y-m-d H:i:s',$val['diagnosis']['chuyuan_time']);
@@ -189,7 +189,7 @@ class PatientPlanController extends BackendController
                 $patientPlanList[$key]['disabled'] = false;
                 $patientPlanPatientIdEnabled[] = $val['patient_id'];
             }
-            $departmentInfo = $this->departmentLogic->getInfo($val['patient']['department_id']);
+            $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
             $patientPlanList[$key]['patient']['department_name'] = $departmentInfo['name'];
 
         }
@@ -216,7 +216,7 @@ class PatientPlanController extends BackendController
             }
 
 
-            $departmentInfo = $this->departmentLogic->getInfo($val['patient']['department_id']);
+            $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
             $noPlanPatientList[$key]['patient']['department_name'] = $departmentInfo['name'];
 
             $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($val['patient_id']);
@@ -263,7 +263,7 @@ class PatientPlanController extends BackendController
             } else {
                 $tmp[] = $val['patient_id'];
             }
-            $departmentInfo = $this->departmentLogic->getInfo($val['patient']['department_id']);
+            $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
             $noPlanPatientList[$key]['patient']['department_name'] = $departmentInfo['name'];
 
             $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($val['patient_id']);
@@ -304,7 +304,7 @@ class PatientPlanController extends BackendController
             } else {
                 $tmp[] = $val['patient_id'];
             }
-            $departmentInfo = $this->departmentLogic->getInfo($val['patient']['department_id']);
+            $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
             $noPlanPatientList[$key]['patient']['department_name'] = $departmentInfo['name'];
 
             $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($val['patient_id']);

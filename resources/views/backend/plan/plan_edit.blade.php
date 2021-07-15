@@ -58,7 +58,7 @@
                             <select name="department_id" id="department_id" class="form-control" data-rule="required">
                                 <option value="">请选择科室</option>
                                 @foreach($deps as $des)
-                                    <option value="{{$des['id']}}" @if($info['department_id'] == $des['id']) selected @endif>{{$des['name']}}</option>
+                                    <option value="{{$des['depart_id']}}" @if($info['department_id'] == $des['depart_id']) selected @endif>{{$des['name']}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -187,7 +187,7 @@
 
                                         <th><span>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</span><input name="followup_end_day[]" style="display: none" value="{{$vo['end_day']}}"><input name="followup_end_day_type[]" style="display: none" value="{{$vo['end_day_type']}}"></th>
 
-                                        <th>{{$vo['sfpercent']}}</th>
+{{--                                        <th>{{$vo['sfpercent']}}</th>--}}
                                         <th>
                                             <a class="btn edit_template" data-type="1" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-edit"></i> 编 辑</a>
                                             <a class="btn btn-danger del_followup" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-trash-o"></i> 删 除</a>
@@ -285,7 +285,7 @@
 
                                 '<th><span>'+ data['end_day_type_text'] + data['end_day']+ '天' + '</span><input name="followup_end_day[]" style="display: none" value="' + data['end_day'] + '"><input name="followup_end_day_type[]" style="display: none" value="' + data['end_day_type'] + '">' + '</th>' +
 
-                                '<th>'+ data['sfpercent'] + '<input name="sfpercent[]" style="display: none" value="' + data['sfpercent'] + '">' + '</th>\n' +
+                                // '<th>'+ data['sfpercent'] + '<input name="sfpercent[]" style="display: none" value="' + data['sfpercent'] + '">' + '</th>\n' +
 
                                 '<th>\n' +
                                 '<a class="btn edit_template" data-type="1" data-template-id="'+ data['template_id'] +'"><i class="fa fa-edit"></i> 编 辑</a>\n'+
@@ -345,7 +345,7 @@
                 var start_day_type = $(this).parent().parent().find("input[name='followup_start_day_type[]']").val();
                 var end_day = $(this).parent().parent().find("input[name='followup_end_day[]']").val();
                 var end_day_type = $(this).parent().parent().find("input[name='followup_end_day_type[]']").val();
-                var sfpercent = $(this).parent().parent().find("input[name='sfpercent[]']").val();
+                // var sfpercent = $(this).parent().parent().find("input[name='sfpercent[]']").val();
             }else if (type == 2){
                 var start_day = $(this).parent().parent().find("input[name='mission_start_day[]']").val();
                 var start_day_type = $(this).parent().parent().find("input[name='mission_start_day_type[]']").val();
@@ -361,7 +361,7 @@
                 area: ['60%', '60%'],
                 btn: ['确定', '关闭'],
                 content: '/followup/plan/edit_template?type='+type+'&template_id='+template_id+ '&hospital_id='+hospital_id
-                +'&start_day='+start_day+'&start_day_type='+start_day_type+'&end_day='+end_day+'&end_day_type='+end_day_type+'&sfpercent='+sfpercent,
+                +'&start_day='+start_day+'&start_day_type='+start_day_type+'&end_day='+end_day+'&end_day_type='+end_day_type,
                 yes: function (index, layero) {
                     var iframeWin = window[layero.find('iframe')[0]['name']];
                     var data = iframeWin.getData();
@@ -386,7 +386,7 @@
                         item.find("input[name='followup_end_day_type[]']").attr('value',data['end_day_type']);
                         item.find("input[name='followup_end_day[]']").parent().find('span').html(data['end_day_type_text']+data['end_day']+'天');
 
-                        item.find("input[name='sfpercent']").parent().html(data['sfpercent']);
+                        // item.find("input[name='sfpercent']").parent().html(data['sfpercent']);
 
                     }else if (type == 2){
                         item.find("input[name='mission_start_day[]']").attr('value',data['start_day']);

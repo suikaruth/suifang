@@ -58,9 +58,9 @@ class UserController extends BackendController
             //判断用户名是否存在
             $adminModel = new Admin();
             if($id > 0){
-                $count = $adminModel->getCount(['username'=>$post['username'],['id','<>',$id]]);
+                $count = $adminModel->getCount(['user_number'=>$post['username'],['id','<>',$id]]);
             }else{
-                $count = $adminModel->getCount(['username'=>$post['username']]);
+                $count = $adminModel->getCount(['user_number'=>$post['username']]);
             }
             if($post['checkUsername'] == 1){ //ajax检查用户名
                 if( $count > 0){
@@ -73,7 +73,7 @@ class UserController extends BackendController
                 return $this->ajaxReturn(['code'=>100,'msg'=>'用户名已存在']);
             }
             if(intval($id) == 0){
-                $post['password'] = Hash::make('a123456');
+                $post['password'] = 'a123456';
             }
             if ($this->admin_id != 1){
                 $post['hospital_id'] = $this->hospital_id;
@@ -97,7 +97,7 @@ class UserController extends BackendController
      */
     public function paswordReset(Request $request,$id){
         $data = [];
-        $data['password'] = Hash::make('a123456');
+        $data['password'] = 'a123456';
         $data['id'] = $id;
         $msg = $this->logic->edit($data);
         return $this->ajaxReturn($msg);

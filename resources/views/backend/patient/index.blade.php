@@ -25,7 +25,7 @@
                         <select name="department_id" id="department_id" class="form-control" >
                             <option value="">请选择科室</option>
                             @foreach($deps as $dep)
-                                <option value="{{$dep['id']}}" @if($get['department_id'] == $dep['id']) selected @endif>{{$dep['name']}}</option>
+                                <option value="{{$dep['depart_id']}}" @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -125,7 +125,7 @@
                         <th>入院日期</th>
                         <th>出院日期</th>
                         <th>电话</th>
-                        <th>微信号</th>
+{{--                        <th>微信号</th>--}}
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -146,7 +146,7 @@
                             <td>{{ $item->diagnosis->ruyuan_time ? date("Y-m-d",$item->diagnosis->ruyuan_time) :''}}</td>
                             <td>{{ $item->diagnosis->chuyuan_time ? date("Y-m-d",$item->diagnosis->chuyuan_time) :'' }}</td>
                             <td>{{ $item->phone }}</td>
-                            <td>{{ $item->wechat }}</td>
+{{--                            <td>{{ $item->wechat }}</td>--}}
                             <td>
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑

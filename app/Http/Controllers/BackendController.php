@@ -62,8 +62,9 @@ class BackendController extends Controller
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
+
         if($this->department_id)
-            $where['id'] = $this->department_id;
+            $where['depart_id'] = $this->department_id;
         $where['is_del'] = 0;
         $depModel = new Department();
         $deps = $depModel->selectData($where,['sort'=>'asc','created_at'=>'desc'])->toArray();

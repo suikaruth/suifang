@@ -47,7 +47,7 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
     }
 
     public function department(){
-        return $this->hasOne(Department::class,'id','department_id')->where('is_del',0);
+        return $this->hasOne(Department::class,'depart_id','department_id')->where('is_del',0);
     }
 
     public function hospital(){

@@ -28,7 +28,7 @@
             <form action="/followup/login" method="post" class="admin-login-form">
                 <input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
                 <div class="form-group has-feedback" style="margin-top: 20px;">
-                    <input type="text" name="username" value="" class="form-control" placeholder="请输入您的用户名">
+                    <input type="text" name="username" value="" class="form-control" placeholder="请输入您的工号">
                     <span class="glyphicon glyphicon-user form-control-feedback"></span>
                 </div>
                 <div class="form-group has-feedback">
