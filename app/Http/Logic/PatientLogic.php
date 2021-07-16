@@ -109,4 +109,58 @@ class PatientLogic extends BaseLogic
 
 
     }
+
+    /**
+     * djc 2021/07/15 详细信息 弹窗 病案记录 病程记录 手术信息等
+     */
+    public function getDetailList($patient_id = 0)
+    {
+        $pwhere[] = ['patient_id', '=', $patient_id];
+
+        //病案记录 
+        $bcwhere[] = ['bingcheng_leibie', 'like', '%病程记录%'];
+        $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where(array_merge($pwhere,$bcwhere))->get();
+        $bingchengjilu = json_decode(json_encode($bingchengjilu),true);
+
+        //手术信息
+        $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->get();
+        $shoushu = json_decode(json_encode($shoushu),true);
+
+        //检查
+        $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->get();
+        $jiancha = json_decode(json_encode($jiancha),true);
+
+        //检验
+        $jianya = DB::table('lis_jiancha_info')->where($pwhere)->get();
+        $jianya = json_decode(json_encode($jianya),true);
+
+        $jiancha_info_ids = [];
+        foreach ($jianya as $key => $va) {
+            $jiancha_info_ids[] = $va['id'];
+        }
+
+        if($jiancha_info_ids)
+        {
+            $jianya_result = DB::table('lis_jiancha_result')->whereIn('jiancha_result_info_id', $jiancha_info_ids)->get();
+            $jianya_result = json_decode(json_encode($jianya_result),true);
+            
+            foreach ($jianya_result as $key => $va) 
+            {
+                $jianya_arr[$va['jiancha_result_info_id']][] = $va;
+            }
+
+            foreach ($jianya as $key => $va) 
+            {
+                $jianya[$key]['result_info'] = $jianya_arr[$va['id']] ? $jianya_arr[$va['id']] : [];
+            }
+        }
+
+        $result = array(
+            'bingchengjilu' => $bingchengjilu,
+            'shoushu' => $shoushu,
+            'jiancha' => $jiancha,
+            'jianya' => $jianya
+        );
+        return $result;
+    }
 }

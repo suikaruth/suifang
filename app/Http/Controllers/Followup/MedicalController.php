@@ -57,9 +57,18 @@ class MedicalController extends BackendController
     }
 
 
-    public function detail(Patient $patient, Request $request)
+    public function detail(Patient $patient,Request $request)
     {
-        return admin_view('medical.detail', compact('patient'));
+        $patient_id = $patient['diagnosis']['patient_id'];
+        $result = $this->logic->getDetailList($patient_id);
+
+        $bingchengjilu = $result['bingchengjilu'];
+        $shoushu = $result['shoushu'];
+        $jiancha = $result['jiancha'];
+        $jianya = $result['jianya'];
+
+        
+        return admin_view('medical.detail', compact('patient','bingchengjilu','shoushu','jiancha','jianya'));
     }
 
 
