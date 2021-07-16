@@ -209,16 +209,6 @@
                                class="form-control"
                                value="{{$get['start_time']}}" placeholder="请选择随访计划日期" autocomplete="off"/>
                     </div>
-
-                    <div class="input-group">
-                        <select name="followup_mode" id="followup_mode" class="form-control">
-                            <option value="">请选择随访方式</option>
-                            @foreach($modes as $k=>$mode)
-                                <option value="{{$k}}"
-                                        @if(isset($get['mode']) && $k == $get['mode']) selected @endif>{{$mode}}</option>
-                            @endforeach
-                        </select>
-                    </div>
                     <div class="input-group">
                         <select name="followup_mode" id="followup_mode" class="form-control">
                             <option value="">请选择随访方式</option>
