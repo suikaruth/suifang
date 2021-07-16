@@ -80,7 +80,7 @@ class QuestionController extends BackendController
     public function edit(Request $request, $id = 0){
         if($this->isPost()){
             $post = $request->all();
-            if ($post['type'] != 3) {
+            if (!in_array($post['type'],[3,4])) {
                 if (array_key_exists('value', $post) && !empty($post['value'])) {
                     $post['value'] = array_filter($post['value']);
                     $post['value'] = implode(',', $post['value']);
@@ -94,6 +94,20 @@ class QuestionController extends BackendController
                 }
             }else
                 $post['value'] = '';
+            if($post['type'] == 3) {
+                if (empty($post['question'])){
+                    $msg['msg'] = '请填写题目';
+                    return $this->ajaxReturn($msg);
+                }
+            }
+            if($post['type'] == 4) {
+                if (empty($post['question1'])){
+                    $msg['msg'] = '请填写题目';
+                    return $this->ajaxReturn($msg);
+                }
+                $post['question'] = $post['question1'];
+            }
+            unset($post['question1']);
             $post['disease_id'] = implode(',',$post['disease_id']);
             $msg = $this->logic->edit($post);
             $msg['url'] = '/followup/question/index';

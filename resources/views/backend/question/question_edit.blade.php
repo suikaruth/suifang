@@ -63,6 +63,7 @@
                     </div>
                     <script type="text/javascript">
                         $("#hospital_id").select2();
+                        $("#department_id").select2();
                         $("#disease_id").select2();
                         var disease_id ='{{$info['disease_id']}}';
                         $("#disease_id").val(disease_id.split(',')).trigger('change');
@@ -70,9 +71,9 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题目：</label>
-                            <input class="form-control" name="question" placeholder="请输入题目" value="{{ $info['question'] }}" type="text" data-rule="required">
+                            <input class="form-control @if($info['type'] == 4) hidden @endif" name="question" placeholder="请输入题目" value="{{ $info['question'] }}" type="text">
 
-                            <textarea name="question" class="form-control hidden" rows="3">{{ $info['question'] }}</textarea>
+                            <textarea name="question1" class="form-control @if($info['type'] != 4) hidden @endif" rows="3">{{ $info['question'] }}</textarea>
                         </div>
                     </div>
 
@@ -117,6 +118,27 @@
             }else {
                 $('#disease_id').removeAttr('disabled');
                 $.ajax({
+                    type:"get",
+                    url:"/followup/ajax/getDepartment",
+                    data:{
+                        hospital_id: hospital_id
+                    },
+                    dataType:"json",
+                    async:false,
+                    contentType:"application/json",
+                    success:function(data){
+                        $("#department_id").empty();
+                        $("#department_id").select2({
+                            data: data,
+                            placeholder:'请选择科室',//默认文字提示
+                            language: "zh-CN",//汉化
+                            allowClear: true//允许清空
+                        })
+                    },
+                    error:function(data){
+                    }
+                });
+                $.ajax({
                     url: "/followup/question/getDisease",
                     type: "post",
                     data: {hospital_id: hospital_id},
@@ -153,10 +175,10 @@
                 var key = $(this).children('option:selected').val()
                 if(key == 4){
                     $("input[name='question']").addClass('hidden')
-                    $("textarea[name='question']").removeClass('hidden')
+                    $("textarea[name='question1']").removeClass('hidden')
                 }else{
                     $("input[name='question']").removeClass('hidden')
-                    $("textarea[name='question']").addClass('hidden')
+                    $("textarea[name='question1']").addClass('hidden')
                 }
                 if ($.inArray(key,['3','4']) < 0){
                     $('.value').show();

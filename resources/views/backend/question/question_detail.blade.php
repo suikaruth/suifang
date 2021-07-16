@@ -45,6 +45,14 @@
                             </div>
                         </div>
                     @endif
+                    @if($info['type'] == 4)
+                        <div class="form-group">
+                            <label class="input-group">{{$info['question']}}：</label>
+                            <div class="input-group">
+                                <textarea name="question" class="form-control"></textarea>
+                            </div>
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>
