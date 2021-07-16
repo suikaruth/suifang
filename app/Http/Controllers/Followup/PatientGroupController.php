@@ -99,7 +99,7 @@ class PatientGroupController extends BackendController
                     $data = [];
                     $data['patient_id'] = $patientId;
                     $data['patient_group_id'] = $id;
-                    $data['created_at'] = time();
+                    $data['created_at'] = date('Y-m-d H:i:s',time());
                     $patientgrouprelationModel = new PatientGroupRelation();
                     $patientgrouprelationModel->insert($data);
                 }

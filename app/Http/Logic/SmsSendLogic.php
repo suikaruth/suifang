@@ -56,8 +56,8 @@ class SmsSendLogic
             $sysSmsLogModel->contents = '' ;
             $sysSmsLogModel->return_data = \GuzzleHttp\json_encode($response);
             $sysSmsLogModel->send_url = '';
-            $sysSmsLogModel->send_time = time();
-            $sysSmsLogModel->return_time = time();
+            $sysSmsLogModel->send_time = date('Y-m-d H:i:s',time());
+            $sysSmsLogModel->return_time = date('Y-m-d H:i:s',time());
             //   $sysSmsLogModel->add_ip = ip2long( $this->get_client_ip());
             $sysSmsLogModel->save();
             return ['code'=>200,'msg'=>$response['Message']];

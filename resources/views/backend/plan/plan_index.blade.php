@@ -244,7 +244,7 @@
                                     <th>随访表单</th>
                                     <th>预计开始时间</th>
                                     <th>预计结束时间</th>
-                                    <th>随访率</th>
+{{--                                    <th>随访率</th>--}}
                                 </tr>
                             </thead>
                             @if (count($followup_list) > 0)
@@ -255,7 +255,7 @@
                                         <th>{{$vo['info']['name']}}</th>
                                         <th>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</th>
                                         <th>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</th>
-                                        <th>{{$vo['sfpercent']}}</th>
+{{--                                        <th>{{$vo['sfpercent']}}</th>--}}
                                     </tr>
                                 @endforeach
                                 </tbody>

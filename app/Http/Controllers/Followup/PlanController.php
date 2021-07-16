@@ -215,7 +215,7 @@ class PlanController extends BackendController
                 return $this->ajaxReturn($msg);
             }
             if ($post['id']) {
-                $this->planTaskModel->where('plan_id', $post['id'])->where('is_del',0)->update(['is_del' => 1,'updated_at' => time()]);
+                $this->planTaskModel->where('plan_id', $post['id'])->where('is_del',0)->update(['is_del' => 1,'updated_at' => date('Y-m-d H:i:s',time())]);
                 $plan_task_followup['plan_id'] = $post['id'];
                 $plan_task_mission['plan_id'] = $post['id'];
             }else{
@@ -229,7 +229,7 @@ class PlanController extends BackendController
                     $plan_task_followup['start_day_type'] = $followup_start_day_type_array[$key];
                     $plan_task_followup['end_day'] = $followup_end_day_array[$key];
                     $plan_task_followup['end_day_type'] = $followup_end_day_type_array[$key];
-                    $plan_task_followup['created_at'] = time();
+                    $plan_task_followup['created_at'] = date('Y-m-d H:i:s',time());
 //                    $plan_task_followup['sfpercent'] = $sfpercent_array[$key];
                     $id = $this->planTaskModel->insertGetId($plan_task_followup);
                     if ($id <= 0){

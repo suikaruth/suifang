@@ -100,7 +100,7 @@ class FollowupController extends BackendController
             unset($post['question_id']);
             DB::beginTransaction();
             $msg = $this->logic->edit($post);
-            $this->followupQuestionModel->where('followup_id',$post['id'])->update(['is_del' => 1,'updated_at' => time()]);
+            $this->followupQuestionModel->where('followup_id',$post['id'])->update(['is_del' => 1,'updated_at' => date('Y-m-d H:i:s',time())]);
             if ($post['id']){
                 $data['followup_id'] = $post['id'];
             }else{
@@ -111,7 +111,7 @@ class FollowupController extends BackendController
                 foreach ($sort as $key => $val) {
                     $data['sort'] = $val;
                     $data['question_id'] = $question_ids[$key];
-                    $data['created_at'] = time();
+                    $data['created_at'] = date('Y-m-d H:i:s',time());
                     $id = $this->followupQuestionModel->insertGetId($data);
                     if ($id <= 0) {
                         DB::rollback();

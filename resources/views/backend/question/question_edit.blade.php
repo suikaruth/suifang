@@ -124,7 +124,7 @@
                         $("#disease_id").empty();
                         $("#disease_id").select2({
                             data: data,
-                            placeholder:'请选择疾病',//默认文字提示
+                            placeholder:'请选择诊断',//默认文字提示
                             language: "zh-CN",//汉化
                             allowClear: true//允许清空
                         })

@@ -53,7 +53,7 @@ class LoginLogic extends BaseLogic{
             $adminlogModel->admin_id = Auth::id();
             $adminlogModel->admin_name = $admin['username'];
             $adminlogModel->ip = get_client_ip();
-            $adminlogModel->created_at = time();
+            $adminlogModel->created_at = date('Y-m-d H:i:s',time());
             $adminlogModel->save();
 
             return $this->success('登录成功');

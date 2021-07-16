@@ -64,10 +64,10 @@ class BaseLogic
         $id = $data['id'];
         if($id == 0){ //添加
             unset($data['id']);
-            $this->model->created_at = time();
+            $this->model->created_at = date('Y-m-d H:i:s',time());
         }else{ //编辑
             $this->model = $this->model->find($id);
-            $this->model->updated_at = time();
+            $this->model->updated_at = date('Y-m-d H:i:s',time());
         }
         foreach($data as $key=> $value){
             if($value == null) $value = '';

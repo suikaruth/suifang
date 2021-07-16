@@ -113,7 +113,7 @@ class FollowupGroupController extends BackendController
                         'followup_group_id'=>$id,
                         'admin_id'=>$admin_id,
                         'is_leader'=>$leader,
-                        'created_at'=>time(),
+                        'created_at'=>date('Y-m-d H:i:s',time()),
                     ];
                     array_push($data,$tmp);
                 }

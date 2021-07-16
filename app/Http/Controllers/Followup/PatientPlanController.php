@@ -149,7 +149,7 @@ class PatientPlanController extends BackendController
                 ->update(['is_del'=>1]);
             $insert['plan_id'] = $plan_id;
             $insert['status'] = 1;
-            $insert['created_at'] = time();
+            $insert['created_at'] = date('Y-m-d H:i:s',time());
             if ($post['patient_id_enabled']) {
                 foreach ($planTaskList as $key => $val) {
                     foreach ($patient_id as $ke => $va) {
@@ -182,7 +182,7 @@ class PatientPlanController extends BackendController
         $patientPlanPatientId = array_column($patientPlanList, 'patient_id');
         $patientPlanPatientIdDisabled = $patientPlanPatientIdEnabled =[];
         foreach ($patientPlanList as $key => $val){
-            if ($val['status']==1 && $val['start_time']<time()){
+            if ($val['status']==1 && $val['start_time']<date('Y-m-d H:i:s',time())){
                 $patientPlanList[$key]['disabled'] = true;
                 $patientPlanPatientIdDisabled[] = $val['patient_id'];
             }else{
