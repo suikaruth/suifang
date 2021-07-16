@@ -119,19 +119,19 @@ class PatientLogic extends BaseLogic
 
         //病案记录 
         $bcwhere[] = ['bingcheng_leibie', 'like', '%病程记录%'];
-        $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where(array_merge($pwhere,$bcwhere))->get();
+        $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where(array_merge($pwhere,$bcwhere))->orderBy('id','desc')->get();
         $bingchengjilu = json_decode(json_encode($bingchengjilu),true);
 
         //手术信息
-        $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->get();
+        $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->orderBy('id','desc')->get();
         $shoushu = json_decode(json_encode($shoushu),true);
 
         //检查
-        $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->get();
+        $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->orderBy('id','desc')->get();
         $jiancha = json_decode(json_encode($jiancha),true);
 
         //检验
-        $jianya = DB::table('lis_jiancha_info')->where($pwhere)->get();
+        $jianya = DB::table('lis_jiancha_info')->where($pwhere)->orderBy('jiancha_time','desc')->get();
         $jianya = json_decode(json_encode($jianya),true);
 
         $jiancha_info_ids = [];
@@ -155,11 +155,23 @@ class PatientLogic extends BaseLogic
             }
         }
 
+        //放疗
+        $flwhere[] = ['yongfa', '=', '放疗药品'];
+        $fangliao = DB::table('yizhu_basic_info')->where(array_merge($pwhere,$flwhere))->orderBy('yizhu_id','desc')->get();
+        $fangliao = json_decode(json_encode($fangliao),true);
+
+        //化疗
+        $hlwhere[] = ['yongfa', '=', '化疗药品'];
+        $hualiao = DB::table('yizhu_basic_info')->where(array_merge($pwhere,$hlwhere))->orderBy('yizhu_id','desc')->get();
+        $hualiao = json_decode(json_encode($hualiao),true);
+
         $result = array(
             'bingchengjilu' => $bingchengjilu,
             'shoushu' => $shoushu,
             'jiancha' => $jiancha,
-            'jianya' => $jianya
+            'jianya' => $jianya,
+            'fangliao' => $fangliao,
+            'hualiao' => $hualiao
         );
         return $result;
     }

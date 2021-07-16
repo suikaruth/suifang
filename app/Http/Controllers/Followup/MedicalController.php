@@ -66,9 +66,11 @@ class MedicalController extends BackendController
         $shoushu = $result['shoushu'];
         $jiancha = $result['jiancha'];
         $jianya = $result['jianya'];
+        $hualiao = $result['hualiao'];
+        $fangliao = $result['fangliao'];
 
-        
-        return admin_view('medical.detail', compact('patient','bingchengjilu','shoushu','jiancha','jianya'));
+
+        return admin_view('medical.detail', compact('patient','bingchengjilu','shoushu','jiancha','jianya','hualiao','fangliao'));
     }
 
 
