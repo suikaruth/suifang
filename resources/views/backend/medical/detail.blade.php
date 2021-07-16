@@ -324,8 +324,31 @@
                     </table>
                 </div>
                 <div class="left-box">
-                @foreach($jianya as $key => $val)
-                    <table id="left-content{{$val['id']}}" class="table table-bordered other-bordered left-content" @if($key > 0)style="display:none;"@endif>
+                @if($jianya)
+                    @foreach($jianya as $key => $val)
+                        <table id="left-content{{$val['id']}}" class="table table-bordered other-bordered left-content" @if($key > 0)style="display:none;"@endif>
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">项目名称</th>
+                                    <th style="width: 60px;">结果</th>
+                                    <th style="width: 60px;">异常标志</th>
+                                    <th style="width: 60px;">参考范围</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($val['result_info'] as $va)
+                                <tr>
+                                    <td>{{$va['zhongwen_mingcheng']}}</td>
+                                    <td>{{$va['jiancha_result']}}</td>
+                                    <td>{{$va['yichang_tag']}}</td>
+                                    <td>{{$va['cankaozhi_zonghe']}}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    @endforeach
+                @else
+                    <table class="table table-bordered other-bordered left-content">
                         <thead>
                             <tr>
                                 <th style="width: 60px;">项目名称</th>
@@ -334,18 +357,8 @@
                                 <th style="width: 60px;">参考范围</th>
                             </tr>
                         </thead>
-                        <tbody>
-                        @foreach($val['result_info'] as $va)
-                            <tr>
-                                <td>{{$va['zhongwen_mingcheng']}}</td>
-                                <td>{{$va['jiancha_result']}}</td>
-                                <td>{{$va['yichang_tag']}}</td>
-                                <td>{{$va['cankaozhi_zonghe']}}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
                     </table>
-                @endforeach
+                @endif 
                 </div>
                 <div style="clear: both;"></div>
             </div>
