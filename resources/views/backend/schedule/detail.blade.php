@@ -42,13 +42,13 @@
             <div class="form-group clearfix">
                 <label class="col-xs-12 col-sm-3 col-md-2 control-label">计划开始时间</label>
                 <div class="col-sm-6 col-xs-12 members">
-                    {{formatTime($patient_plan->start_time)}}
+                    {{$patient_plan->start_time}}
                 </div>
             </div>
             <div class="form-group clearfix">
                 <label class="col-xs-12 col-sm-3 col-md-2 control-label">计划结束时间</label>
                 <div class="col-sm-6 col-xs-12 members">
-                    {{formatTime($patient_plan->end_time)}}
+                    {{$patient_plan->end_time}}
                 </div>
             </div>
             <div class="form-group clearfix">

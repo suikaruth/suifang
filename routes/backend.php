@@ -149,10 +149,18 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/patient/detail/{patient}',['uses' => 'MedicalController@detail','as'=>'patient.detail']);
     Route::get('/patient/edit/{patient}',['uses' => 'MedicalController@edit','as'=>'patient.edit']);
 
-    Route::get('/schedule/add/{patient}',['uses' => 'ScheduleController@add','as'=>'schedule.add']);
+
+    Route::any('/schedule/add/{patient}',['uses' => 'ScheduleController@add','as'=>'schedule.add']);
+    Route::any('/schedule/batch_change/{patient}',['uses' => 'ScheduleController@batch','as'=>'schedule.batch_change']);
+
     Route::get('/schedule/show/{patient_plan}',['uses' => 'ScheduleController@show','as'=>'schedule.show']);
-    Route::get('/schedule/edit/{patient_plan}',['uses' => 'ScheduleController@detail','as'=>'schedule.edit']);
-    Route::get('/schedule/delete',['uses' => 'ScheduleController@delete','as'=>'schedule.delete']);
+    Route::any('/schedule/change_mode/{patient_plan}',['uses' => 'ScheduleController@changeMode','as'=>'schedule.change_mode']);
+    Route::any('/schedule/change_time/{patient_plan}',['uses' => 'ScheduleController@changeTime','as'=>'schedule.change_time']);
+    Route::any('/schedule/result/{patient_plan}',['uses' => 'ScheduleController@result','as'=>'schedule.result']);
+    Route::any('/schedule/delete/{patient_plan}',['uses' => 'ScheduleController@delete','as'=>'schedule.delete']);
+
+    Route::any('/schedule/answer/{patient_plan}',['uses' => 'ScheduleController@answer','as'=>'schedule.answer']);
+    Route::any('/schedule/remind/{patient_plan}',['uses' => 'ScheduleController@remind','as'=>'schedule.remind']);
 
 
 });

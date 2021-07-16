@@ -16,16 +16,37 @@ class PatientPlan extends Base
     const MODE_TEL = 2;
 
     //状态
-    const STATE_PENDING   = 1;
-    const STATE_RECEIVED  = 3;
-    const STATE_FINISH    = 5;
-    const STATE_DIE       = 7;
-    const STATE_IN        = 9;
-    const STATE_CHANGE    = 11;
+    const STATUS_PENDING   = 1;
+    const STATUS_RECEIVED  = 3;
+    const STATUS_FINISH    = 5;
+    const STATUS_DIE       = 7;
+    const STATUS_IN        = 9;
+    const STATUS_CHANGE    = 11;
+    const STATUS_GROUP     = 13;
 
     protected $table = 'patient_plan';
 
     protected $primarykey = 'id';
+
+    public $timestamps = true;
+
+    protected $fillable = [
+        'patient_id',
+        'plan_id',
+        'template_id',
+        'type',
+        'status',
+        'followup_mode',
+        'result',
+        'remark',
+        'updated_by',
+        'message',
+        'start_time',
+        'end_time',
+        'finish_time',
+        'admin_id',
+        'is_del',
+    ];
 
     public $mp_status = [
         1 => '未完成',
@@ -38,17 +59,29 @@ class PatientPlan extends Base
         2 => '宣教',
     ];
 
-    public static $stateMap = [
-        self::STATE_PENDING    => '待反馈',
-        self::STATE_RECEIVED   => '已反馈',
-        self::STATE_FINISH     => '已完成',
-        self::STATE_DIE        => '死亡中止',
-        self::STATE_IN         => '入院中止',
-        self::STATE_CHANGE     => '转科中止',
+    public static $statusMap = [
+        self::STATUS_PENDING    => '待反馈',
+        self::STATUS_RECEIVED   => '已反馈',
+        self::STATUS_FINISH     => '已完成',
+        self::STATUS_DIE        => '死亡中止',
+        self::STATUS_IN         => '入院中止',
+        self::STATUS_CHANGE     => '转科中止',
+        self::STATUS_GROUP      => '转组中止',
     ];
 
+    public static $resultMap = [
+        self::STATUS_PENDING    => ['死亡','无法联系'],
+        self::STATUS_RECEIVED   => ['正常','变异'],
+        self::STATUS_FINISH     => ['正常','变异', '死亡','无法联系'],
+        self::STATUS_DIE        => ['正常','变异', '死亡','无法联系'],
+        self::STATUS_IN         => ['正常','变异', '死亡','无法联系'],
+        self::STATUS_CHANGE     => ['正常','变异', '死亡','无法联系'],
+        self::STATUS_GROUP      => ['正常','变异', '死亡','无法联系'],
+    ];
+
+
     public static $modeMap = [
-        self::MODE_WX => '微信随访',
+        self::MODE_WX  => '微信随访',
         self::MODE_TEL => '电话随访'
     ];
 

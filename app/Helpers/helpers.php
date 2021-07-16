@@ -441,3 +441,13 @@ if (!function_exists('formatTime')) {
         return $val?Carbon::createFromTimestamp($val)->toDateString():'';
     }
 }
+
+/**
+ * 返回日期格式
+ */
+if (!function_exists('formatDate')) {
+    function formatDate($val)
+    {
+        return (strtotime($val)>0)?Carbon::parse($val)->toDateString():'';
+    }
+}

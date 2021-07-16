@@ -31,8 +31,18 @@ class PatientPlanObserver
                 'patient_plan_id'    => $model->id,
                 'val_before'         => PatientPlan::$modeMap[$model->getOriginal('followup_mode')],
                 'val_after'          => PatientPlan::$modeMap[$model->followup_mode],
-                'created_by'         => Auth::guard('admin')->user()->id,
-                'created_at'         => now()
+                'updated_field'      => 'followup_mode',
+                'updated_by'         => Auth::id()
+            ]);
+        }
+
+        if($model->isDirty('remark')){
+            PatientPlanLog::create([
+                'patient_plan_id'    => $model->id,
+                'val_before'         => $model->getOriginal('remark'),
+                'val_after'          => $model->remark,
+                'updated_field'      => 'remark',
+                'updated_by'         => Auth::id()
             ]);
         }
     }
