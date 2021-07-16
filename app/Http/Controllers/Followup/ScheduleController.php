@@ -3,27 +3,22 @@
 namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
-use App\Http\Logic\PatientLogic;
 use App\Http\Models\Dict;
 use App\Http\Models\Followup;
 use App\Http\Models\FollowupAnswer;
 use App\Http\Models\FollowupQuestion;
 use App\Http\Models\Patient;
-use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\Question;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class ScheduleController extends BackendController
 {
-    protected $logic;
-    protected $model;
 
     public function __construct()
     {
         parent::__construct();
-        $this->logic = new PatientLogic();
-        $this->model = new Patient();
     }
 
     /**
@@ -31,66 +26,57 @@ class ScheduleController extends BackendController
      * @param Request $request
      * @return mixed
      */
-    public function add(Patient $patient,Request $request)
+    public function add(Patient $patient, Request $request)
     {
-        $patient_id = $request->input('patient_id');
-        $patient = $this->model->getInfo($patient_id);
         if ($this->isPost()) {
-            $followup_id = $request->input('followup_id');
             $start_days = $request->input('start_days');
             $end_days = $request->input('end_days');
             $start_type = $request->input('start_type');
             $end_type = $request->input('end_type');
             if (!$start_type || !$end_type) {
-                return $this->ajaxReturn(['code' => 100, 'msg' => '请选择出院或者术后']);
+                return $this->ajaxReturn(['code' => 100, 'msg' => '请选择出院或者术后或者化疗医嘱']);
             }
 
             //根据出院、术后获取起点时间
             $dictModel = new Dict();
-            $dict = $dictModel->selectOne(['dict_id' => $start_type]);
-            if ($dict['dict_name'] == "出院") {
-                $start_time = $patient['diagnosis']['chuyuan_time'];
-            } elseif ($dict['dict_name'] == "术后") {
-                $start_time = $patient['diagnosis']['shoushu_time'];
-            }
+            $start_dict = $dictModel->selectOne(['dict_id' => $start_type]);
+            $field = $this->getTimeField($start_dict['dict_name']);
+
+            $start_time = Carbon::parse($patient['diagnosis'][$field])->addDays($start_days)->startOfDay()->toDateTimeString();
+
             //根据出院、术后获取重点时间
-            $dictModel = new Dict();
-            $dict = $dictModel->selectOne(['dict_id' => $end_type]);
-            if ($dict['dict_name'] == "出院") {
-                $end_time = $patient['diagnosis']['chuyuan_time'];
-            } elseif ($dict['dict_name'] == "术后") {
-                $end_time = $patient['diagnosis']['shoushu_time'];
-            }
-            if ($start_days > $end_days) {
+            $end_dict = $dictModel->selectOne(['dict_id' => $end_type]);
+            $field = $this->getTimeField($end_dict['dict_name']);
+            $end_time = Carbon::parse($patient->diagnosis->$field)->addDays($end_days)->endOfDay()->toDateTimeString();
+
+            if ($start_time >= $end_time) {
                 return $this->ajaxReturn(['code' => 100, 'msg' => '开始时间不能大于结束时间']);
             }
 
-            $data = [];
-            $data['patient_id'] = $patient_id;
-            $data['template_id'] = $followup_id;
-            $data['type'] = 1;
-            $data['status'] = 1;
-            $data['start_time'] = $start_time + $start_days * 86400;
-            $data['end_time'] = $end_time + $end_days * 86400;
-            $data['admin_id'] = $this->admin_id;
+            PatientPlan::create([
+                'patient_id' => $patient->patientid,
+                'template_id' => $request->input('followup_id'),
+                'type' => 1,
+                'start_time' => $start_time,
+                'end_time' => $end_time,
+                'admin_id' => $this->admin_id,
+            ]);
 
-            $patientplanModel = new PatientPlan();
-            $patientplanModel->insert($data);
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
         $this->getfollowup($patient['hospital_id']);
-        $dictModel = new Dict();
-        $dicts = $dictModel->selectData(['hospital_id' => $patient['hospital_id'], 'dict_type' => 2]);
+        $dicts = (new Dict())->selectData(['hospital_id' => $patient['hospital_id'], 'dict_type' => 2]);
 
-        return admin_view('schedule.add',compact('dicts'));
+        return admin_view('schedule.add', compact('dicts', 'patient'));
     }
+
 
     /**
      * 随访详情
      * @param Request $request
      * @return mixed
      */
-    public function show(PatientPlan $patient_plan,Request $request)
+    public function show(PatientPlan $patient_plan, Request $request)
     {
         $followup = $patient_plan->followup;
         $questions = $followup->question->where('is_del', 0)->sortBy('id');
@@ -98,52 +84,156 @@ class ScheduleController extends BackendController
             ->whereIn('followup_question_id', array_column($questions->toArray(), 'id'))
             ->sortBy('id');
 
-        return admin_view('schedule.detail',compact('patient_plan','followup','questions','answers'));
+        return admin_view('schedule.detail', compact('patient_plan', 'followup', 'questions', 'answers'));
     }
 
-
-    public function edit(PatientPlan $patient_plan,Request $request)
+    /**
+     * 批量转随访方式
+     * @param Request $request
+     * @return mixed
+     */
+    public function batch(Patient $patient, Request $request)
     {
-        $patient_plan_id = $patient_plan->id;
-        $patientplanModel = new PatientPlan();
-        $patientplan = $patientplanModel->getInfo($patient_plan_id);
-        $followupModel = new Followup();
-        $followup = $followupModel->getInfo($patientplan['template_id']);dd($followup);
-        if ($followup['disease_id'] != '') {
-            $dict_ids = explode(',', $followup['disease_id']);
-            $dictModel = new Dict();
-            $followup['disease'] = $dictModel->whereIn('dict_id', $dict_ids)->get()->pluck('dict_name')->implode(',');
+        if ($this->isPost()) {
+            PatientPlan::query()
+                ->where('patient_id', $patient->patientid)
+                ->where('status', PatientPlan::STATUS_PENDING)
+                ->where('followup_mode', '<>', $request->followup_mode)
+                ->update([
+                    'followup_mode' => $request->followup_mode
+                ]);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
 
+        return admin_view('schedule.batch', compact('patient'));
+    }
 
-        $followupquestionModel = new FollowupQuestion();
-        $questions = $followupquestionModel->selectData(['followup_id' => $followup['id']]);
+    /**
+     * 单个转随访方式
+     * @param Request $request
+     * @return mixed
+     */
+    public function changeMode(PatientPlan $patient_plan, Request $request)
+    {
+        if ($this->isPost()) {
 
-        $followupanswerModel = new FollowupAnswer();
-        $answers = $followupanswerModel->getAnswer($patient_plan_id, $followup['id']);
-        $answers = array_column($answers, null, 'followup_question_id');
-        $questionModel = new Question();
-        foreach ($questions as &$question) {
-            $question['answer'] = $answers[$question['question_id']]['answer'];
-            $question['question']['format_type'] = $questionModel->mp_type[$question['question']['type']];
+            $patient_plan->update([
+                'followup_mode'  => ($request->followup_mode == 1)?2:1,
+                'updated_by'     => $this->admin_id,
+            ]);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
 
-        return admin_view('schedule.edit',compact('followup','questions'));
+        return admin_view('schedule.mode', compact('patient_plan'));
+    }
+
+    /**
+     * 修改时间
+     * @param Request $request
+     * @return mixed
+     */
+    public function changeTime(PatientPlan $patient_plan, Request $request)
+    {
+        if ($this->isPost()) {
+
+            $patient_plan->update([
+                'start_time' => Carbon::parse($request->start_time)->startOfDay()->toDateTimeString(),
+                'end_time' => Carbon::parse($request->end_time)->endOfDay()->toDateTimeString(),
+            ]);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+
+        return admin_view('schedule.time', compact('patient_plan'));
     }
 
 
     /**
-     * 删除任务
+     * 随访结果
      * @param Request $request
      * @return mixed
      */
-    public function delete(Request $request)
+    public function result(PatientPlan $patient_plan, Request $request)
     {
-        if ($this->isGet()) {
-            $patientplanModel = new PatientPlan();
-            $patientplanModel->doDelete(['id' => $request->input('id')]);
-            return $this->ajaxReturn(['code' => 200, 'msg' => '删除成功', 'url' => '/followup/patient/medicalrecord?patient_id=' . $request->input('patient_id')]);
+        if ($this->isPost()) {
+
+            $update = [
+                'updated_by' => $this->admin_id
+            ];
+            if($request->result??''){
+                $update['result'] = $request->result;
+            }
+            if($request->remark??''){
+                $update['remark'] = $request->remark;
+            }
+            if($request->message??''){
+                $update['message'] = $request->message;
+            }
+            $patient_plan->update($update);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
+
+        return admin_view('schedule.result', compact('patient_plan'));
     }
 
+
+    /**
+     * 删除
+     * @param Request $request
+     * @return mixed
+     */
+    public function delete(PatientPlan $patient_plan, Request $request)
+    {
+        if ($this->isPost()) {
+            $patient_plan->doDelete(['id' => $patient_plan->id]);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+
+        return admin_view('schedule.delete', compact('patient_plan'));
+    }
+
+    /**
+     * 记录随访
+     * @param Request $request
+     * @return mixed
+     */
+    public function answer(PatientPlan $patient_plan, Request $request)
+    {
+        $followup = $patient_plan->followup;
+        $questions = $followup->question->where('is_del', 0)->sortBy('id');
+        $answers = $patient_plan->answer
+            ->whereIn('followup_question_id', array_column($questions->toArray(), 'id'))
+            ->sortBy('id');
+
+        return admin_view('schedule.detail', compact('patient_plan', 'followup', 'questions', 'answers'));
+    }
+
+    /**
+     * 根据字典类型获取初始时间
+     * @param $dict_name
+     * @return array
+     */
+    public function getTimeField($dict_name)
+    {
+        switch ($dict_name) {
+            case '出院':
+                $field = 'chuyuan_time';
+                break;
+            case '术后':
+                $field = 'shoushu_time';
+                break;
+            case '化疗医嘱':
+                $field = 'hualiao_time';
+                break;
+            default:
+                $field = '';
+                break;
+        }
+
+        return $field;
+    }
 }

@@ -1,33 +1,64 @@
 @extends('backend.layouts.adminNoHead')
+@section('css')
+    <style>
+
+        .box-footer {
+            text-align: right;
+        }
+
+        .btn-cancel {
+            background: #ddd !important;
+            color: #000 !important;
+        }
+    </style>
+@endsection
 @section('content')
     <div class="box">
-        <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/batchsendmessage')}}" method="post" class="form_single">
+        <form action="{{ route('schedule.result', ['patient_plan' => $patient_plan->id])}}" method="post"
+              class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">留言标题</label>
+                    <label class="col-sm-2">随访结果</label>
                     <div class="col-sm-6">
-                        <input type="text" class="form-control" name="title" placeholder="留言标题" value="" data-rule="required" >
+                        <select name="result" id="result" class="form-control" data-rule="required" data-msg="请选择随访结果"
+                         @if(!in_array($patient_plan->status, [\App\Http\Models\PatientPlan::STATUS_PENDING, \App\Http\Models\PatientPlan::STATUS_RECEIVED])) disabled @endif>
+                            <option value="">请选择随访结果</option>
+                            @foreach(\App\Http\Models\PatientPlan::$resultMap[$patient_plan->status] as $result)
+                                <option value="{{$result}}" @if($result == $patient_plan->result) selected @endif>{{$result}}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">留言内容</label>
+                    <label class="col-sm-2">随访结果备注</label>
                     <div class="col-sm-6">
-                        <textarea type="text" class="form-control" rows="5" name="content" placeholder="留言内容" value="" data-rule="required" ></textarea>
+                        <textarea type="text" class="form-control" rows="5" name="remark" data-rule="required" style="resize:none;">{{$patient_plan->remark}}</textarea>
+                    </div>
+                </div>
+                <div class="form-group clearfix">
+                    <label class="col-sm-2">随访结果消息</label>
+                    <div class="col-sm-6">
+                        <textarea type="text" class="form-control" rows="5" name="message" data-rule="required" style="resize:none;"
+                                  @if(!in_array($patient_plan->status, [\App\Http\Models\PatientPlan::STATUS_PENDING, \App\Http\Models\PatientPlan::STATUS_RECEIVED])) disabled @endif>{{$patient_plan->message}}</textarea>
                     </div>
                 </div>
             </div>
             {!! csrf_field() !!}
             <div class="box-footer">
-                <input type="hidden" id="dialog" value="1" />
-                <input type="hidden" name="name" value="{{$get['name']}}"/>
-                <input type="hidden" name="department_id" value="{{$get['department_id']}}"/>
-                <input type="hidden" name="ruyuan_zhengduan" value="{{$get['ruyuan_zhengduan']}}"/>
-                <input type="hidden" name="patient_group_id" value="{{$get['patient_group_id']}}"/>
-                <input type="hidden" name="patient_ids" value="{{$get['patient_ids']}}"/>
-                <button type="submit" class="btn ladda-button ajax-post" data-style="slide-up" target-form="form_single">
-                    <span class="ladda-label">确 定</span>
+                <input type="hidden" id="dialog" value="1"/>
+                <button type="button" class="btn ladda-button btn-cancel">
+                    <span class="ladda-label">返回</span>
+                </button>
+                <button type="submit" class="btn btn-primary ladda-button ajax-post" data-style="slide-up"
+                        target-form="form_single">
+                    <span class="ladda-label">提交</span>
                 </button>
             </div>
         </form>
     </div>
+    <script>
+        $(document).on("click", ".btn-cancel", function () {
+            parent.layer.closeAll();
+        });
+    </script>
 @endsection

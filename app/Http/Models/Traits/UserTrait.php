@@ -10,7 +10,7 @@ trait UserTrait {
      */
     public function admin()
     {
-        return $this->belongsTo(Admin::class,'created_by','id');
+        return $this->belongsTo(Admin::class,'updated_by','id');
     }
 
 }

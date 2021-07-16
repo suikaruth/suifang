@@ -23,7 +23,8 @@ class PatientPlanLog extends Base
         'patient_plan_id',
         'val_before',
         'val_after',
-        'created_by',
+        'updated_field',
+        'updated_by',
     ];
 
 }

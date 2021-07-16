@@ -32,6 +32,17 @@ class Patient extends Base
         2 => '计划已结束',
     ];
 
+
+    public function getRouteKeyName()
+    {
+        return 'patientid';
+    }
+
+    public function getKeyName()
+    {
+        return 'patientid';
+    }
+
     public function admin()
     {
         return $this->belongsTo(Admin::class, 'admin_id', 'id')->where('is_del', 0);
@@ -39,7 +50,7 @@ class Patient extends Base
 
     public function diagnosis()
     {
-        return $this->belongsTo(Diagnosis::class, 'id', 'patient_id')->where('is_del', 0);
+        return $this->belongsTo(Diagnosis::class, 'patientid', 'patient_id')->where('is_del', 0);
     }
 
     public function department(){
@@ -50,4 +61,10 @@ class Patient extends Base
     {
         return $this->belongsTo(Hospital::class, 'hospital_id', 'id')->where('is_del', 0);
     }
+
+    public function followupgroup()
+    {
+        return $this->belongsToMany(FollowupGroup::class, 'zpd_followup_group_patient', 'patient_id', 'followup_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
+    }
+
 }
