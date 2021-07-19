@@ -19,7 +19,11 @@
                     <li class="dropdown"></li>
                 </ul>
                 <ul class="nav navbar-nav">
-
+                    <li>
+                    <a href="{{ url('/followup/news/index') }}" style="padding: 0px;margin: 2px 0;">
+                        <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/xiaoxi.jpg') }}">
+                    </a>
+                    </li>
                     <!-- User Account: style can be found in dropdown.less -->
                     <li class="dropdown user user-menu">
                         <a href="#" class="dropdown-toggle" data-toggle="dropdown">

@@ -162,5 +162,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/schedule/answer/{patient_plan}',['uses' => 'ScheduleController@answer','as'=>'schedule.answer']);
     Route::any('/schedule/remind/{patient_plan}',['uses' => 'ScheduleController@remind','as'=>'schedule.remind']);
 
-
+    # ------------------ 消息 ------------------------
+    Route::get('/news/index', ['uses' => 'NewsController@index']);
+    Route::post('/news/read', ['uses' => 'NewsController@read']);
 });

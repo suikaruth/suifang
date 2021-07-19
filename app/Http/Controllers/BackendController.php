@@ -145,6 +145,25 @@ class BackendController extends Controller
         $groups = $followupgroupModel->selectData($where);
         $this->assign('groups',$groups);
     }
+
+    /**
+     * 获取患者组
+     */
+    public function getpatientgroup($hospital_id=0){
+        $where = [];
+        if ($this->admin_id != 1 && !$hospital_id){
+            $where['hospital_id'] = $this->hospital_id;
+        }elseif($hospital_id){
+            $where['hospital_id'] = $hospital_id;
+        }
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
+        //获取所属患者组成员
+        $patientgroupModel = new PatientGroup();
+        $groups = $patientgroupModel->selectData($where);
+        $this->assign('patientgroup',$groups);
+    }
+
     /**
      * 获取体征字典
      */
