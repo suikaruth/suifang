@@ -34,7 +34,7 @@ class AdminAuth
         $adminLogModel = new AdminLog();
         $log = $adminLogModel->selectOne(['admin_id'=>$adminId],['id'=>'DESC']);
         if(!empty($log)){
-            $adminInfo['login_time'] = date("Y-m-d H:i:s", $log['created_at']);
+            $adminInfo['login_time'] = $log['created_at'];
         }
         view()->share('adminInfo', $adminInfo);
         $rules = explode(',',$role['rules']);

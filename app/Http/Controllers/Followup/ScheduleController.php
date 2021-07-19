@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
 use App\Http\Models\Dict;
-use App\Http\Models\Followup;
 use App\Http\Models\FollowupAnswer;
-use App\Http\Models\FollowupQuestion;
 use App\Http\Models\Patient;
 use App\Http\Models\PatientPlan;
-use App\Http\Models\Question;
+use App\Http\Models\PatientGroup;
+use App\Http\Models\PatientGroupRelation;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class ScheduleController extends BackendController
 {
@@ -79,12 +79,18 @@ class ScheduleController extends BackendController
     public function show(PatientPlan $patient_plan, Request $request)
     {
         $followup = $patient_plan->followup;
-        $questions = $followup->question->where('is_del', 0)->sortBy('id');
+        $questions_original = $followup->question->where('is_del', 0)->sortBy('id')->toArray();
         $answers = $patient_plan->answer
-            ->whereIn('followup_question_id', array_column($questions->toArray(), 'id'))
-            ->sortBy('id');
+            ->whereIn('followup_question_id', array_column($questions_original, 'id'))
+            ->pluck('answer','followup_question_id');
 
-        return admin_view('schedule.detail', compact('patient_plan', 'followup', 'questions', 'answers'));
+        $questions = [];
+        array_map(function ($item) use (&$questions, $answers) {
+            $item['answers'] = $answers[$item['id']] ?? '';
+            $questions[] = $item;
+        }, $questions_original);
+
+        return admin_view('schedule.detail', compact('patient_plan', 'followup', 'questions'));
     }
 
     /**
@@ -137,7 +143,6 @@ class ScheduleController extends BackendController
     public function changeTime(PatientPlan $patient_plan, Request $request)
     {
         if ($this->isPost()) {
-
             $patient_plan->update([
                 'start_time' => Carbon::parse($request->start_time)->startOfDay()->toDateTimeString(),
                 'end_time' => Carbon::parse($request->end_time)->endOfDay()->toDateTimeString(),
@@ -160,7 +165,8 @@ class ScheduleController extends BackendController
         if ($this->isPost()) {
 
             $update = [
-                'updated_by' => $this->admin_id
+                'status'      => PatientPlan::STATUS_FINISH,
+                'updated_by'  => $this->admin_id
             ];
             if($request->result??''){
                 $update['result'] = $request->result;
@@ -197,20 +203,84 @@ class ScheduleController extends BackendController
     }
 
     /**
+     * 随访消息提醒
+     * @param Request $request
+     * @return mixed
+     */
+    public function remind(PatientPlan $patient_plan, Request $request)
+    {
+        if ($this->isPost()) {
+            $url = 'http://test.dkzpd.com/sfapi/v1/wxtemplate/index?type=5&patient_plan_id='.$patient_plan->id.'&is_old=1';
+//            curlGet($url);
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+    }
+
+    /**
      * 记录随访
      * @param Request $request
      * @return mixed
      */
     public function answer(PatientPlan $patient_plan, Request $request)
     {
+        if ($this->isPost()) {
+
+            foreach ($request->input() as $k =>$v){
+                if($v){
+                    $insert[] = [
+                        'followup_id' => $patient_plan->template_id,
+                        'patient_id' => $patient_plan->patient_id,
+                        'patient_plan_id' => $patient_plan->id,
+                        'followup_question_id' => $k,
+                        'answer' => is_array($v)?implode(',',$v):$v
+                    ];
+                }
+            }
+
+            DB::transaction(function () use ($insert, $patient_plan) {
+                FollowupAnswer::insert($insert);
+
+                $patient_plan->update([
+                    'status'      => PatientPlan::STATUS_RECEIVED,
+                    'updated_by'  => $this->admin_id,
+                ]);
+            });
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+
         $followup = $patient_plan->followup;
         $questions = $followup->question->where('is_del', 0)->sortBy('id');
-        $answers = $patient_plan->answer
-            ->whereIn('followup_question_id', array_column($questions->toArray(), 'id'))
-            ->sortBy('id');
 
-        return admin_view('schedule.detail', compact('patient_plan', 'followup', 'questions', 'answers'));
+        return admin_view('schedule.answer', compact('patient_plan', 'followup', 'questions'));
     }
+
+    /**
+     * 变更分组
+     * @param Request $request
+     * @return mixed
+     */
+    public function changeGroup(Patient $patient, Request $request)
+    {
+        if ($this->isPost()) {
+            //TODO
+            foreach ($request->group as $group_id) {
+                $insert[] = [
+                    'patient_group_id' => $group_id,
+                    'patient_id' => $patient->patientid,
+                ];
+            }
+            PatientGroupRelation::insert($insert);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+        $groups = PatientGroup::query()
+            ->where('hospital_id',$patient->hospital_id)
+            ->where('department_id',$patient->department_id)
+            ->pluck('name','id');
+        return admin_view('schedule.group', compact('patient','groups'));
+    }
+
 
     /**
      * 根据字典类型获取初始时间

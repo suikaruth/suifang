@@ -41,7 +41,7 @@
                             <td>{{ $res->id }}</td>
                             <td>{{ $res->name }}</td>
                             <td>{{ $res->description }}</td>
-                            <td>{{ $res->created_at > 0 ? date("Y-m-d H:i:s", $res->created_at) : '' }}</td>
+                            <td>{{ $res->created_at }}</td>
                             <td>
                                 <a href="{{ url('/followup/role/edit',['id'=>$res->id])}}" class="btn">
                                     <i class="fa fa-edit"></i> 编 辑

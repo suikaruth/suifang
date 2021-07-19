@@ -66,7 +66,7 @@
                                 <label class="input-group">{{$val['question']}}：</label>
                                 @foreach(explode(',',$val['value']) as $va)
                                     <div class="input-group">
-                                        <input type="radio" disabled name="{{$val['id']}}"><span>{{$va}}</span>
+                                        <input type="radio" disabled name="{{$val['id']}}" @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -76,7 +76,7 @@
                                 <label class="input-group">{{$val['question']}}：</label>
                                 @foreach(explode(',',$val['value']) as $va)
                                     <div class="input-group">
-                                        <input type="checkbox" disabled name="{{$val['id']}}"><span>{{$va}}</span>
+                                        <input type="checkbox" disabled name="{{$val['id']}}" @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -85,7 +85,7 @@
                             <div class="form-group">
                                 <label class="input-group">{{$val['question']}}：</label>
                                 <div class="input-group">
-                                    <input type="text" disabled class="form-control" value="{{$val['value']}}">
+                                    <input type="text" disabled class="form-control" value="{{$val['answers']}}">
                                 </div>
                             </div>
                         @endif
@@ -93,7 +93,7 @@
                             <div class="form-group">
                                 <label class="input-group">{{$val['question']}}：</label>
                                 <div class="input-group">
-                                    <textarea type="text" disabled class="form-control"></textarea>
+                                    <textarea type="text" disabled class="form-control">{{$val['answers']}}</textarea>
                                 </div>
                             </div>
                         @endif

@@ -24,7 +24,7 @@ class LoginController extends Controller
 
             $loginLogic = new LoginLogic();
             $msg = $loginLogic->login($username,$password,$verify);
-            $msg['url'] = '/followup/index/dashboard';
+            $msg['url'] = '/followup/medical/record';
             return $this->ajaxReturn($msg);
         }
        return view('backend.basic.login');

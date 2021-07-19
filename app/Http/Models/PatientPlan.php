@@ -137,5 +137,4 @@ class PatientPlan extends Base
         return $list;
     }
 
-
 }

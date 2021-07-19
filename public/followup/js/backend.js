@@ -51,6 +51,7 @@ $(function () {
     });
 
     $('.ajax-dialog').click(function () {
+        event.stopPropagation();
         var url = $(this).data('url');
         var title = $(this).data('title');
         var width = $(this).data('width');
