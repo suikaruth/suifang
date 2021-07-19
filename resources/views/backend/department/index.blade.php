@@ -62,7 +62,7 @@
                             <td>{{ $item->admin->realname }}</td>
                             @if($admin_id == 1)
                                 <td>{{ $item->sort }}</td>
-                                <td>{{ $item->created_at > 0 ? date("Y-m-d H:i:s", $item->created_at) : '' }}</td>
+                                <td>{{ $item->created_at }}</td>
                                 <td>
                                     <a href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn">
                                         <i class="fa fa-edit"></i> 编 辑
