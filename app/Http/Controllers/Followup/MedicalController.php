@@ -29,20 +29,15 @@ class MedicalController extends BackendController
      */
     public function index(Request $request)
     {
-        //搜索联动
-        $op_type = $request->input('op_type');
-        if ($op_type > 0) {
-            return $this->ajaxData($op_type, $request);
-        }
-
         $patient_id = $request->input('patient_id');
-        $list = $this->logic->getMedicalList($request, $this->admin_id, $this->hospital_id, true, true);
-        $list->appends($_GET);
+        list($total,$wx,$list) = $this->logic->getTodayMedicalList($request);
 
-        $patient_id = $patient_id ?: $list[0]->patientid;
+        $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid',$patient_id)->first();
         $suifangs = $this->plan_logic->getListsByPatientId($patient_id);
-        return admin_view('medical.record', compact('list', 'patient', 'patient_id', 'suifangs'));
+
+        return admin_view('medical.record', compact('list', 'total','wx',
+            'patient', 'patient_id', 'suifangs'));
     }
 
 
@@ -68,32 +63,4 @@ class MedicalController extends BackendController
         return admin_view('medical.edit', compact('patient'));
     }
 
-    /**
-     * 搜索联动
-     * @param $op_type
-     * @param $request
-     * @return mixed
-     */
-    private function ajaxData($op_type, $request)
-    {
-        if ($op_type == 1) {
-            $followup_group_id = $request->input('followup_group_id');
-            $data = [];
-            $patientgroupModel = new PatientGroup();
-            $patientgroups = $patientgroupModel->selectData(['followup_group_id' => $followup_group_id]);
-            array_push($data, [
-                'id' => '',
-                'text' => '',
-            ]);
-            if (!empty($patientgroups)) {
-                foreach ($patientgroups as $patientgroup) {
-                    array_push($data, [
-                        'id' => $patientgroup['id'],
-                        'text' => $patientgroup['name'],
-                    ]);
-                }
-            }
-            return $this->ajaxReturn($data);
-        }
-    }
 }

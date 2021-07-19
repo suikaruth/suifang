@@ -15,7 +15,7 @@ class Base extends Model{
      * 该模型是否被自动维护时间戳
      * @var bool
      */
-    public $timestamps = false;
+    public $timestamps = true;
     public $redis;
 
     public $enableCache = false ;
@@ -111,13 +111,13 @@ class Base extends Model{
      * 查询格式化
      */
     private function format( $data ){
-        if(isset($data['created_at']) && $data['created_at'] > 0){
-            $data['format_created_at'] = date("Y-m-d H:i:s", $data['created_at']);
-        }
-
-        if(isset($data['updated_at']) && $data['updated_at'] > 0){
-            $data['format_updated_at'] = date("Y-m-d H:i:s", $data['updated_at']);
-        }
+//        if(isset($data['created_at']) && $data['created_at'] > 0){
+//            $data['format_created_at'] = date("Y-m-d H:i:s", $data['created_at']);
+//        }
+//
+//        if(isset($data['updated_at']) && $data['updated_at'] > 0){
+//            $data['format_updated_at'] = date("Y-m-d H:i:s", $data['updated_at']);
+//        }
         return $data;
     }
     /**

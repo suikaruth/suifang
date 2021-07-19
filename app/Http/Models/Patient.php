@@ -67,4 +67,8 @@ class Patient extends Base
         return $this->belongsToMany(FollowupGroup::class, 'zpd_followup_group_patient', 'patient_id', 'followup_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
     }
 
+    public function patientgroup()
+    {
+        return $this->belongsToMany(PatientGroup::class, 'zpd_patient_group_relation', 'patient_id', 'patient_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
+    }
 }
