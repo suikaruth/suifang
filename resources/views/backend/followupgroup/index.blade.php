@@ -68,7 +68,7 @@
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->leader_name }}</td>
                             <td>{{ $item->department->name }}</td>
-                            <td>{{ $item->created_at > 0 ? date("Y-m-d H:i:s", $item->created_at) : '' }}</td>
+                            <td>{{ $item->created_at }}</td>
                             <td>
                                 <a href="javascript:void(0)" data-title="增加随访组成员" data-width="90%" data-height="90%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/addadmin',['id'=>$item->id])}}" class="btn ajax-dialog">
                                     <i class="fa fa-edit"></i> 增加随访组成员

@@ -40,6 +40,9 @@ class UserController extends BackendController
 
         if ($department_id){
             $where[] = ['department_id','=',$department_id];
+        }else{
+            if($this->department_id)
+                $where['department_id'] = $this->department_id;
         }
 
         $users = $this->logic->getList($where);

@@ -38,6 +38,8 @@ class DictController extends BackendController
         if ($dict_type){
             $where[] = ['dict_type','=',$dict_type];
         }
+        if($this->department_id)
+            $where['depart_id'] = $this->department_id;
 
         $list = $this->logic->getList($where);
 
