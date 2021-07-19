@@ -128,6 +128,7 @@
                     contentType:"application/json",
                     success:function(data){
                         $("#department_id").empty();
+                        $("#disease_id").empty();
                         $("#department_id").select2({
                             data: data,
                             placeholder:'请选择科室',//默认文字提示
@@ -138,23 +139,45 @@
                     error:function(data){
                     }
                 });
-                $.ajax({
-                    url: "/followup/question/getDisease",
-                    type: "post",
-                    data: {hospital_id: hospital_id},
-                    success: function (data) {
-                        $("#disease_id").empty();
-                        $("#disease_id").select2({
-                            data: data,
-                            placeholder:'请选择诊断',//默认文字提示
-                            language: "zh-CN",//汉化
-                            allowClear: true//允许清空
-                        })
-                    }
-                });
             }
         });
 
+        $("#department_id").change(function() {
+            $("#disease_id").empty();
+            $("#disease_id").select2({
+                placeholder:'请选择诊断',//默认文字提示
+                language: "zh-CN",//汉化
+                allowClear: true,
+                ajax: {
+                    url: "/followup/question/getDisease",
+                    type: "POST",
+                    data: function (params) {
+                        var query = {
+                            hospital_id: $("#hospital_id").val(),
+                            department_id: $("#department_id").val(),
+                            page: params.page || 1
+                        }
+                        return query;
+                    }
+                }
+            })
+
+
+            // $.ajax({
+            //     url: "/followup/question/getDisease",
+            //     type: "post",
+            //     data: {hospital_id: hospital_id},
+            //     success: function (data) {
+            //         $("#disease_id").empty();
+            //         $("#disease_id").select2({
+            //             data: data,
+            //             placeholder:'请选择诊断',//默认文字提示
+            //             language: "zh-CN",//汉化
+            //             allowClear: true//允许清空
+            //         })
+            //     }
+            // });
+        })
         $(".del").click(function(){
             $(this).parent().parent().remove();
         });

@@ -253,8 +253,8 @@
                                     <tr data-template-id="{{$vo['template_id']}}" data-type="1" class="template">
                                         <th>{{$ke+1}}</th>
                                         <th>{{$vo['info']['name']}}</th>
-                                        <th>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</th>
-                                        <th>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</th>
+                                        <th>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}{{$vo['start_day_type1']}}</th>
+                                        <th>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}{{$vo['end_day_type1']}}</th>
 {{--                                        <th>{{$vo['sfpercent']}}</th>--}}
                                     </tr>
                                 @endforeach

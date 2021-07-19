@@ -136,14 +136,7 @@ class FollowupController extends BackendController
                 }
                 $question_ids[] = $val['question_id'];
             }
-        if (!empty($info)){
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1);
-        }else{
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
-        }
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $this->getDeps();
-        $this->assign('disease_list',$disease_list);
         $this->assign('question_ids',implode(',',$question_ids));
         $this->assign('info',$info);
         $this->assign('mp_type',$this->model->mp_type);

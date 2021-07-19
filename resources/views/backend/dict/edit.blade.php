@@ -18,6 +18,18 @@
                     </div>
                 @endif
                 <div class="form-group clearfix">
+                    <label class="col-sm-2">所属科室</label>
+                    <div class="col-sm-6">
+                        <select name="depart_id" id="department_id" class="form-control" data-rule="required" data-msg="请选择科室" data-ok="ok" data-target="#department_error" >
+                            <option value="">请选择科室</option>
+                            @foreach($deps as $des)
+                                <option value="{{$des['depart_id']}}" @if($info['depart_id'] == $des['depart_id']) selected @endif>{{$des['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div id="department_error"></div>
+                </div>
+                <div class="form-group clearfix">
                     <label class="col-sm-2">项目代码</label>
                     <div class="col-sm-6">
                         <input type="text" @if(!empty($info)) disabled="disabled" @endif class="form-control" name="dict_id" placeholder="项目代码" value="@if(!empty($info)){{ $info->dict_id }}@endif" data-rule="required,length(~10)" >
@@ -58,4 +70,32 @@
             </div>
         </form>
     </div>
+    <script>
+        $("#hospital_id").select2();
+        $("#department_id").select2();
+        $("#hospital_id").change(function() {
+            var hospital_id = $("#hospital_id").val();
+            $.ajax({
+                type:"get",
+                url:"/followup/ajax/getDepartment",
+                data:{
+                    hospital_id: hospital_id
+                },
+                dataType:"json",
+                async:false,
+                contentType:"application/json",
+                success:function(data){
+                    $("#department_id").empty();
+                    $("#department_id").select2({
+                        data: data,
+                        placeholder:'请选择科室',//默认文字提示
+                        language: "zh-CN",//汉化
+                        allowClear: true//允许清空
+                    })
+                },
+                error:function(data){
+                }
+            });
+        })
+    </script>
 @endsection

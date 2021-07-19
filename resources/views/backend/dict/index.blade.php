@@ -47,7 +47,7 @@
                     @if($admin_id == 1)
                         <th>所属医院</th>
                     @endif
-                    <th>项目代码</th>
+                    <th>科室</th>
                     <th>项目类型</th>
                     <th>项目名称</th>
                     <th>排序</th>
@@ -62,7 +62,7 @@
                             @if($admin_id == 1)
                             <td>{{ $item->hospital->hospital_name }}</td>
                             @endif
-                            <td>{{ $item->dict_id }}</td>
+                            <td>{{ $item->department->name }}</td>
                             <td>{{ $item->format_dict_type }}</td>
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->dict_name }}</td>
                             <td>{{ $item->sort }}</td>

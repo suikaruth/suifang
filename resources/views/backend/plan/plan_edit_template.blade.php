@@ -26,7 +26,12 @@
                             <option value="{{$val['dict_id']}}" @if ($val['dict_id'] == $start_day_type) selected @endif>{{$val['dict_name']}}</option>
                         @endforeach
                     </select>
-                <input id="start_day" class="form-control" value="{{$start_day}}" placeholder="天数">
+                <input id="start_day" class="form-control" value="{{$start_day}}" style="width: 120px !important;min-width: 120px !important">
+                <select name="start_day_type1" id="start_day_type1" class="form-control" style="width: 80px;min-width: 80px !important">
+                    @foreach($day_unit_type as $key => $val)
+                        <option value="{{$key}}" @if ($key == $start_day_type1) selected @endif>{{$key}}</option>
+                    @endforeach
+                </select>
                 </div>
             </div>
             @if ($type == 1)
@@ -38,7 +43,12 @@
                                 <option value="{{$val['dict_id']}}" @if ($val['dict_id'] == $end_day_type) selected @endif>{{$val['dict_name']}}</option>
                             @endforeach
                         </select>
-                    <input id="end_day" class="form-control" value="{{$end_day}}" placeholder="天数">
+                    <input id="end_day" class="form-control" value="{{$end_day}}" style="width: 120px !important;min-width: 120px !important">
+                    <select name="end_day_type1" id="end_day_type1" class="form-control" style="width: 80px;min-width: 80px !important">
+                        @foreach($day_unit_type as $key => $val)
+                            <option value="{{$key}}" @if ($key == $end_day_type1) selected @endif>{{$key}}</option>
+                        @endforeach
+                    </select>
                     </div>
                 </div>
             @endif
@@ -62,6 +72,8 @@
             data['end_day_type'] = $('#end_day_type').val();
             data['start_day_type_text'] = $('#start_day_type option:selected').text();
             data['end_day_type_text'] =  $('#end_day_type option:selected').text();
+            data['start_day_type1_text'] = $('#start_day_type1 option:selected').text();
+            data['end_day_type1_text'] =  $('#end_day_type1 option:selected').text();
             // data['sfpercent'] = $("input[name='sfpercent']").val();
             if (data['start_day']==null || data['start_day']==undefined || data['start_day']=='') {
                 parent.layer.msg('请填写开始时间');return;

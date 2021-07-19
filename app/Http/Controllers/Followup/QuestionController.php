@@ -12,6 +12,7 @@ namespace App\Http\Controllers\Followup;
 use App\Http\Controllers\BackendController;
 use App\Http\Logic\DictLogic;
 use App\Http\Logic\QuestionLogic;
+use App\Http\Models\Dict;
 use App\Http\Models\Question;
 use Illuminate\Http\Request;
 
@@ -119,9 +120,9 @@ class QuestionController extends BackendController
         $type_array = $this->model->mp_type;
         $this->assign('type_array',$type_array);
         if (!empty($info)){
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1);
+            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1,$info['department_id']);
         }else{
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$info['department_id']);
         }
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $this->assign('disease_list',$disease_list);
@@ -135,6 +136,39 @@ class QuestionController extends BackendController
         $info['value'] = explode(',',$info['value']);
         $this->assign('info', $info);
         return view('backend.question.question_detail');
+    }
+
+    public function getDisease(Request $request)
+    {
+        $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
+        $page = $request->input('page');
+        $pageSize = 15;
+        $dictModel = new Dict();
+        $where['hospital_id']=$hospital_id;
+        $where['depart_id']=$department_id;
+        $where['dict_type']=1;
+        $where['is_del']=0;
+        $list = $dictModel->where($where)->offset(($page - 1) * $pageSize)
+            ->limit($pageSize)->orderBy('sort','asc')->get();
+        //查询是否有下一页
+        $nextCount = $dictModel->where($where)->offset($page * $pageSize)->limit($pageSize)->get();
+        $DiseaseList = array();
+        $pagination = array();
+        foreach($list as $key => $item){
+            $DiseaseList[$key]['id'] = $item['dict_id'];
+            $DiseaseList[$key]['text'] = $item['dict_name'];
+        }
+        if(count($nextCount) > 0){
+            $pagination['more'] = true;
+        }else{
+            $pagination['more'] = false;
+        }
+        $data = [
+            'results' => $DiseaseList,
+            'pagination' => $pagination,
+        ];
+        return $this->ajaxReturn($data);
     }
 
 }

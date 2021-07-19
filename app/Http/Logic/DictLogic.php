@@ -26,8 +26,10 @@ class DictLogic extends BaseLogic
         return $list;
     }
 
-    public function getListByType($hospital_id,$type){
+    public function getListByType($hospital_id,$type,$department_id=''){
         $where['dict_type']=$type;
+        if ($department_id)
+            $where['depart_id'] = $department_id;
         if ($hospital_id){
             $list = $this->model->where($where)->whereIn('hospital_id',explode(',',$hospital_id))->orderBy('sort','asc')->where('is_del',0)->get();
         }else{

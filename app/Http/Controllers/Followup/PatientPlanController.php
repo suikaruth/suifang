@@ -150,6 +150,7 @@ class PatientPlanController extends BackendController
             $insert['plan_id'] = $plan_id;
             $insert['status'] = 1;
             $insert['created_at'] = date('Y-m-d H:i:s',time());
+            $datetype = ['天'=>'day','周'=>'week','月'=>'month'];
             if ($post['patient_id_enabled']) {
                 foreach ($planTaskList as $key => $val) {
                     foreach ($patient_id as $ke => $va) {
@@ -158,8 +159,10 @@ class PatientPlanController extends BackendController
                         $insert['patient_id'] = $va;
                         $insert['admin_id'] = $this->admin_id;
                         $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($va)->toArray();
-                        $insert['start_time'] = $val['start_day'] * 24 * 3600 + $diagnosisInfo['chuyuan_time'];
-                        $insert['end_time'] = $val['end_day'] * 24 * 3600 + $diagnosisInfo['chuyuan_time'];
+                        $start_time = "+{$val['start_day']} {$datetype[$val['start_day_type1']]}";
+                        $insert['start_time'] = date("'Y-m-d H:i:s",strtotime($start_time,strtotime($diagnosisInfo['chuyuan_time'])));
+                        $end_time = "+{$val['end_day']} {$datetype[$val['end_day_type1']]}";
+                        $insert['end_time'] = date("'Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo['chuyuan_time'])));
                         $id = $this->model->insertGetId($insert);
                         $this->patientModel->where('id',$va)->update(['followup_status'=>1]);
                         if (!$id) {

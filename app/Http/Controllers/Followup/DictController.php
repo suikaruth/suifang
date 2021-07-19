@@ -60,7 +60,7 @@ class DictController extends BackendController
             if($id > 0){
                 $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id'],['id','<>',$id]]);
             }else{
-                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id'],]);
+                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id']]);
             }
             if( $count > 0){
                 return $this->ajaxReturn(['code'=>100,'msg'=>'项目代码已存在']);
@@ -70,7 +70,7 @@ class DictController extends BackendController
             return $this->ajaxReturnWithQuery($msg);
         }
         $info = $this->logic->getInfo($id);
-
+        $this->getDeps();
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
         return admin_view('dict.edit')->with('info',$info);
     }

@@ -36,6 +36,7 @@ class PlanController extends BackendController
         $this->followupLogic = new FollowupLogic();
         $this->missionLogic = new MissionLogic();
         $this->questionLogic = new QuestionLogic();
+        $this->day_unit_type = ['天'=>'天','周'=>'周','月'=>'月'];
     }
 
     public function index(Request $request){
@@ -203,8 +204,9 @@ class PlanController extends BackendController
             $followup_start_day_type_array = $post['followup_start_day_type'];
             $followup_end_day_array = $post['followup_end_day'];
             $followup_end_day_type_array = $post['followup_end_day_type'];
+            $followup_start_day_type1_array = $post['followup_start_day_type1'];
+            $followup_end_day_type1_array = $post['followup_end_day_type1'];
 //            $sfpercent_array = $post['sfpercent'];
-
             $plan_task_followup['type'] = 1;
 
             DB::beginTransaction();
@@ -229,6 +231,8 @@ class PlanController extends BackendController
                     $plan_task_followup['start_day_type'] = $followup_start_day_type_array[$key];
                     $plan_task_followup['end_day'] = $followup_end_day_array[$key];
                     $plan_task_followup['end_day_type'] = $followup_end_day_type_array[$key];
+                    $plan_task_followup['start_day_type1'] = $followup_start_day_type1_array[$key];
+                    $plan_task_followup['end_day_type1'] = $followup_end_day_type1_array[$key];
                     $plan_task_followup['created_at'] = date('Y-m-d H:i:s',time());
 //                    $plan_task_followup['sfpercent'] = $sfpercent_array[$key];
                     $id = $this->planTaskModel->insertGetId($plan_task_followup);
@@ -309,6 +313,7 @@ class PlanController extends BackendController
         $this->assign('day_type_list',$day_type_list);
         $this->assign('type',$type);
         $this->assign('list',$list);
+        $this->assign('day_unit_type',$this->day_unit_type);
         return admin_view('plan.plan_add_template');
     }
 
@@ -378,6 +383,9 @@ class PlanController extends BackendController
         $this->assign('end_day',$post['end_day']);
         $this->assign('end_day_type',$post['end_day_type']);
 //        $this->assign('sfpercent',$post['sfpercent']);
+        $this->assign('start_day_type1',$post['start_day_type1']);
+        $this->assign('end_day_type1',$post['end_day_type1']);
+        $this->assign('day_unit_type',$this->day_unit_type);
 
         return admin_view('plan.plan_edit_template');
     }
