@@ -48,9 +48,6 @@
             padding: 0;
         }
 
-        .page-sidebar .sidebar-list li {
-        }
-
         .page-sidebar .sidebar-list .active {
             background: #8977f6;
             color: white;
@@ -103,7 +100,6 @@
             height: 15px;
             line-height: 15px;
             margin: 0 0 0 0 !important;
-
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -205,6 +201,10 @@
             color: #7d7a7a!important;
             cursor:auto!important;
         }
+
+        .page-sidebar .sidebar-list a .item .right{
+            width: 60px!important;
+        }
     </style>
 @endsection
 @section('js')
@@ -284,8 +284,8 @@
                            class="btn btn-sm ajax-dialog">详细信息
                         </a>
                         &nbsp;
-                        <a href="javascript:void(0);" data-title="编辑" data-width="600px" data-height="400px"
-                           data-url="{{ route('patient.edit', ['patient' => $patient->patientid])}}"
+                        <a href="javascript:void(0);" data-title="编辑" data-width="70%" data-height="60%"
+                           data-url="{{ route('medical.edit', ['patient' => $patient->patientid])}}"
                            class="btn btn-sm ajax-dialog"><i class="fa fa-edit"></i>编辑
                         </a>
                     </div>
@@ -355,7 +355,18 @@
                                         <td>{{formatDate($suifang->created_at)}}</td>
                                         <td>{{$suifang->followup->name}}</td>
                                         <td>{{\App\Http\Models\PatientPlan::$statusMap[$suifang->status]}}</td>
-                                        <td>{{\App\Http\Models\PatientPlan::$modeMap[$suifang->followup_mode]}}</td>
+                                        <td>
+                                            @if(count($suifang->planlogs)>0)
+                                                @foreach($suifang->planlogs as $log)
+                                                    @if ($loop->first)
+                                                        <span>{{$log->val_before}}</span></br>
+                                                    @endif
+                                                    <span>-{{$log->val_after}}</span></br>
+                                                @endforeach
+                                            @else
+                                                {{\App\Http\Models\PatientPlan::$modeMap[$suifang->followup_mode]}}
+                                            @endif
+                                        </td>
                                         <td>{{formatDate($suifang->start_time)}}</td>
                                         <td>{{formatDate($suifang->end_time)}}</td>
                                         <td>{{formatDate($suifang->finish_time)}}</td>

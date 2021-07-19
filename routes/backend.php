@@ -101,12 +101,8 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/patient/batchaddfollowupgroup',['uses' => 'PatientController@batchaddfollowupgroup']); //批量加入随访组
     Route::any('/patient/addfollowupgroup',['uses' => 'PatientController@addfollowupgroup']); //加入随访组
     Route::get('/patient/followupgrouplist',['uses' => 'PatientController@followupgrouplist']); //随访组列表
-    Route::get('/patient/gettizheng',['uses' => 'PatientController@gettizheng']); //获取体征数据
-    Route::any('/patient/addsuifangtask',['uses' => 'PatientController@addsuifangtask']); // 增加随访任务
     Route::any('/patient/addxuanjiaotask',['uses' => 'PatientController@addxuanjiaotask']); //增加宣教任务
     Route::get('/patient/deletepatientplan',['uses' => 'PatientController@deletepatientplan']); //删除任务
-    Route::get('/patient/over',['uses' => 'PatientController@over']); //结束计划
-    Route::get('/patient/suifangdetail',['uses' => 'PatientController@suifangdetail']); //随访详情
     Route::get('/patient/xuanjiaodetail',['uses' => 'PatientController@xuanjiaodetail']); //宣教详情
 
 
@@ -139,15 +135,16 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/charts/charts_by_department',['uses' => 'ChartsController@chartsByDepartment',]);
     Route::get('/charts/charts_by_admin_id',['uses' => 'ChartsController@chartsByAdminId',]);
 
-    # ------------------ 病案查看 ------------------------
-    Route::get('/patient/medicalrecord',['uses' => 'PatientController@medicalrecord']);
 
+    # ------------------ 病案查看 ------------------------
+    Route::get('/patient/medicalrecord',['uses' => 'MedicalPersonalController@index']);
+    Route::get('/patient/gettizheng',['uses' => 'MedicalPersonalController@gettizheng']);
 
 
     # ------------------ 病案查看（日历） ------------------------
     Route::get('/medical/record',['uses' => 'MedicalController@index','as'=>'medical.record']);
     Route::get('/patient/detail/{patient}',['uses' => 'MedicalController@detail','as'=>'patient.detail']);
-    Route::get('/patient/edit/{patient}',['uses' => 'MedicalController@edit','as'=>'patient.edit']);
+    Route::any('/medical/edit/{patient}',['uses' => 'MedicalController@edit','as'=>'medical.edit']);
     Route::any('/schedule/add/{patient}',['uses' => 'ScheduleController@add','as'=>'schedule.add']);
     Route::any('/schedule/batch_change/{patient}',['uses' => 'ScheduleController@batch','as'=>'schedule.batch_change']);
     Route::get('/schedule/show/{patient_plan}',['uses' => 'ScheduleController@show','as'=>'schedule.show']);

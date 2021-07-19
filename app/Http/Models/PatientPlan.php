@@ -28,8 +28,6 @@ class PatientPlan extends Base
 
     protected $primarykey = 'id';
 
-    public $timestamps = true;
-
     protected $fillable = [
         'patient_id',
         'plan_id',

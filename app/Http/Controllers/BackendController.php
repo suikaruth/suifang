@@ -158,10 +158,7 @@ class BackendController extends Controller
 
         $bodysignModel = new Bodysign();
         $current = $bodysignModel->selectOne(['patient_id'=>$patient_id],['created_at'=>'desc']);
-        $search_day = date("Y-m-d");
-        if ($current){
-            $search_day = date("Y-m-d",$current['created_at']);
-        }
+        $search_day = $current?$current['created_at']:date("Y-m-d");
 
         $dates = $bodysignModel->selectRaw("FROM_UNIXTIME(created_at,'%Y-%m-%d') as t")
             ->where($where)

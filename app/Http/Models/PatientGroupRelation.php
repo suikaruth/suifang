@@ -12,8 +12,6 @@ class PatientGroupRelation extends Base {
 
     protected $primarykey = 'id';
 
-    public $timestamps = true;
-
     public function patient(){
         return $this->belongsTo(Patient::class,'patient_id','patientid')->where('is_del',0);
     }
