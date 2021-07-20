@@ -87,6 +87,8 @@
                             </select>
                         </div>
                     </div>
+                    @else
+                        <input type="hidden" name="hospital_id" value="{{$hospital_id}}"/>
                     @endif
                     <div class="col-md-10">
                         <div class="form-group">
@@ -200,21 +202,6 @@
                 // $("#disease_id").find("option").remove();
                 // $('#disease_id').attr('disabled','disabled')
             }else {
-                // $('#disease_id').removeAttr('disabled');
-                // $.ajax({
-                //     url: "/followup/followup/getDisease",
-                //     type: "post",
-                //     data: {hospital_id: hospital_id},
-                //     success: function (data) {
-                //         $("#disease_id").empty();
-                //         $("#disease_id").select2({
-                //             data: data,
-                //             placeholder:'请选择疾病',//默认文字提示
-                //             language: "zh-CN",//汉化
-                //             allowClear: true//允许清空
-                //         })
-                //     }
-                // });
                 $.ajax({
                     type:"get",
                     url:"/followup/ajax/getDepartment",
@@ -270,6 +257,7 @@
             if(id)
                 $("#followup_group_id").select2('val',id)
         }
+        $("#followup_group_id").val("{{$info['followup_group_id']}}").trigger('change')
         var question = document.getElementById('question');
         var sortable = Sortable.create(question,{
             onEnd: function (/**Event*/evt) {

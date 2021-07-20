@@ -180,12 +180,12 @@ class PatientController extends BackendController
 
             return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功']);
         }
+        $info = $this->logic->getInfo($id);
         //获取所属随访组成员
         $followupgrouppatientModel = new FollowupGroupPatient();
-        $groups = $followupgrouppatientModel->getgroupdata($id);
+        $groups = $followupgrouppatientModel->getgroupdata($info['patientid']);
         $this->assign('groups',$groups);
 
-        $info = $this->logic->getInfo($id);
         $this->getDeps();
         return admin_view('patient.addfollowupgroup')->with('info',$info);
     }

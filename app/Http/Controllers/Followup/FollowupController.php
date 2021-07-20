@@ -127,12 +127,12 @@ class FollowupController extends BackendController
         $info = $this->logic->getInfo($id);
         $question_ids = [];
         if ($info)
-            foreach ($info['followup_question'] as $key => $val){
+            foreach ($info['followup_question'] as $key => $val) {
                 $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-                if (!empty($questionInfo)){
+                if (!empty($questionInfo)) {
                     $info['followup_question'][$key]['question'] = $questionInfo['question'];
                     $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                    $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',',$questionInfo['value']);
+                    $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
                 }
                 $question_ids[] = $val['question_id'];
             }

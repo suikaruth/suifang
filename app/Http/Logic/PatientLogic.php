@@ -22,7 +22,7 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $admin_id, $hospital_id, $department_id, $isPage, $simplepaginate = false)
+    public function getList($request, $admin_id, $hospital_id, $depart_id, $isPage, $simplepaginate = false)
     {
         $patient_ids = $request->input('patient_ids');
         $status = $request->input('status');
@@ -35,8 +35,8 @@ class PatientLogic extends BaseLogic
         $where = [];
         if ($admin_id != 1) {
             $where['p1.hospital_id'] = $hospital_id;
-            if ($department_id)
-                $where['p1.department_id'] = $department_id;
+            if ($depart_id)
+                $where['p1.department_id'] = $depart_id;
         } elseif ($request->input('hospital_id')) {
             $where['hospital_id'] = $request->input('hospital_id');
         }
