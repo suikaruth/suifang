@@ -167,7 +167,7 @@ class PatientLogic extends BaseLogic
                 return $query->whereIn('pp.status', $status);
             })
             ->when($time, function ($query) use ($request) {
-                return $query->where('pp.finish_time', '<=', now());
+                return $query->whereDate('pp.end_time', '<', now()->toDateString());
             })
             ->where('pp.is_del', 0)
             ->select('pp.patient_id')

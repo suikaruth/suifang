@@ -275,26 +275,32 @@
             </div>
         </div>
         <div class="box-body">
-            <div class="page-sidebar">
-                <form method="get">
-                    <div class="input-group">
-                        <input type="text" name="name" id="name" style="min-width: 100px !important;margin-left: 10px;"
-                               class="form-control" placeholder="患者名称" value="{{$get['name']}}">
-                        <input type="hidden" name="hospital_id" value="{{$get['hospital_id']}}">
-                        <input type="hidden" name="department_id" value="{{$get['department_id']}}">
-                        <input type="hidden" name="followup_group_id" value="{{$get['followup_group_id']}}">
-                        <input type="hidden" name="patient_group_id" value="{{$get['patient_group_id']}}">
-                        <input type="hidden" name="status" value="{{$get['status']}}">
-                        <span class="input-group-btn">
-                            <button type="submit" class="btn btn-flat"><i class="fa fa-search"></i></button>
-                        </span>
-                    </div>
-                </form>
-                @include('backend.medical.patient_list')
-            </div>
-            <div class="col-md-10 page-content">
-                @include('backend.medical.plan_list')
-            </div>
+            @if($patient)
+                <div class="page-sidebar">
+                    <form method="get">
+                        <div class="input-group">
+                            <input type="text" name="name" id="name" style="min-width: 100px !important;margin-left: 10px;"
+                                   class="form-control" placeholder="患者名称" value="{{$get['name']}}">
+                            <input type="hidden" name="hospital_id" value="{{$get['hospital_id']}}">
+                            <input type="hidden" name="department_id" value="{{$get['department_id']}}">
+                            <input type="hidden" name="followup_group_id" value="{{$get['followup_group_id']}}">
+                            <input type="hidden" name="patient_group_id" value="{{$get['patient_group_id']}}">
+                            <input type="hidden" name="status" value="{{$get['status']}}">
+                            <span class="input-group-btn">
+                                <button type="submit" class="btn btn-flat"><i class="fa fa-search"></i></button>
+                            </span>
+                        </div>
+                    </form>
+                    @include('backend.medical.patient_list')
+                </div>
+                <div class="col-md-10 page-content">
+                    @include('backend.medical.plan_list')
+                </div>
+            @else
+                <div class="" style="text-align: center">
+                    暂无数据
+                </div>
+            @endif
         </div>
     </div>
     <script type="text/javascript">

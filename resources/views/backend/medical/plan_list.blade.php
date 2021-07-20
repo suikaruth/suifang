@@ -18,11 +18,11 @@
         <td>所属科室</td>
         <td>{{$patient->department->name}}</td>
         <td>所属随访组</td>
-        <td>{{implode(',',array_pluck($patient->followupgroup,'name'))}}</td>
+        <td>{{$patient->followupgroup?implode(',',array_pluck($patient->followupgroup,'name')):''}}</td>
     </tr>
     <tr>
         <td>患者分组</td>
-        <td>{{implode(',',array_pluck($patient->patientgroup,'name'))}}</td>
+        <td>{{$patient->patientgroup?implode(',',array_pluck($patient->patientgroup,'name')):''}}</td>
         <td>住院号</td>
         <td>{{$patient->diagnosis->zhuyuan_num}}</td>
         <td>性别</td>

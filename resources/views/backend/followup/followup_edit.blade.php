@@ -75,21 +75,21 @@
                             @endforeach
                         </div>
                     </div>
-                    @if($admin_id == 1)
+{{--                    @if($admin_id == 1)--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
                             <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
                                 <option value="">请选择医院</option>
                                 @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                                    <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id'] || $hospital_id == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
                                 @endforeach
                             </select>
                         </div>
                     </div>
-                    @else
-                        <input type="hidden" name="hospital_id" value="{{$hospital_id}}"/>
-                    @endif
+{{--                    @else--}}
+{{--                        <input type="hidden" name="hospital_id" value="{{$hospital_id}}"/>--}}
+{{--                    @endif--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>科室：</label>
