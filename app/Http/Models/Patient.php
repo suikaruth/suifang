@@ -16,6 +16,8 @@ class Patient extends Base
 
     protected $primarykey = 'id';
 
+    protected $keyType = 'string';
+
     public static $sexMap = [
         self::SEX_MALE    => '男',
         self::SEX_FEMALE  => '女'
@@ -46,6 +48,7 @@ class Patient extends Base
     {
         return 'patientid';
     }
+
 
     public function admin()
     {

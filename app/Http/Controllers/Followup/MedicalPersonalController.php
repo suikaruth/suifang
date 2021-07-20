@@ -3,20 +3,12 @@
 namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
-use App\Http\Logic\FollowupGroupLogic;
 use App\Http\Logic\PatientLogic;
 use App\Http\Logic\PatientPlanLogic;
 use App\Http\Models\Bodysign;
 use App\Http\Models\BodysignDic;
-use App\Http\Models\Dict;
-use App\Http\Models\Followup;
-use App\Http\Models\FollowupAnswer;
-use App\Http\Models\FollowupGroupPatient;
-use App\Http\Models\FollowupQuestion;
 use App\Http\Models\Patient;
 use App\Http\Models\PatientGroup;
-use App\Http\Models\PatientPlan;
-use App\Http\Models\Question;
 use Illuminate\Http\Request;
 
 class MedicalPersonalController extends BackendController
@@ -45,10 +37,9 @@ class MedicalPersonalController extends BackendController
         }
 
         $patient_id = $request->input('patient_id');
-        $list = $this->logic->getMedicalList($request, $this->admin_id, $this->hospital_id, true, true);
-        $list->appends($_GET);
+        $list = $this->logic->getMedicalList($request, $this->admin_id, $this->hospital_id);
 
-        $patient_id = $patient_id ?: $list[0]->patientid;
+        $patient_id = $patient_id ?: $list[0]['patientid'];
         $this->getDeps();
         $this->getfollowupgroup();
 //        $this->getbodysigndic($patient_id);
