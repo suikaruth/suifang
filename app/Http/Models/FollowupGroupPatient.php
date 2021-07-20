@@ -31,7 +31,7 @@ class FollowupGroupPatient extends Base {
         return $this->from('zpd_followup_group_patient as p1')
             ->where(['p1.followup_group_id'=>$followup_group_id,'p1.is_del'=>0,'p2.is_del'=>0])
             ->leftJoin('zpd_patient as p2','p1.patient_id','=','p2.patientid')
-            ->select('p2.name','p2.patientid as id')
+            ->select('p2.name','p2.patientid')
             ->get()
             ->toArray();
     }

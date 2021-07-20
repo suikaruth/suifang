@@ -12,8 +12,8 @@
                         <select name="from[]" id="multi_d"  class="form-control" size="8" multiple="multiple">
                             @if($followupgroup_patients)
                                 @foreach($followupgroup_patients as $patient)
-                                    @if(!in_array($patient['id'],$patientgroup_patient_ids))
-                                    <option value="{{$patient['id']}}">{{$patient['name']}}</option>
+                                    @if(!in_array($patient['patientid'],$patientgroup_patient_ids))
+                                    <option value="{{$patient['patientid']}}">{{$patient['name']}}</option>
                                     @endif
                                 @endforeach
                             @endif
@@ -35,7 +35,7 @@
                         <select  name="to[]" id="multi_d_to" class="form-control" size="8" multiple="multiple">
                             @if($patientgroup_patients)
                                 @foreach($patientgroup_patients as $patient)
-                                    <option value="{{$patient['id']}}" selected>{{$patient['name']}}</option>
+                                    <option value="{{$patient['patientid']}}" selected>{{$patient['name']}}</option>
                                 @endforeach
                             @endif
                         </select>

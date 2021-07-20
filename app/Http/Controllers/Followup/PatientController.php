@@ -19,6 +19,7 @@ use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\Question;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PatientController extends BackendController
 {
@@ -157,16 +158,19 @@ class PatientController extends BackendController
         if ($this->isPost()){
             $post = $request->all();
             $id = $post['id'];
+            $table_name = env('DB_PREFIX').'patient';
+            $info = DB::select("select * from {$table_name} where id = :id", [':id'=>$id]);
+            $patient_id = $info[0]->patientid;
             $followupgrouppatientModel = new FollowupGroupPatient();
-            $followupgrouppatientModel->doDelete(['patient_id'=>$id]);
+            $followupgrouppatientModel->doDelete(['patient_id'=>$patient_id]);
             $group_ids = $post['group_ids'];
             if (!empty($group_ids)){
                 $data = [];
                 foreach ($group_ids as $group_id){
                     $tmp = [
                         'followup_group_id'=>$group_id,
-                        'patient_id'=>$id,
-                        'created_at'=>time(),
+                        'patient_id'=>$patient_id,
+                        'created_at'=>date('Y-m-d H:i:s',time())
                     ];
                     array_push($data,$tmp);
                 }

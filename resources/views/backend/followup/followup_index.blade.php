@@ -225,6 +225,14 @@
                                     </div>
                                 </div>
                             @endif
+                            @if($val['type'] == 4)
+                                <div class="form-group">
+                                    <label class="input-group">{{$val['question']}}：</label>
+                                    <div class="input-group">
+                                        <textarea disabled class="form-control">{{$val['value']}}</textarea>
+                                    </div>
+                                </div>
+                            @endif
                         @endforeach
                     @endif
                 </div>

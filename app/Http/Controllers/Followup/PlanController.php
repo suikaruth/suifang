@@ -269,17 +269,17 @@ class PlanController extends BackendController
         }
 
         if (!empty($info)){
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1);
+            $this->getfollowupgroup($info['hospital_id'],$info['department_id']);
+            $this->getpatientgroup($info['hospital_id'],$info['department_id']);
             $day_type_list = $this->dictLogic->getListByType($info['hospital_id'],2);
         }else{
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+            $this->getfollowupgroup($this->hospital_id,$this->department_id);
+            $this->getpatientgroup($this->hospital_id,$this->department_id);
             $day_type_list = $this->dictLogic->getListByType($info['hospital_id'],2);
         }
 
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $day_type_list = array_column(json_decode(json_encode($day_type_list),true), NULL, 'dict_id');
         $this->getDeps();
-        $this->assign('disease_list',$disease_list);
 
         $this->assign('day_type_list',$day_type_list);
 

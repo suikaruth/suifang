@@ -67,6 +67,11 @@
                         <div class="form-group">
                             <span style="font-size: 16px">所属随访组：</span>
                             <select name="followup_group_id[]" id="followup_group_id" class="form-control" data-rule="required" multiple="multiple">
+                                @if($info['followup_group_id'])
+                                    @foreach($groups as $key => $val)
+                                        <option value="{{$key}}" @if(in_array($key,explode(',',$info['followup_group_id']))) selected @endif>{{$val['name']}}</option>
+                                    @endforeach
+                                @endif
                             </select>
                         </div>
                     </div>
@@ -74,6 +79,11 @@
                         <div class="form-group">
                             <span style="font-size: 16px">患者分组：</span>
                             <select name="patient_group_id[]" id="patient_group_id" class="form-control" data-rule="required" multiple="multiple">
+                                @if($info['patient_group_id'])
+                                    @foreach($patientgroup as $key => $val)
+                                        <option value="{{$key}}" @if(in_array($key,explode(',',$info['patient_group_id']))) selected @endif>{{$val['name']}}</option>
+                                    @endforeach
+                                @endif
                             </select>
                         </div>
                     </div>

@@ -125,6 +125,7 @@ class QuestionController extends BackendController
             $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$info['department_id']);
         }
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+
         $this->assign('disease_list',$disease_list);
         $this->getDeps();
         return view('backend.question.question_edit');

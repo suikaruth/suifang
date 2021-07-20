@@ -158,6 +158,17 @@
                                             </div>
                                         </div>
                                     @endif
+                                    @if($val['type'] == 4)
+                                        <div class="form-group question">
+                                            <input type="text" style="display: none" hidden name="sort[]" value="{{$val['sort']}}">
+                                            <input type="text" style="display: none" hidden name="question_id[]" value="{{$val['question_id']}}">
+                                            <label class="input-group">{{$val['question']}}：</label>
+                                            <a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>
+                                            <div class="input-group">
+                                                <textarea class="form-control" value="" disabled></textarea>
+                                            </div>
+                                        </div>
+                                    @endif
                                 @endforeach
                             @endif
                         </div>
@@ -339,6 +350,16 @@
                                     checkbox_html = null;
                                 }
                                 html = html + '</div>';
+                            }else if (val['type'] == 4) {
+                                var html = '<div class="form-group question">\n' +
+                                    '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                    '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
+                                    '<label class="input-group">' + val['question'] + '：</label>\n' +
+                                    '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                                    '<div class="input-group">\n' +
+                                    '<textarea class="form-control" value="" disabled></textarea>\n' +
+                                    '</div>\n' +
+                                    '</div>';
                             }
                             $("#question").append(html).find(".del").click(function () {
                                 var question_ids = $('#question_ids').val();
@@ -439,6 +460,16 @@
                                             checkbox_html = null;
                                         }
                                         html = html + '</div>';
+                                    }else if (data['type'] == 4) {
+                                        var html = '<div class="form-group question">\n' +
+                                            '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                            '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
+                                            '<label class="input-group">' + data['question'] + '：</label>\n' +
+                                            '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                                            '<div class="input-group">\n' +
+                                            '<textarea class="form-control" value="" disabled></textarea>\n' +
+                                            '</div>\n' +
+                                            '</div>';
                                     }
                                     $("#question").append(html).find(".del").click(function () {
                                         var question_ids = $('#question_ids').val();

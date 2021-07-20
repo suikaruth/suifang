@@ -69,6 +69,7 @@ class FollowupGroupController extends BackendController
             if ($this->admin_id != 1){
                 $post['hospital_id'] = $this->hospital_id;
             }
+
             $msg = $this->logic->edit($post);
 
             $msg['url'] = '/followup/followupgroup/index';
@@ -79,7 +80,7 @@ class FollowupGroupController extends BackendController
         $this->getDeps($info->hospital_id);
         //获取所属随访组成员
         $followupgroupadminModel = new FollowupGroupAdmin();
-        $admins = $followupgroupadminModel->getAdminData($id);
+        $admins = $followupgroupadminModel->getAdminData($id,$this->department_id);
         $this->assign('admins',$admins);
 
         return admin_view('followupgroup.edit')->with('info',$info);

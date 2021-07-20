@@ -29,15 +29,26 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
+                    @if($admin_id == 1)
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
                             <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required" readonly>
                                 <option value="">请选择医院</option>
                                 @foreach($hospitals as $hospital)
-                                    @if($hospital_id == $hospital['id'])
-                                    <option value="{{$hospital['id']}}" selected>{{$hospital['hospital_name']}}</option>
-                                    @endif
+                                    <option value="{{$hospital['id']}}" >{{$hospital['hospital_name']}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    @endif
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>科室：</label>
+                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                                <option value="">请选择医院</option>
+                                @foreach($deps as $dep)
+                                  <option value="{{$dep['depart_id']}}" >{{$dep['name']}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -55,7 +66,7 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>疾病分类：</label>
+                            <label>诊断：</label>
                             <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required" @if(!$hospital_id) disabled @endif>
                                 @foreach($disease_list as $key => $val)
                                     <option value="{{$key}}">{{$val['dict_name']}}</option>
@@ -65,7 +76,10 @@
                     </div>
                     <script type="text/javascript">
                         $("#hospital_id").select2();
+                        $("#department_id").select2();
                         $("#disease_id").select2();
+                        $("#hospital_id").val("{{$hospital_id}}").trigger('change');
+                        $("#department_id").val("{{$department_id}}").trigger('change');
                     </script>
                     <div class="col-md-10">
                         <div class="form-group">
@@ -87,6 +101,52 @@
     </form>
 
     <script>
+        $("#hospital_id").change(function() {
+            var hospital_id = $("#hospital_id").val();
+            $.ajax({
+                type:"get",
+                url:"/followup/ajax/getDepartment",
+                data:{
+                    hospital_id: hospital_id
+                },
+                dataType:"json",
+                async:false,
+                contentType:"application/json",
+                success:function(data){
+                    $("#department_id").empty();
+                    $("#disease_id").empty();
+                    $("#department_id").select2({
+                        data: data,
+                        placeholder:'请选择科室',//默认文字提示
+                        language: "zh-CN",//汉化
+                        allowClear: true//允许清空
+                    })
+                },
+                error:function(data){
+                }
+            });
+        });
+
+        $("#department_id").change(function() {
+            $("#disease_id").empty();
+            $("#disease_id").select2({
+                placeholder:'请选择诊断',//默认文字提示
+                language: "zh-CN",//汉化
+                allowClear: true,
+                ajax: {
+                    url: "/followup/question/getDisease",
+                    type: "POST",
+                    data: function (params) {
+                        var query = {
+                            hospital_id: $("#hospital_id").val(),
+                            department_id: $("#department_id").val(),
+                            page: params.page || 1
+                        }
+                        return query;
+                    }
+                }
+            })
+        })
         $(".del").click(function(){
             $(this).parent().parent().remove();
         });

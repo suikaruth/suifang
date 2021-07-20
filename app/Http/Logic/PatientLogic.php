@@ -54,8 +54,8 @@ class PatientLogic extends BaseLogic
         if (!$isPage) {
             $limit = 99999;
         }
-
         if ($simplepaginate) {
+
             return $this->model->from('zpd_patient as p1')
                 ->select('p1.*')
                 ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
@@ -77,8 +77,6 @@ class PatientLogic extends BaseLogic
                 ->where($where)
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
-                ->groupBy('p3.patient_id')
-                ->groupBy('p4.patient_id')
                 ->where('p1.is_del', 0)
                 ->simplepaginate($limit);
         } else {
@@ -101,8 +99,6 @@ class PatientLogic extends BaseLogic
                     return $query->where('p4.followup_group_id', $followup_group_id);
                 })
                 ->where($where)
-                ->groupBy('p3.patient_id')
-                ->groupBy('p4.patient_id')
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
                 ->paginate($limit);

@@ -30,7 +30,7 @@ class PatientGroupRelation extends Base {
             ->when(!empty($username),function ($query) use ($username){
                 return $query->where('p2.name','like',"%{$username}%");
             })
-            ->select('p2.name','p2.patientid as id')
+            ->select('p2.name','p2.patientid')
             ->get()
             ->toArray();
     }
