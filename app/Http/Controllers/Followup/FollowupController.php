@@ -74,7 +74,7 @@ class FollowupController extends BackendController
                     if (!empty($questionInfo)){
                         $info['followup_question'][$key]['question'] = $questionInfo['question'];
                         $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                        $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',',$questionInfo['value']);
+                        $info['followup_question'][$key]['value'] = in_array($questionInfo['type'],[3,4])? $questionInfo['value'] : explode(',',$questionInfo['value']);
                     }
                 }
                 $info['mp_type_text'] = $this->model->mp_type[$info['type']];
@@ -127,12 +127,12 @@ class FollowupController extends BackendController
         $info = $this->logic->getInfo($id);
         $question_ids = [];
         if ($info)
-            foreach ($info['followup_question'] as $key => $val){
+            foreach ($info['followup_question'] as $key => $val) {
                 $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-                if (!empty($questionInfo)){
+                if (!empty($questionInfo)) {
                     $info['followup_question'][$key]['question'] = $questionInfo['question'];
                     $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                    $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',',$questionInfo['value']);
+                    $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
                 }
                 $question_ids[] = $val['question_id'];
             }
@@ -224,6 +224,7 @@ class FollowupController extends BackendController
         $this->assign('type_array',$type_array);
         $disease_list = $this->dictLogic->getListByType($hospital_id,1);
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+        $this->getDeps();
         $this->assign('hospital_id',$hospital_id);
         $this->assign('disease_list',$disease_list);
         return admin_view('followup.followup_add_question');

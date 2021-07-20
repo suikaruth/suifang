@@ -52,7 +52,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>诊断：</label>
-                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
+                            <select name="disease_id[]" id="disease_id" multiple class="form-control">
                                 @if($hospital_id || $info['hospital_id'])
                                     @foreach($disease_list as $key => $val)
                                         <option value="{{$key}}">{{$val['dict_name']}}</option>
@@ -161,22 +161,6 @@
                     }
                 }
             })
-
-
-            // $.ajax({
-            //     url: "/followup/question/getDisease",
-            //     type: "post",
-            //     data: {hospital_id: hospital_id},
-            //     success: function (data) {
-            //         $("#disease_id").empty();
-            //         $("#disease_id").select2({
-            //             data: data,
-            //             placeholder:'请选择诊断',//默认文字提示
-            //             language: "zh-CN",//汉化
-            //             allowClear: true//允许清空
-            //         })
-            //     }
-            // });
         })
         $(".del").click(function(){
             $(this).parent().parent().remove();

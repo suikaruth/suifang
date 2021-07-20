@@ -46,6 +46,7 @@ class BackendController extends Controller
             $this->admin_id = Auth::id();
             view()->share('admin_id',$this->admin_id);
             view()->share('hospital_id',$this->hospital_id);
+            view()->share('department_id',$this->department_id);
             $this->http_domain = env('API_URL');
             $this->pageSize = 20;
             return $next($request);
@@ -131,20 +132,47 @@ class BackendController extends Controller
     /**
      * 获取随访组
      */
-    public function getfollowupgroup($hospital_id=0){
+    public function getfollowupgroup($hospital_id=0,$department_id=0){
         $where = [];
         if ($this->admin_id != 1 && !$hospital_id){
             $where['hospital_id'] = $this->hospital_id;
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
-        if($this->department_id)
-            $where['department_id'] = $this->department_id;
+        if($department_id)
+            $where['department_id'] = $department_id;
+        else{
+            if($this->department_id)
+                $where['department_id'] = $this->department_id;
+        }
         //获取所属随访组成员
         $followupgroupModel = new FollowupGroup();
         $groups = $followupgroupModel->selectData($where);
         $this->assign('groups',$groups);
     }
+
+    /**
+     * 获取患者组
+     */
+    public function getpatientgroup($hospital_id=0,$department_id=0){
+        $where = [];
+        if ($this->admin_id != 1 && !$hospital_id){
+            $where['hospital_id'] = $this->hospital_id;
+        }elseif($hospital_id){
+            $where['hospital_id'] = $hospital_id;
+        }
+        if($department_id)
+            $where['department_id'] = $department_id;
+        else{
+            if($this->department_id)
+                $where['department_id'] = $this->department_id;
+        }
+        //获取所属患者组成员
+        $patientgroupModel = new PatientGroup();
+        $groups = $patientgroupModel->selectData($where);
+        $this->assign('patientgroup',$groups);
+    }
+
     /**
      * 获取体征字典
      */

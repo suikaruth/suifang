@@ -49,7 +49,8 @@
                     @if($admin_id == 1)
                         <th>所属医院</th>
                     @endif
-                    <th>用户名</th>
+                    <th>登录账号</th>
+                    <th>姓名</th>
                     <th>科室</th>
                     <th>状态</th>
                     <th>操作</th>
@@ -64,6 +65,7 @@
                             @if($admin_id == 1)
                                 <td>{{ $res->hospital->hospital_name }}</td>
                             @endif
+                            <td>{{ $res->user_number }}</td>
                             <td>{{ $res->username }}</td>
                             <td>{{ $res->department->name }}</td>
                             <td id="td_{{$res->id}}">{{ $res->format_status }}</td>

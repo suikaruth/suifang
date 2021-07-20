@@ -22,7 +22,7 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $admin_id, $hospital_id, $department_id, $isPage, $simplepaginate = false)
+    public function getList($request, $admin_id, $hospital_id, $depart_id, $isPage, $simplepaginate = false)
     {
         $patient_ids = $request->input('patient_ids');
         $status = $request->input('status');
@@ -35,8 +35,8 @@ class PatientLogic extends BaseLogic
         $where = [];
         if ($admin_id != 1) {
             $where['p1.hospital_id'] = $hospital_id;
-            if ($department_id)
-                $where['p1.department_id'] = $department_id;
+            if ($depart_id)
+                $where['p1.department_id'] = $depart_id;
         } elseif ($request->input('hospital_id')) {
             $where['hospital_id'] = $request->input('hospital_id');
         }
@@ -54,8 +54,8 @@ class PatientLogic extends BaseLogic
         if (!$isPage) {
             $limit = 99999;
         }
-
         if ($simplepaginate) {
+
             return $this->model->from('zpd_patient as p1')
                 ->select('p1.*')
                 ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
@@ -77,8 +77,6 @@ class PatientLogic extends BaseLogic
                 ->where($where)
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
-                ->groupBy('p3.patient_id')
-                ->groupBy('p4.patient_id')
                 ->where('p1.is_del', 0)
                 ->simplepaginate($limit);
         } else {
@@ -101,8 +99,6 @@ class PatientLogic extends BaseLogic
                     return $query->where('p4.followup_group_id', $followup_group_id);
                 })
                 ->where($where)
-                ->groupBy('p3.patient_id')
-                ->groupBy('p4.patient_id')
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
                 ->paginate($limit);

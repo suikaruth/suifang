@@ -74,7 +74,7 @@ class AjaxController extends Controller
         if (!empty($deps)) {
             foreach ($deps as $dep) {
                 array_push($data, [
-                    'id' => $dep['id'],
+                    'id' => $dep['depart_id'],
                     'text' => $dep['name'],
                 ]);
             }

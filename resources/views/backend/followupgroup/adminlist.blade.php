@@ -48,7 +48,7 @@
         @if (count($list) > 0 )
             @foreach($list as $item)
                 <tr>
-                    <td>{{ $item->id }}</td>
+                    <td>{{ $item->user_number }}</td>
                     <td>{{ $item->realname }}</td>
                     <td>{{ $item->department->name}}</td>
                     <td>
