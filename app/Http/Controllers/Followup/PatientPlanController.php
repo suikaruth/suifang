@@ -252,14 +252,6 @@ class PatientPlanController extends BackendController
         $noPlanPatientList = $this->patientGroupRelationLogic->getNoPlanPatientByPatientGroup($patient_group_id,explode(',',$patient_ids))->toArray();
         $tmp = [];
         foreach ($noPlanPatientList as $key => $val){
-            if ($val['patient']['is_agree'] == 0){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if ($val['patient']['followup_status'] == 2){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
             if (in_array($val['patient_id'], $tmp)) {
                 unset($noPlanPatientList[$key]);
                 continue;
@@ -293,14 +285,6 @@ class PatientPlanController extends BackendController
         }
         $tmp = [];
         foreach ($noPlanPatientList as $key => $val) {
-            if ($val['patient']['is_agree'] == 0){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if ($val['patient']['followup_status'] == 2){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
             if (in_array($val['patient_id'], $tmp)) {
                 unset($noPlanPatientList[$key]);
                 continue;
