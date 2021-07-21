@@ -33,13 +33,10 @@ class MessageLogic extends BaseLogic
     public function getListArr($where=[],$limit=20)
     {
         $list = DB::table('zpd_message as m')
-                ->select('m.*', 'f.name as department_name', 'd.name as patient_group_name', 'b.name as followup_group_name', 'e.hospital_name')
-                ->leftJoin('zpd_followup_group_patient as a', 'm.patient_id', '=', 'a.patient_id')
-                ->leftJoin('zpd_followup_group as b', 'a.followup_group_id', '=', 'b.id')
-                ->leftJoin('zpd_patient_group_relation as c', 'm.patient_id', '=', 'c.patient_id')
-                ->leftJoin('zpd_patient_group as d', 'c.patient_group_id', '=', 'd.id')
+                ->select('m.*', 'f.name as department_name', 'b.name as followup_group_name', 'e.hospital_name')
+                ->leftJoin('zpd_followup_group as b', 'm.followup_group_id', '=', 'b.id')
                 ->leftJoin('zpd_hospital as e', 'm.hospital_id', '=', 'e.id')
-                ->leftJoin('zpd_department as f', 'f.id', '=', 'b.department_id')
+                ->leftJoin('zpd_department as f', 'f.id', '=', 'm.department_id')
                 ->where($where)
                 ->orderBy('id','desc')
                 ->paginate($limit);

@@ -21,7 +21,6 @@ class NewsController extends BackendController
         $hospital_id = $request->input('hospital_id');
         $keshi_id = $request->input('keshi_id');
         $followup_group_id = $request->input('followup_group_id');
-        $patient_group_id = $request->input('patient_group_id');
 
         $where = [];
         $where['m.type'] = 1;
@@ -35,22 +34,17 @@ class NewsController extends BackendController
         }
 
         if ($keshi_id){
-            $where['b.department_id'] = $keshi_id;
+            $where['m.department_id'] = $keshi_id;
         }
 
         if ($followup_group_id){
-            $where['b.followup_group_id'] = $followup_group_id;
-        }
-
-        if ($patient_group_id){
-            $where['c.patient_group_id'] = $patient_group_id;
+            $where['m.followup_group_id'] = $followup_group_id;
         }
 
         $list = $this->logic->getListArr($where);
 
         $this->getDeps();//科室
         $this->getfollowupgroup();//随访组
-        $this->getpatientgroup();//患者组
         $list->appends($_GET);
 
         return admin_view('news.index',compact('list'));
@@ -73,6 +67,33 @@ class NewsController extends BackendController
             
         }else{
         	return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+        }
+    }
+
+    public function readAgin(Request $request)
+    {
+        if($this->isPost())
+        {
+            $post = $request->all();
+            $id = intval($post['id']);
+            $type = intval($post['type']);
+
+            if($type == 1){
+                $data = ['remind_flag' => 0,'updated_at'=>date('Y-m-d H:i:s')];
+            }else{
+                $data = ['remind_flag' => 1,'updated_at'=>date('Y-m-d H:i:s')];
+            }
+
+            $re = DB::table('zpd_message')->where('id','=', $id)->update($data);
+            
+            if($re){
+                return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','id'=>$id]);
+            }else{
+                return $this->ajaxReturn(['code'=>100,'msg'=>'操作失败']);
+            }
+            
+        }else{
+            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
         }
     }
 
