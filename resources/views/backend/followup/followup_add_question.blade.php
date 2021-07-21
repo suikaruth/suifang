@@ -67,10 +67,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>诊断：</label>
-                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required" @if(!$hospital_id) disabled @endif>
-                                @foreach($disease_list as $key => $val)
-                                    <option value="{{$key}}">{{$val['dict_name']}}</option>
-                                @endforeach
+                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
                             </select>
                         </div>
                     </div>
@@ -78,8 +75,6 @@
                         $("#hospital_id").select2();
                         $("#department_id").select2();
                         $("#disease_id").select2();
-                        $("#hospital_id").val("{{$hospital_id}}").trigger('change');
-                        $("#department_id").val("{{$department_id}}").trigger('change');
                     </script>
                     <div class="col-md-10">
                         <div class="form-group">

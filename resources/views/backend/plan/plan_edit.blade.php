@@ -272,7 +272,7 @@
                         shade: 0.3,
                         area: ['60%', '60%'],
                         btn: ['确定', '关闭'],
-                        content: '/followup/plan/add_template?type=1&ids=' + followup_ids +'&hospital_id=' +hospital_id,
+                        content: '/followup/plan/add_template?type=1&ids=' + followup_ids +'&hospital_id=' +hospital_id+'&department_id=' +department_id,
                         yes: function (index, layero) {
                             var iframeWin = window[layero.find('iframe')[0]['name']];
                             var data = iframeWin.getData();

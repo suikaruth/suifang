@@ -50,8 +50,10 @@ class PlanController extends BackendController
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
         $followup_group_id = $request->input('followup_group_id');
-        if ($followup_group_id)
+        if ($followup_group_id) {
             $where['followup_group_id'] = $followup_group_id;
+            $statusWhere['followup_group_id'] = $followup_group_id;
+        }
         if($this->department_id) {
             $where['department_id'] = $this->department_id;
             $statusWhere['department_id'] = $this->department_id;
@@ -302,7 +304,9 @@ class PlanController extends BackendController
         $ids = $request->input('ids');
         $type = $request->input('type');
         $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
         $where['hospital_id'] = $hospital_id;
+        $where['department_id'] = $department_id;
         $whereNotIn = ['id',explode(',',$ids)];
         $list = [];
         if ($type == 1){

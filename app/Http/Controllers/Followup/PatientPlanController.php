@@ -59,6 +59,10 @@ class PatientPlanController extends BackendController
             $where[] = ['name','like','%'.$name.'%'];
         $where['status'] = 0;
         $hospital_id = $request->input('hospital_id');
+        $followup_group_id = $request->input('followup_group_id');
+        if ($followup_group_id) {
+            $where['followup_group_id'] = $followup_group_id;
+        }
         if($this->department_id)
             $where['department_id'] = $this->department_id;
         if ($hospital_id){
