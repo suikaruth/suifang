@@ -101,7 +101,8 @@
                 var patient_group_id = $("#patient_group_id").val();
                 var patient_id_enabled = $("#patient_id_enabled").val();
                 var patient_id_disabled = $("#patient_id_disabled").val();
-                var hospital_id = '{{$hospital_id}}';
+                var hospital_id = '{{$_GET['hospital_id']}}';
+                var department_id = '{{$_GET['department_id']}}';
                 var patient_ids = patient_id_disabled + ',' + patient_id_enabled;
                 if (patient_group_id){
                     $.ajax({
@@ -125,7 +126,7 @@
                     $.ajax({
                         url: "/followup/patient_plan/by_followup_group",
                         type: "post",
-                        data: {followup_group_id: followup_group_id,patient_ids:patient_ids,hospital_id:hospital_id},
+                        data: {followup_group_id: followup_group_id,patient_ids:patient_ids,hospital_id:hospital_id,department_id:department_id},
                         success: function (data) {
                             $("#multi_d").find("option").remove();
                             for (var item in data) {

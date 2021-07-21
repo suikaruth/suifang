@@ -134,7 +134,7 @@
                     type: "POST",
                     data: function (params) {
                         var query = {
-                            hospital_id: $("#hospital_id").val(),
+                            hospital_id: $("#hospital_id").val() || "{{$_GET['hospital_id']}}}",
                             department_id: $("#department_id").val(),
                             page: params.page || 1
                         }

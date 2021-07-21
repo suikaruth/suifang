@@ -274,12 +274,13 @@ class PatientPlanController extends BackendController
 
     public function getNoPlanPatientByFollowupGroup(Request $request){
         $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
         $followup_group_id = $request->input('followup_group_id');
         $patient_ids = $request->input('patient_ids');
         if ($followup_group_id) {
             $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup(explode(',', $followup_group_id), explode(',', $patient_ids))->toArray();
         }else{
-            $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id)->toArray();
+            $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id,$department_id)->toArray();
             $followupGroupId = array_column($followupGroupAllList, 'id');
             $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup($followupGroupId,explode(',',$patient_ids))->toArray();
         }
