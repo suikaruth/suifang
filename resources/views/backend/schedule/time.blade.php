@@ -88,10 +88,6 @@
                     return false;
                 }
             }
-
-            $(document).on("click", ".btn-cancel", function () {
-                parent.layer.closeAll();
-            });
         });
     </script>
 @endsection

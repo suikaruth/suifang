@@ -56,4 +56,9 @@ $(document).ready(function() {
     overlayParentElement  :   'body'
   });
 });
+
+//layer弹框自定义的取消按钮事件
+$(document).on("click", ".btn-cancel", function () {
+    parent.layer.closeAll();
+});
     

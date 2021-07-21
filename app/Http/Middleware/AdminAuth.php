@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminAuth
 {
+    protected $except = ['followup/schedule/*','followup/patient/*','followup/medical/*'];
+
     /**
      * Handle an incoming request.
      *
@@ -50,9 +52,10 @@ class AdminAuth
         }
         $isAjax = isset($_SERVER["HTTP_X_REQUESTED_WITH"]) && strtolower($_SERVER["HTTP_X_REQUESTED_WITH"])=="xmlhttprequest" ? true : false ;
         $allowMenus = [
-            '/followup/index/dashboard'
+            '/followup/index/dashboard',
         ];
-        if((!in_array($currentMenu['id'],$rules) || empty($role) ) && $adminId != 1 && CONTROLLER_NAME != 'ajax' && !in_array(BASE_URI,$allowMenus)){
+
+        if((!in_array($currentMenu['id'],$rules) || empty($role) ) && $adminId != 1 && CONTROLLER_NAME != 'ajax' && !in_array(BASE_URI,$allowMenus) && !$this->shouldPassThrough($request)){
             if($isAjax){
                 return response()->json(['code'=>100,'msg'=>'您没有权限操作']);
             }else{
@@ -84,4 +87,16 @@ class AdminAuth
 
         return $next($request);
     }
+
+
+    public function shouldPassThrough($request)
+    {
+        foreach ($this->except as $uri) {
+            if ($request->is($uri)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }

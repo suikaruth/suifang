@@ -283,13 +283,6 @@
                     status = $('#status').val();
                 window.location.href = '/followup/medical/record?start_time='+time+'&mode='+mode+'&status='+status+'&name='+name+'&patient_id='+patient_id;
             });
-
-            $(document).on("click", ".ajax-dialog-remind", function () {
-                $.post($(this).data('url'), {}, function (res) {
-                    layer.msg("已成功发送提醒消息给患者！", {icon: 1});
-                }, 'json');
-            });
-
         });
     </script>
 @endsection

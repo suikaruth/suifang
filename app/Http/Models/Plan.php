@@ -11,9 +11,18 @@ namespace App\Http\Models;
 
 class Plan extends Base
 {
+    const STATUS_ENABLE   = 0;
+    const STATUS_DISABLE  = 1;
+
     protected $table = 'plan';
 
     protected $primarykey = 'id';
+
+
+    public static $statusMap = [
+        self::STATUS_ENABLE    => '正常',
+        self::STATUS_DISABLE   => '停用',
+    ];
 
     public $mp_status =[
         0 => '正常',

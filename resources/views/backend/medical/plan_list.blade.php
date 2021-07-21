@@ -112,3 +112,10 @@
         @endif
     </table>
 </div>
+<script>
+    $(document).on("click", ".ajax-dialog-remind", function () {
+        $.post($(this).data('url'), {}, function (res) {
+            layer.msg("已成功发送提醒消息给患者！", {icon: 1});
+        }, 'json');
+    });
+</script>
