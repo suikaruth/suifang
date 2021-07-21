@@ -95,7 +95,7 @@ class PatientPlan extends Base
     ];
 
     protected $casts = [
-        'start_time' => 'int',
+        'status' => 'int',
     ];
 
     public function followup()
