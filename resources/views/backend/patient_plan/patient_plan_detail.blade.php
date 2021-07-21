@@ -110,7 +110,6 @@
                     <th>入院日期</th>
                     <th>出院日期</th>
                     <th>电话</th>
-{{--                    <th>微信号</th>--}}
                 </tr>
                 </thead>
                 @if (count($patientPlanList) > 0)
@@ -119,7 +118,7 @@
                 <tr>
                     <th>{{$vo['patient_group_name']}}</th>
                     <th>{{$vo['patient']['name']}}</th>
-                    <th>{{$vo['patient']['zhuyuan_num']}}</th>
+                    <th>{{$vo['diagnosis']['zhuyuan_num']}}</th>
                     <th>@if ($vo['patient']['sex'] ==1 ) 男 @elseif ($vo['patient']['sex'] == 2) 女 @endif</th>
                     <th>{{$vo['patient']['age']}}</th>
                     <th>{{$vo['patient']['department_name']}}</th>
@@ -127,7 +126,6 @@
                     <th>{{$vo['diagnosis']['ruyuan_time']}}</th>
                     <th>{{$vo['diagnosis']['chuyuan_time']}}</th>
                     <th>{{$vo['patient']['phone']}}</th>
-{{--                    <th>{{$vo['patient']['wechat']}}</th>--}}
                 </tr>
                 @endforeach
 
