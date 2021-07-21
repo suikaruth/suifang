@@ -94,6 +94,10 @@ class PatientPlan extends Base
         self::FINISHED            => '计划已结束',
     ];
 
+    protected $casts = [
+        'start_time' => 'int',
+    ];
+
     public function followup()
     {
         return $this->belongsTo(Followup::class, 'template_id', 'id')->where('is_del', 0);
