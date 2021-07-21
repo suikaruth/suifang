@@ -46,7 +46,7 @@
                         <div class="form-group">
                             <label>科室：</label>
                             <select name="department_id" id="department_id" class="form-control" data-rule="required">
-                                <option value="">请选择医院</option>
+                                <option value="">请选择科室</option>
                                 @foreach($deps as $dep)
                                   <option value="{{$dep['depart_id']}}" >{{$dep['name']}}</option>
                                 @endforeach
@@ -84,7 +84,8 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题目：</label>
-                            <input class="form-control" name="question" placeholder="请输入题目" type="text" data-rule="required">
+                            <input class="form-control" name="question" placeholder="请输入题目" type="text">
+                            <textarea name="question1" class="form-control hidden" rows="3"></textarea>
                         </div>
                     </div>
 
@@ -164,7 +165,15 @@
         });
         $(document).ready(function() {
             $("#type").change(function () {
-                if ($(this).children('option:selected').val() != 3){
+                var key = $(this).children('option:selected').val()
+                if(key == 4){
+                    $("input[name='question']").addClass('hidden')
+                    $("textarea[name='question1']").removeClass('hidden')
+                }else{
+                    $("input[name='question']").removeClass('hidden')
+                    $("textarea[name='question1']").addClass('hidden')
+                }
+                if ($.inArray(key,['3','4']) < 0){
                     $('.value').show();
                 }else {
                     $('.value').hide();
@@ -174,9 +183,11 @@
         function getData() {
             var data = [];
             var value = [];
+            data['department_id'] = $('#department_id').val();
             data['type'] = $('#type').val();
             data['disease_id'] = $('#disease_id').val();
             data['question'] = $("input[name='question']").val();
+            data['question1'] = $("textarea[name='question1']").val();
             $("input[name='value']").each(function(){
                 value.push($(this).val());
             });

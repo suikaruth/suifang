@@ -154,6 +154,7 @@ class FollowupController extends BackendController
             $where[] = ['question','like','%'.$question.'%'];
         $type = $request->input('type');
         $disease_id = $request->input('disease_id');
+        $department_id = $request->input('department_id');
         if ($type){
             $where['type'] = $type;
         }
@@ -163,6 +164,9 @@ class FollowupController extends BackendController
         $str = '';
         if($disease_id)
             $str = "(find_in_set(".$disease_id." ,disease_id))";
+        if ($department_id){
+            $where['department_id'] = $department_id;
+        }
         $type_array = $this->questionModel->mp_type;
         $this->assign('type_array',$type_array);
         $hospital_id = $request->input('hospital_id');

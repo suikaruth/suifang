@@ -59,7 +59,6 @@ class PatientLogic extends BaseLogic
             return $this->model->from('zpd_patient as p1')
                 ->select('p1.*')
                 ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
-                ->leftJoin('zpd_patient_group_relation as p3', 'p1.patientid', '=', 'p3.patient_id')
                 ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
                 ->when($patient_ids, function ($query) use ($patient_ids) {
                     $patient_ids = explode(',', $patient_ids);
@@ -68,24 +67,19 @@ class PatientLogic extends BaseLogic
                 ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
                     return $query->where(['p2.ruyuan_zhengduan' => $ruyuan_zhengduan]);
                 })
-                ->when($patient_group_id, function ($query) use ($patient_group_id) {
-                    return $query->where(['p3.patient_group_id' => $patient_group_id]);
-                })
                 ->when($followup_group_id, function ($query) use ($followup_group_id) {
                     return $query->where('p4.followup_group_id', $followup_group_id);
                 })
                 ->where($where)
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
-                ->groupBy('p3.patient_id')
-                ->groupBy('p4.patient_id')
+                ->groupBy('p1.patientid')
                 ->where('p1.is_del', 0)
                 ->simplepaginate($limit);
         } else {
             return $this->model->from('zpd_patient as p1')
                 ->select('p1.*')
                 ->leftJoin('zpd_diagnosis as p2', 'p1.id', '=', 'p2.patient_id')
-                ->leftJoin('zpd_patient_group_relation as p3', 'p1.patientid', '=', 'p3.patient_id')
                 ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
                 ->when($patient_ids, function ($query) use ($patient_ids) {
                     $patient_ids = explode(',', $patient_ids);
@@ -94,15 +88,11 @@ class PatientLogic extends BaseLogic
                 ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
                     return $query->where(['p2.ruyuan_zhengduan' => $ruyuan_zhengduan]);
                 })
-                ->when($patient_group_id, function ($query) use ($patient_group_id) {
-                    return $query->where(['p3.patient_group_id' => $patient_group_id]);
-                })
                 ->when($followup_group_id, function ($query) use ($followup_group_id) {
                     return $query->where('p4.followup_group_id', $followup_group_id);
                 })
                 ->where($where)
-                ->groupBy('p3.patient_id')
-                ->groupBy('p4.patient_id')
+                ->groupBy('p1.patientid')
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
                 ->paginate($limit);

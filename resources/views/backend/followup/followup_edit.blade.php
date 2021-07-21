@@ -283,8 +283,11 @@
 
         $('.add').click(function () {
             var hospital_id = $("#hospital_id").val();
+            var department_id = $("#department_id").val();
             if (hospital_id=='' || hospital_id==undefined){
                 layer.msg('请选择所属医院');
+            }else if (department_id=='' || department_id==undefined){
+                layer.msg('请选择科室');
             }else {
                 var question_ids = $('#question_ids').val();
                 layer.open({
@@ -294,7 +297,7 @@
                     shade: 0.3,
                     area: ['60%', '60%'],
                     btn: ['确定', '关闭'],
-                    content: '/followup/followup/question_select?question_ids=' + question_ids +'&hospital_id='+hospital_id,
+                    content: '/followup/followup/question_select?question_ids=' + question_ids +'&hospital_id='+hospital_id+'&department_id='+department_id,
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];
                         var ids = iframeWin.getIds();
@@ -395,19 +398,19 @@
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];
                         var data = iframeWin.getData();
+                        if (data['department_id'] == null || data['department_id'] == ''){
+                            parent.layer.msg('请选择科室');return;
+                        }
                         if (data['type'] == null || data['type'] == ''){
                             parent.layer.msg('请选择题型');return;
                         }
-                        if (data['disease_id'] == null || data['disease_id'] == ''){
-                            parent.layer.msg('请选择疾病');return;
-                        }
-                        if (data['question'] == null || data['question'] == ''){
+                        if (!data['question'] && !data['question1']){
                             parent.layer.msg('请输入题目');return;
                         }
                         $.ajax({
                             url: "/followup/question/edit",
                             type: "post",
-                            data: {hospital_id:hospital_id,disease_id:data['disease_id'],question:data['question'],type:data['type'],value:data['value'],},
+                            data: {hospital_id:hospital_id,disease_id:data['disease_id'],question:data['question'],question1:data['question1'],department_id:data['department_id'],type:data['type'],value:data['value'],},
                             success: function (return_data) {
                                 if (return_data['code']==200){
                                     if (data['type'] == 3) {
@@ -452,7 +455,7 @@
                                         var html = '<div class="form-group question">\n' +
                                             '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
                                             '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
-                                            '<label class="input-group">' + data['question'] + '：</label>\n' +
+                                            '<label class="input-group">' + data['question1'] + '：</label>\n' +
                                             '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
                                             '<div class="input-group">\n' +
                                             '<textarea class="form-control" value="" disabled></textarea>\n' +
