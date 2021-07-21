@@ -235,64 +235,67 @@ class PatientLogic extends BaseLogic
     /**
      * djc 2021/07/15 详细信息 弹窗 病案记录 病程记录 手术信息等
      */
-    public function getDetailList($patient_id = 0)
+    public function getDetailList($patient_id = 0,$type = 'bingcheng')
     {
         $pwhere[] = ['patient_id', '=', $patient_id];
+        $result = [];
 
-        //病案记录
-        $bcwhere[] = ['bingcheng_leibie', 'like', '%病程记录%'];
-
-        $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where(array_merge($pwhere, $bcwhere))->orderBy('id', 'desc')->get();
-        $bingchengjilu = json_decode(json_encode($bingchengjilu), true);
-
-
-        $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->orderBy('id', 'desc')->get();
-        $shoushu = json_decode(json_encode($shoushu), true);
-
-        //检查
-        $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->orderBy('id', 'desc')->get();
-        $jiancha = json_decode(json_encode($jiancha), true);
-
-        //检验
-        $jianya = DB::table('lis_jiancha_info')->where($pwhere)->orderBy('jiancha_time', 'desc')->get();
-        $jianya = json_decode(json_encode($jianya), true);
-
-        $jiancha_info_ids = [];
-        foreach ($jianya as $key => $va) {
-            $jiancha_info_ids[] = $va['id'];
+        if($type == 'bingcheng'){
+            //病案记录
+            $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where($pwhere)->orderBy('id', 'desc')->get();
+            $result = json_decode(json_encode($bingchengjilu), true);
         }
 
-        if ($jiancha_info_ids) {
-            $jianya_result = DB::table('lis_jiancha_result')->whereIn('jiancha_result_info_id', $jiancha_info_ids)->get();
-            $jianya_result = json_decode(json_encode($jianya_result), true);
+        if($type == 'shoushu'){
+            //手术
+            $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->orderBy('id', 'desc')->get();
+            $result = json_decode(json_encode($shoushu), true);
+        }
 
-            foreach ($jianya_result as $key => $va) {
-                $jianya_arr[$va['jiancha_result_info_id']][] = $va;
+        if($type == 'jiancha'){
+            //检查
+            $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->orderBy('id', 'desc')->get();
+            $result = json_decode(json_encode($jiancha), true);
+        }
+
+        if($type == 'jianyan'){
+            //检验
+            $jianya = DB::table('lis_jiancha_info')->where($pwhere)->orderBy('jiancha_time', 'desc')->get();
+            $result = json_decode(json_encode($jianya), true);
+        
+            $jiancha_info_ids = [];
+            foreach ($result as $key => $va) {
+                $jiancha_info_ids[] = $va['id'];
             }
 
-            foreach ($jianya as $key => $va) {
-                $jianya[$key]['result_info'] = $jianya_arr[$va['id']] ? $jianya_arr[$va['id']] : [];
+            if ($jiancha_info_ids) {
+                $jianya_result = DB::table('lis_jiancha_result')->whereIn('jiancha_result_info_id', $jiancha_info_ids)->get();
+                $jianya_result = json_decode(json_encode($jianya_result), true);
+
+                foreach ($jianya_result as $key => $va) {
+                    $jianya_arr[$va['jiancha_result_info_id']][] = $va;
+                }
+
+                foreach ($result as $key => $va) {
+                    $result[$key]['result_info'] = $jianya_arr[$va['id']] ? $jianya_arr[$va['id']] : [];
+                }
             }
         }
 
-        //放疗
-        $flwhere[] = ['yongfa', '=', '放疗药品'];
-        $fangliao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $flwhere))->orderBy('yizhu_id', 'desc')->get();
-        $fangliao = json_decode(json_encode($fangliao), true);
+        if($type == 'fangliao'){
+            //放疗
+            $flwhere[] = ['yongfa', '=', '放疗药品'];
+            $fangliao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $flwhere))->orderBy('yizhu_id', 'desc')->get();
+            $result = json_decode(json_encode($fangliao), true);
+        }
 
-        //化疗
-        $hlwhere[] = ['yongfa', '=', '化疗药品'];
-        $hualiao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $hlwhere))->orderBy('yizhu_id', 'desc')->get();
-        $hualiao = json_decode(json_encode($hualiao), true);
+        if($type == 'hualiao'){
+            //化疗
+            $hlwhere[] = ['yongfa', '=', '化疗药品'];
+            $hualiao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $hlwhere))->orderBy('yizhu_id', 'desc')->get();
+            $result = json_decode(json_encode($hualiao), true);
+        }
 
-        $result = array(
-            'bingchengjilu' => $bingchengjilu,
-            'shoushu' => $shoushu,
-            'jiancha' => $jiancha,
-            'jianya' => $jianya,
-            'fangliao' => $fangliao,
-            'hualiao' => $hualiao
-        );
         return $result;
     }
 }
