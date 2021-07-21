@@ -171,7 +171,6 @@ class PatientPlanController extends BackendController
                         $end_time = "+{$val['end_day']} {$datetype[$val['end_day_type1']]}";
                         $insert['end_time'] = date("'Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo['chuyuan_time'])));
                         $id = $this->model->insertGetId($insert);
-                        $this->patientModel->where('id',$va)->update(['followup_status'=>1]);
                         if (!$id) {
                             $msg = ['msg' => '保存失败'];
                             DB::rollback();
@@ -189,7 +188,7 @@ class PatientPlanController extends BackendController
         $hospital_id = $request->input('hospital_id');
         $department_id = $request->input('department_id');
         $this->assign('hospital_id',$hospital_id);
-        $patientPlanList = $this->logic->getListByPlanId($id,$department_id)->toArray();
+        $patientPlanList = $this->logic->getListByPlanId($id)->toArray();
         $patientPlanPatientId = array_column($patientPlanList, 'patient_id');
         $patientPlanPatientIdDisabled = $patientPlanPatientIdEnabled =[];
         foreach ($patientPlanList as $key => $val){
@@ -209,16 +208,9 @@ class PatientPlanController extends BackendController
         $followupGroupId = array_column($followupGroupAllList, 'id');
 
         $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup($followupGroupId,$patientPlanPatientId)->toArray();
+
         $tmp = [];
         foreach ($noPlanPatientList as $key => $val) {
-            if ($val['patient']['is_agree'] == 0){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if ($val['patient']['followup_status'] == 2){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
             if (in_array($val['patient_id'], $tmp)) {
                 unset($noPlanPatientList[$key]);
                 continue;
