@@ -61,9 +61,9 @@ class UserController extends BackendController
             //判断用户名是否存在
             $adminModel = new Admin();
             if($id > 0){
-                $count = $adminModel->getCount(['user_number'=>$post['username'],['id','<>',$id]]);
+                $count = $adminModel->getCount(['user_number'=>$post['user_number'],['id','<>',$id]]);
             }else{
-                $count = $adminModel->getCount(['user_number'=>$post['username']]);
+                $count = $adminModel->getCount(['user_number'=>$post['user_number']]);
             }
             if($post['checkUsername'] == 1){ //ajax检查用户名
                 if( $count > 0){

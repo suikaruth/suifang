@@ -66,7 +66,7 @@
                                 <td>{{ $res->hospital->hospital_name }}</td>
                             @endif
                             <td>{{ $res->user_number }}</td>
-                            <td>{{ $res->username }}</td>
+                            <td>{{ $res->realname }}</td>
                             <td>{{ $res->department->name }}</td>
                             <td id="td_{{$res->id}}">{{ $res->format_status }}</td>
                             <td>

@@ -153,22 +153,26 @@ class FollowupController extends BackendController
         if ($question)
             $where[] = ['question','like','%'.$question.'%'];
         $type = $request->input('type');
+        $disease_id = $request->input('disease_id');
         if ($type){
             $where['type'] = $type;
         }
         if ($question_ids){
             $whereNotIn = ['id',explode(',',$question_ids)];
         }
+        $str = '';
+        if($disease_id)
+            $str = "(find_in_set(".$disease_id." ,disease_id))";
         $type_array = $this->questionModel->mp_type;
         $this->assign('type_array',$type_array);
         $hospital_id = $request->input('hospital_id');
         $this->assign('hospital_id',$hospital_id);
         $where['hospital_id'] = $hospital_id;
-        $list = $this->questionLogic->getList($where,$whereNotIn);
+        $list = $this->questionLogic->getList($str,$where,$whereNotIn);
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$this->department_id);
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
-
+        $this->assign('disease_list',$disease_list);
         foreach ($list as $key => $val){
             $list[$key]['value'] = $val['type'] == 3 ? $val['value'] : explode(',',$val['value']);
 

@@ -284,7 +284,7 @@
         $('.add').click(function () {
             var hospital_id = $("#hospital_id").val();
             if (hospital_id=='' || hospital_id==undefined){
-                layer.msg('请优选选择所属医院');
+                layer.msg('请选择所属医院');
             }else {
                 var question_ids = $('#question_ids').val();
                 layer.open({
@@ -382,7 +382,7 @@
         $('.add_new').click(function () {
             var hospital_id = $("#hospital_id").val();
             if (hospital_id=='' || hospital_id==undefined){
-                layer.msg('请优选选择所属医院');
+                layer.msg('请选择所属医院');
             }else {
                 layer.open({
                     type: 2,
