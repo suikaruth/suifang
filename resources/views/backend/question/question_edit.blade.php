@@ -26,6 +26,11 @@
                             </select>
                         </div>
                     </div>
+                        <script>
+                            $("#hospital_id").select2();
+                        </script>
+                    @else
+                        <input type="hidden" name="hospital_id" id="hospital_id" value="{{$hospital_id}}"/>
                     @endif
                     <div class="col-md-10">
                         <label>科室</label>
@@ -62,7 +67,6 @@
                         </div>
                     </div>
                     <script type="text/javascript">
-                        $("#hospital_id").select2();
                         $("#department_id").select2();
                         $("#disease_id").select2();
                         var disease_id ='{{$info['disease_id']}}';
