@@ -41,8 +41,11 @@ class FollowupLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getNoSelected($where=[], $whereNotIn=[]){
+    public function getNoSelected($where=[], $whereIn=[]){
         $where['is_del'] = 0;
-        return $this->model->where($where)->whereNotIn($whereNotIn[0],$whereNotIn[1])->get();
+        return $this->model->where($where)
+            ->when($whereIn,function ($query) use ($whereIn){
+                return $query->whereIn($whereIn[0],$whereIn[1]);
+            })->get();
     }
 }
