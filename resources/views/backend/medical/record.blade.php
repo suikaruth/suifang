@@ -48,9 +48,6 @@
             padding: 0;
         }
 
-        .page-sidebar .sidebar-list li {
-        }
-
         .page-sidebar .sidebar-list .active {
             background: #8977f6;
             color: white;
@@ -103,7 +100,6 @@
             height: 15px;
             line-height: 15px;
             margin: 0 0 0 0 !important;
-
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -205,6 +201,10 @@
             color: #7d7a7a!important;
             cursor:auto!important;
         }
+
+        .page-sidebar .sidebar-list a .item .right{
+            width: 60px!important;
+        }
     </style>
 @endsection
 @section('js')
@@ -249,136 +249,10 @@
             @if($patient)
                 <div class="page-sidebar">
                     <p>共有<i>{{$total}}</i>个随访患者，电话随访<i>{{$total - $wx}}</i>人，微信随访<i>{{$wx}}</i>人</p>
-                    <ul class="sidebar-list">
-                        @if (count($list) > 0)
-                            @foreach($list as $vo)
-                                <li>
-                                    <a href="javascript:void(0);" class="patient-item @if($vo['patientid'] == $patient_id) active @endif" data-patientid="{{$vo['patientid']}}">
-                                        <div class="item">
-                                            <div class="left">
-                                                <i class="fa @if($vo['sex'] ==1) fa-male @else fa-female @endif fa-2x"></i>
-                                            </div>
-                                            <div class="right">
-                                                <p>{{$vo['name']}}</p>
-                                                <p>{{implode(',',array_pluck($vo['followupgroup'],'name'))}}</p>
-                                            </div>
-                                            <div class="right" style="margin-right: 5px">
-                                                <span data-title="变更患者分组" data-width="60%" data-height="70%" style="padding: 5px!important;"
-                                                   data-url="{{ route('schedule.change_group', ['patient' => $vo['patientid']])}}"
-                                                   class="btn btn-sm btn-blue ajax-dialog">变更分组
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                            @endforeach
-                        @endif
-                    </ul>
+                    @include('backend.medical.patient_list')
                 </div>
                 <div class="col-md-10 page-content">
-                    <div class="title">
-                        <span>{{$patient['name']}}基本信息</span>
-                        &nbsp;
-                        <a href="javascript:void(0);" data-title="详细信息" data-width="90%" data-height="90%"
-                           data-url="{{ route('patient.detail', ['patient' => $patient->patientid])}}"
-                           class="btn btn-sm ajax-dialog">详细信息
-                        </a>
-                        &nbsp;
-                        <a href="javascript:void(0);" data-title="编辑" data-width="600px" data-height="400px"
-                           data-url="{{ route('patient.edit', ['patient' => $patient->patientid])}}"
-                           class="btn btn-sm ajax-dialog"><i class="fa fa-edit"></i>编辑
-                        </a>
-                    </div>
-                    <table class="table table-bordered">
-                        <tr>
-                            <td>所属医院</td>
-                            <td>{{$patient->hospital->hospital_name}}</td>
-                            <td>所属科室</td>
-                            <td>{{$patient->department->name}}</td>
-                            <td>所属随访组</td>
-                            <td>{{implode(',',array_pluck($patient->followupgroup,'name'))}}</td>
-                        </tr>
-                        <tr>
-                            <td>患者分组</td>
-                            <td>{{implode(',',array_pluck($patient->patientgroup,'name'))}}</td>
-                            <td>住院号</td>
-                            <td>{{$patient->diagnosis->zhuyuan_num}}</td>
-                            <td>性别</td>
-                            <td>{{\App\Http\Models\Patient::$sexMap[$patient->sex]}}</td>
-                        </tr>
-                        <tr>
-                            <td>年龄</td>
-                            <td>{{$patient->age}}</td>
-                            <td>身份证号</td>
-                            <td>{{$patient->id_card}}</td>
-                            <td>出生日期</td>
-                            <td>{{$patient->birth_day}}</td>
-                        </tr>
-                    </table>
-                    <div class="title">
-                        <span>随访反馈</span>&nbsp;&nbsp;
-                        @if($patient['followup_status'] != 2 && $patient_id)
-                            <a href="javascript:void(0);" data-title="添加随访表单" data-width="70%" data-height="70%"
-                               data-url="{{ route('schedule.add', ['patient' => $patient->patientid])}}"
-                               class="btn btn-sm ajax-dialog"><i class="fa fa-plus"></i>添加随访表单
-                            </a>
-                        @endif
-                        <a href="javascript:void(0);" data-title="转随访方式" data-width="50%" data-height="50%"
-                           data-url="{{ route('schedule.batch_change', ['patient' => $patient->patientid])}}"
-                           class="btn btn-sm btn-blue ajax-dialog">批量转换随访方式
-                        </a>
-                    </div>
-                    <div class="table-plan">
-                        <table class="table table-bordered table-hover text-nowrap">
-                            <thead>
-                            <tr>
-                                <th>计划名称</th>
-                                <th>分派时间</th>
-                                <th>随访表单</th>
-                                <th>状态</th>
-                                <th>随访方式</th>
-                                <th>计划开始时间</th>
-                                <th>计划结束时间</th>
-                                <th>实际完成时间</th>
-                                <th>随访结果</th>
-                                <th>随访结果备注</th>
-                                <th>操作</th>
-                            </tr>
-                            </thead>
-                            @if (!empty($suifangs))
-                                <tbody>
-                                @foreach($suifangs as $suifang)
-                                    <tr>
-                                        <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                            {{$suifang->plan->name}}
-                                        </td>
-                                        <td>{{formatDate($suifang->created_at)}}</td>
-                                        <td>{{$suifang->followup->name}}</td>
-                                        <td>{{\App\Http\Models\PatientPlan::$statusMap[$suifang->status]}}</td>
-                                        <td>{{\App\Http\Models\PatientPlan::$modeMap[$suifang->followup_mode]}}</td>
-                                        <td>{{formatDate($suifang->start_time)}}</td>
-                                        <td>{{formatDate($suifang->end_time)}}</td>
-                                        <td>{{formatDate($suifang->finish_time)}}</td>
-                                        <td>{{$suifang->result}}</td>
-                                        <td>{{$suifang->remark}}</td>
-                                        <td>
-                                            <div class="act">
-                                                @inject('act', 'App\Presenters\PatientPlanActPresenter')
-                                                {!!$act->getActHtml($suifang)!!}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                            @else
-                                <tbody>
-                                <tr class="odd">
-                                    <td colspan="11" class="text-center" valign="top">无数据</td>
-                                </tr>
-                                </tbody>
-                            @endif
-                        </table>
-                    </div>
+                    @include('backend.medical.plan_list')
                 </div>
             @else
                 <div class="" style="text-align: center">
@@ -409,13 +283,6 @@
                     status = $('#status').val();
                 window.location.href = '/followup/medical/record?start_time='+time+'&mode='+mode+'&status='+status+'&name='+name+'&patient_id='+patient_id;
             });
-
-            $(document).on("click", ".ajax-dialog-remind", function () {
-                $.post($(this).data('url'), {}, function (res) {
-                    layer.msg("已成功发送提醒消息给患者！", {icon: 1});
-                }, 'json');
-            });
-
         });
     </script>
 @endsection

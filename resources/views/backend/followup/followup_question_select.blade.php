@@ -31,6 +31,15 @@
                         <input class="form-control" name="question" value="{{$get['question']}}">
                     </div>
                     <div class="input-group">
+                        <span class="input-group-addon">诊断</span>
+                        <select name="disease_id" id="disease_id" class="form-control">
+                            <option value="">请选择诊断</option>
+                            @foreach($disease_list as $key => $type)
+                                <option value="{{$key}}" @if($get['disease_id'] == $key) selected @endif>{{$type['dict_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <span class="input-group-addon">题型分类</span>
                         <select name="type" id="type" class="form-control">
                             <option value="">请选择题型</option>
@@ -40,11 +49,13 @@
                         </select>
                     </div>
                     <input class="form-control" name="question_ids" value="{{$get['question_ids']}}" style="display: none">
-                    <input class="form-control" name="hospital_id" value="{{$hospital_id}}" style="display: none">
+                    <input class="form-control hidden" name="hospital_id" value="{{$get['hospital_id']}}">
+                    <input class="form-control hidden" name="department_id" value="{{$get['department_id']}}">
                     <input type="submit" class="btn" value="搜索" />
                 </form>
             </div>
             <script type="text/javascript">
+                $("#disease_id").select2();
                 $("#type").select2();
             </script>
         </div>
@@ -55,7 +66,7 @@
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                     <th>题目</th>
-                    <th>疾病分类</th>
+                    <th>诊断</th>
                     <th>题型分类</th>
                     <th>操作</th>
                 </tr>

@@ -50,17 +50,21 @@ class PlanController extends BackendController
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
         $followup_group_id = $request->input('followup_group_id');
-        if ($followup_group_id)
+        if ($followup_group_id) {
             $where['followup_group_id'] = $followup_group_id;
-        if($this->department_id)
+            $statusWhere['followup_group_id'] = $followup_group_id;
+        }
+        if($this->department_id) {
             $where['department_id'] = $this->department_id;
+            $statusWhere['department_id'] = $this->department_id;
+        }
         $hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $statusWhere['hospital_id'] = $where['hospital_id'] = $hospital_id;
             $list = $this->logic->getList($where);
 
-            $allCount = $this->logic->getCount();
+            $allCount = $this->logic->getCount($where);
             $statusWhere['status'] = 0;
             $StartCount = $this->logic->getCount($statusWhere);
             $statusWhere['status'] = 1;
@@ -70,7 +74,7 @@ class PlanController extends BackendController
             $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
             $list = $this->logic->getList($where,$whereIn);
 
-            $allCount = $this->logic->getCount([],$whereIn);
+            $allCount = $this->logic->getCount($where,$whereIn);
             $statusWhere['status'] = 0;
             $StartCount = $this->logic->getCount($statusWhere,$whereIn);
             $statusWhere['status'] = 1;
@@ -79,7 +83,7 @@ class PlanController extends BackendController
         }else{
             $list = $this->logic->getList($where);
 
-            $allCount = $this->logic->getCount();
+            $allCount = $this->logic->getCount($where);
             $statusWhere['status'] = 0;
             $StartCount = $this->logic->getCount($statusWhere);
             $statusWhere['status'] = 1;
@@ -300,7 +304,9 @@ class PlanController extends BackendController
         $ids = $request->input('ids');
         $type = $request->input('type');
         $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
         $where['hospital_id'] = $hospital_id;
+        $where['department_id'] = $department_id;
         $whereNotIn = ['id',explode(',',$ids)];
         $list = [];
         if ($type == 1){

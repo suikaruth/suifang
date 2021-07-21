@@ -121,7 +121,7 @@
                     <input type="text" name="type" hidden="hidden" style="display: none" value="{{$type}}">
                     <div class="input-group">
                         <span class="input-group-addon">模板名称</span>
-                        <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
+                        <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$_GET['name']}}">
                     </div>
                     @if($admin_id == 1)
                     <div class="input-group">
@@ -217,7 +217,7 @@
                                 <label >计划名称：<span style="color: #303133">@if($info){{$info['name']}}@endif</span></label>
                             </li>
                             <li class="col-md-6">
-                                <label>状态：<span style="color: #303133">@if($info){{$status_array[$info['status']]}}@endif</span></label>
+                                <label>状态：<span style="color: #303133">@if($info){{\App\Http\Models\Plan::$statusMap[$info['status']]}}@endif</span></label>
                             </li>
                             @if($admin_id == 1)
                                 <li class="col-md-6">

@@ -158,7 +158,6 @@
                 </div>
                 <div class="col-md-10 page-content">
                     <iframe frameborder="no" scrolling="yes" id="external-frame" src="/followup/patient_plan/detail?plan_id={{$plan_id}}" style="width: 100%;height: 99%;"></iframe>
-
                 </div>
             </div>
         </div>

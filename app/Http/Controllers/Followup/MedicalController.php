@@ -60,6 +60,13 @@ class MedicalController extends BackendController
 
     public function edit(Patient $patient, Request $request)
     {
+        if ($this->isPost()) {
+            $patient->update([
+                'phone'     => $request->phone
+            ]);
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+
         return admin_view('medical.edit', compact('patient'));
     }
 

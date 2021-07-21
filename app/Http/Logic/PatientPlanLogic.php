@@ -45,7 +45,6 @@ class PatientPlanLogic extends Base
 
         return $this->model->join(env('DB_PREFIX').'patient',env('DB_PREFIX').'patient_plan.patient_id','=',env('DB_PREFIX').'patient.patientid')
             ->with(['patient'])
-            ->where(env('DB_PREFIX').'patient.followup_status','<>',2)
             ->where(env('DB_PREFIX').'patient_plan.plan_id',$id)
             ->where(env('DB_PREFIX').'patient_plan.is_del',0)
             ->where(env('DB_PREFIX').'patient.is_del',0)
@@ -70,7 +69,9 @@ class PatientPlanLogic extends Base
      */
     public function getListsByPatientId($patient_id)
     {
-        $list = $this->model->with('followup','plan')
+        $list = $this->model->with(['followup', 'plan', 'planlogs' => function ($query) {
+                    $query->where('updated_field', 'followup_mode');
+            }])
             ->where(['patient_id' => $patient_id, 'type' => 1, 'is_del' => 0])->get();
 
         return $list;

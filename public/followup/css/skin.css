@@ -81,7 +81,7 @@
     margin-top: -7px;
 }
 .navbar-nav>.user-menu span {
-    padding-right: 10px;
+    padding:0 5px 0 10px;
 }
 .box .box-header, .box .box-body, .box .box-footer {
     background : #ffffff;

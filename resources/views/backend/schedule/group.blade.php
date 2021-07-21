@@ -56,8 +56,5 @@
         $("#group").select2({
             placeholder: "请选择患者分组"
         });
-        $(document).on("click", ".btn-cancel", function () {
-            parent.layer.closeAll();
-        });
     </script>
 @endsection

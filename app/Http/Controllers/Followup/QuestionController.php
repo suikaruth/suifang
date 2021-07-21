@@ -48,12 +48,12 @@ class QuestionController extends BackendController
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $where['hospital_id'] = $hospital_id;
-            $list = $this->logic->getList($where);
+            $list = $this->logic->getList('',$where);
         }elseif ($this->hospital_id){
             $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
-            $list = $this->logic->getList($where,'',$whereIn);
+            $list = $this->logic->getList('',$where,'',$whereIn);
         }else{
-            $list = $this->logic->getList($where);
+            $list = $this->logic->getList('',$where);
         }
 
         $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
@@ -109,7 +109,7 @@ class QuestionController extends BackendController
                 $post['question'] = $post['question1'];
             }
             unset($post['question1']);
-            $post['disease_id'] = implode(',',$post['disease_id']);
+            $post['disease_id'] = $post['disease_id']?implode(',',$post['disease_id']):'';
             $msg = $this->logic->edit($post);
             $msg['url'] = '/followup/question/index';
             return $this->ajaxReturnWithQuery($msg);

@@ -46,7 +46,7 @@
                         <div class="form-group">
                             <label>科室：</label>
                             <select name="department_id" id="department_id" class="form-control" data-rule="required">
-                                <option value="">请选择医院</option>
+                                <option value="">请选择科室</option>
                                 @foreach($deps as $dep)
                                   <option value="{{$dep['depart_id']}}" >{{$dep['name']}}</option>
                                 @endforeach
@@ -67,10 +67,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>诊断：</label>
-                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required" @if(!$hospital_id) disabled @endif>
-                                @foreach($disease_list as $key => $val)
-                                    <option value="{{$key}}">{{$val['dict_name']}}</option>
-                                @endforeach
+                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
                             </select>
                         </div>
                     </div>
@@ -78,13 +75,12 @@
                         $("#hospital_id").select2();
                         $("#department_id").select2();
                         $("#disease_id").select2();
-                        $("#hospital_id").val("{{$hospital_id}}").trigger('change');
-                        $("#department_id").val("{{$department_id}}").trigger('change');
                     </script>
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题目：</label>
-                            <input class="form-control" name="question" placeholder="请输入题目" type="text" data-rule="required">
+                            <input class="form-control" name="question" placeholder="请输入题目" type="text">
+                            <textarea name="question1" class="form-control hidden" rows="3"></textarea>
                         </div>
                     </div>
 
@@ -138,7 +134,7 @@
                     type: "POST",
                     data: function (params) {
                         var query = {
-                            hospital_id: $("#hospital_id").val(),
+                            hospital_id: $("#hospital_id").val() || "{{$_GET['hospital_id']}}}",
                             department_id: $("#department_id").val(),
                             page: params.page || 1
                         }
@@ -164,7 +160,15 @@
         });
         $(document).ready(function() {
             $("#type").change(function () {
-                if ($(this).children('option:selected').val() != 3){
+                var key = $(this).children('option:selected').val()
+                if(key == 4){
+                    $("input[name='question']").addClass('hidden')
+                    $("textarea[name='question1']").removeClass('hidden')
+                }else{
+                    $("input[name='question']").removeClass('hidden')
+                    $("textarea[name='question1']").addClass('hidden')
+                }
+                if ($.inArray(key,['3','4']) < 0){
                     $('.value').show();
                 }else {
                     $('.value').hide();
@@ -174,9 +178,11 @@
         function getData() {
             var data = [];
             var value = [];
+            data['department_id'] = $('#department_id').val();
             data['type'] = $('#type').val();
             data['disease_id'] = $('#disease_id').val();
             data['question'] = $("input[name='question']").val();
+            data['question1'] = $("textarea[name='question1']").val();
             $("input[name='value']").each(function(){
                 value.push($(this).val());
             });

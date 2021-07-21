@@ -130,7 +130,7 @@ class FollowupGroupController extends BackendController
         $this->getDeps($info->hospital_id);
         //获取所属随访组成员
         $followupgroupadminModel = new FollowupGroupAdmin();
-        $admins = $followupgroupadminModel->getAdminData($id);
+        $admins = $followupgroupadminModel->getAdminData($id,$this->department_id);
         $this->assign('admins',$admins);
         //获取组长
         $leader = $followupgroupadminModel->getleader($id);
@@ -157,6 +157,9 @@ class FollowupGroupController extends BackendController
         }
         if($department_id){
             $where['department_id'] = $department_id;
+        }else{
+            if($this->department_id)
+                $where['department_id'] = $this->department_id;
         }
         $logic = new AdminLogic();
         $list = $logic->getList($where,'*',['created_at'=>'desc'],5);

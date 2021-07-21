@@ -4,14 +4,14 @@
         <form action="{{ url('/followup/user/edit')}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">登录名</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">登录账号</label>
                     <div class="col-sm-6">
                         <input type="text"
                                class="form-control"
-                               name="username"
-                               placeholder="工号"
+                               name="user_number"
+                               placeholder="登录账号"
                                @if($user) disabled @endif
-                               value="@if(!empty($user)){{ $user['username'] }}@endif"
+                               value="@if(!empty($user)){{ $user['user_number'] }}@endif"
                                data-rule="required,length(2~),remote[/followup/user/edit?_token={{csrf_token()}}&id={{$user->id}}&checkUsername=1]"
                         />
                     </div>

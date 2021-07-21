@@ -31,7 +31,7 @@
             }
 
             .title {
-                font-size: 72px;
+                font-size: 22px;
                 margin-bottom: 40px;
             }
         </style>
@@ -39,7 +39,7 @@
     <body>
         <div class="container">
             <div class="content">
-                <div class="title">401 not authorized.</div>
+                <div class="title">您无操作本功能权限，请联系管理员.</div>
             </div>
         </div>
     </body>

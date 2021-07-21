@@ -27,9 +27,7 @@
                     <!-- User Account: style can be found in dropdown.less -->
                     <li class="dropdown user user-menu">
                         <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                            <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/user2-160x160.jpg') }}" class="user-image"
-                                 alt="User Image">
-                            <span class="hidden-xs">{{$adminInfo['username']}}</span>
+                            <span class="hidden-xs">{{$adminInfo['user_number']}}&nbsp;&nbsp;{{$adminInfo['realname']}}</span>
                             <span class="fa fa-caret-down"></span>
                         </a>
                         <ul class="dropdown-menu">
@@ -40,7 +38,7 @@
                                      alt="User Image">
 
                                 <p>
-                                    {{$adminInfo['username']}} | {{$adminInfo['role']['name']}}
+                                    {{$adminInfo['realname']}} | {{$adminInfo['role']['name']}}
                                     <small>本次登录时间：{{$adminInfo['login_time']}}</small>
                                 </p>
                             </li>

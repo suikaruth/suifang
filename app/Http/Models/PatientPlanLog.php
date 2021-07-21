@@ -17,8 +17,6 @@ class PatientPlanLog extends Base
 
     protected $primarykey = 'id';
 
-    public $timestamps = true;
-
     protected $fillable = [
         'patient_plan_id',
         'val_before',

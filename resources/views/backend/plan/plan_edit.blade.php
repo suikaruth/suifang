@@ -49,8 +49,11 @@
                             </select>
                         </div>
                     </div>
+                        <script>
+                            $("#hospital_id").select2();
+                        </script>
                     @else
-                        <input name="hospital_id" id="hospital_id" value="{{$hospital_id}}"/>
+                        <input type="hidden" name="hospital_id" id="hospital_id" value="{{$hospital_id}}"/>
                     @endif
                     <div class="col-md-10">
                         <div class="form-group">
@@ -69,7 +72,7 @@
                             <select name="followup_group_id[]" id="followup_group_id" class="form-control" data-rule="required" multiple="multiple">
                                 @if($info['followup_group_id'])
                                     @foreach($groups as $key => $val)
-                                        <option value="{{$key}}" @if(in_array($key,explode(',',$info['followup_group_id']))) selected @endif>{{$val['name']}}</option>
+                                        <option value="{{$val['id']}}" @if(in_array($val['id'],explode(',',$info['followup_group_id']))) selected @endif>{{$val['name']}}</option>
                                     @endforeach
                                 @endif
                             </select>
@@ -81,7 +84,7 @@
                             <select name="patient_group_id[]" id="patient_group_id" class="form-control" data-rule="required" multiple="multiple">
                                 @if($info['patient_group_id'])
                                     @foreach($patientgroup as $key => $val)
-                                        <option value="{{$key}}" @if(in_array($key,explode(',',$info['patient_group_id']))) selected @endif>{{$val['name']}}</option>
+                                        <option value="{{$val['id']}}" @if(in_array($val['id'],explode(',',$info['patient_group_id']))) selected @endif>{{$val['name']}}</option>
                                     @endforeach
                                 @endif
                             </select>
@@ -89,11 +92,9 @@
                     </div>
                 </div>
                 <script type="text/javascript">
-                    $("#hospital_id").select2();
                     $("#department_id").select2();
                     $("#followup_group_id").select2();
                     $("#patient_group_id").select2();
-
                     $("#hospital_id").change(function() {
                         var hospital_id = $("#hospital_id").val();
                         $("#followup").find("tr").remove();
@@ -254,8 +255,11 @@
 
         $('.add_template').click(function () {
             var hospital_id = $("#hospital_id").val();
+            var department_id = $("#department_id").val();
             if (hospital_id=='' || hospital_id==undefined){
-                layer.msg('请优先选择所属医院');
+                layer.msg('请选择所属医院');
+            }else if(department_id=='' || department_id==undefined){
+                layer.msg('请选择科室');
             }else {
                 var mission_ids = $('#mission_ids').val();
                 var followup_ids = $('#followup_group_id').val();
@@ -268,7 +272,7 @@
                         shade: 0.3,
                         area: ['60%', '60%'],
                         btn: ['确定', '关闭'],
-                        content: '/followup/plan/add_template?type=1&ids=' + followup_ids +'&hospital_id=' +hospital_id,
+                        content: '/followup/plan/add_template?type=1&ids=' + followup_ids +'&hospital_id=' +hospital_id+'&department_id=' +department_id,
                         yes: function (index, layero) {
                             var iframeWin = window[layero.find('iframe')[0]['name']];
                             var data = iframeWin.getData();

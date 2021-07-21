@@ -48,9 +48,4 @@
             </div>
         </form>
     </div>
-    <script>
-        $(document).on("click", ".btn-cancel", function () {
-            parent.layer.closeAll();
-        });
-    </script>
 @endsection

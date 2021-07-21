@@ -15,8 +15,6 @@ class FollowupAnswer extends Base
 
     protected $primarykey = 'id';
 
-    public $timestamps = true;
-
     /**
      * 根据patient_plan_id 获取答案
      * @param $patient_plan_id

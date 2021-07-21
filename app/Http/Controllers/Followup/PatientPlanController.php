@@ -59,6 +59,12 @@ class PatientPlanController extends BackendController
             $where[] = ['name','like','%'.$name.'%'];
         $where['status'] = 0;
         $hospital_id = $request->input('hospital_id');
+        $followup_group_id = $request->input('followup_group_id');
+        if ($followup_group_id) {
+            $where['followup_group_id'] = $followup_group_id;
+        }
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $where['hospital_id'] = $hospital_id;
@@ -79,6 +85,7 @@ class PatientPlanController extends BackendController
         if (!$plan_id){
             $plan_id = $plan_id_temp;
         }
+
         $this->getfollowupgroup();
         $this->assign('list',$list);
 
@@ -164,7 +171,6 @@ class PatientPlanController extends BackendController
                         $end_time = "+{$val['end_day']} {$datetype[$val['end_day_type1']]}";
                         $insert['end_time'] = date("'Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo['chuyuan_time'])));
                         $id = $this->model->insertGetId($insert);
-                        $this->patientModel->where('id',$va)->update(['followup_status'=>1]);
                         if (!$id) {
                             $msg = ['msg' => '保存失败'];
                             DB::rollback();
@@ -180,6 +186,7 @@ class PatientPlanController extends BackendController
         }
         $id = $request->input('id');
         $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
         $this->assign('hospital_id',$hospital_id);
         $patientPlanList = $this->logic->getListByPlanId($id)->toArray();
         $patientPlanPatientId = array_column($patientPlanList, 'patient_id');
@@ -197,20 +204,13 @@ class PatientPlanController extends BackendController
 
         }
 
-        $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id)->toArray();
+        $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id,$department_id)->toArray();
         $followupGroupId = array_column($followupGroupAllList, 'id');
 
         $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup($followupGroupId,$patientPlanPatientId)->toArray();
+
         $tmp = [];
         foreach ($noPlanPatientList as $key => $val) {
-            if ($val['patient']['is_agree'] == 0){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if ($val['patient']['followup_status'] == 2){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
             if (in_array($val['patient_id'], $tmp)) {
                 unset($noPlanPatientList[$key]);
                 continue;
@@ -252,14 +252,6 @@ class PatientPlanController extends BackendController
         $noPlanPatientList = $this->patientGroupRelationLogic->getNoPlanPatientByPatientGroup($patient_group_id,explode(',',$patient_ids))->toArray();
         $tmp = [];
         foreach ($noPlanPatientList as $key => $val){
-            if ($val['patient']['is_agree'] == 0){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if ($val['patient']['followup_status'] == 2){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
             if (in_array($val['patient_id'], $tmp)) {
                 unset($noPlanPatientList[$key]);
                 continue;
@@ -282,25 +274,18 @@ class PatientPlanController extends BackendController
 
     public function getNoPlanPatientByFollowupGroup(Request $request){
         $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
         $followup_group_id = $request->input('followup_group_id');
         $patient_ids = $request->input('patient_ids');
         if ($followup_group_id) {
             $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup(explode(',', $followup_group_id), explode(',', $patient_ids))->toArray();
         }else{
-            $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id)->toArray();
+            $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id,$department_id)->toArray();
             $followupGroupId = array_column($followupGroupAllList, 'id');
             $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup($followupGroupId,explode(',',$patient_ids))->toArray();
         }
         $tmp = [];
         foreach ($noPlanPatientList as $key => $val) {
-            if ($val['patient']['is_agree'] == 0){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if ($val['patient']['followup_status'] == 2){
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
             if (in_array($val['patient_id'], $tmp)) {
                 unset($noPlanPatientList[$key]);
                 continue;

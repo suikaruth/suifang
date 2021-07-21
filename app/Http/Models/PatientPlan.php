@@ -24,11 +24,14 @@ class PatientPlan extends Base
     const STATUS_CHANGE    = 11;
     const STATUS_GROUP     = 13;
 
+    //异常状态筛选
+    const PENDING_TIME_OVER    = 30;
+    const RECEIVED_UNFINISH    = 31;
+    const FINISHED             = 32;
+
     protected $table = 'patient_plan';
 
     protected $primarykey = 'id';
-
-    public $timestamps = true;
 
     protected $fillable = [
         'patient_id',
@@ -83,6 +86,17 @@ class PatientPlan extends Base
     public static $modeMap = [
         self::MODE_WX  => '微信随访',
         self::MODE_TEL => '电话随访'
+    ];
+
+    public static $resMap = [
+        self::PENDING_TIME_OVER   => '待反馈已过期',
+        self::RECEIVED_UNFINISH   => '已反馈未处理',
+        self::FINISHED            => '计划已结束',
+    ];
+
+    protected $casts = [
+        'status'        => 'int',
+        'followup_mode' => 'int',
     ];
 
     public function followup()
