@@ -109,7 +109,7 @@ class QuestionController extends BackendController
                 $post['question'] = $post['question1'];
             }
             unset($post['question1']);
-            $post['disease_id'] = implode(',',$post['disease_id']);
+            $post['disease_id'] = $post['disease_id']?implode(',',$post['disease_id']):'';
             $msg = $this->logic->edit($post);
             $msg['url'] = '/followup/question/index';
             return $this->ajaxReturnWithQuery($msg);
