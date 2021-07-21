@@ -41,7 +41,7 @@ class PatientPlanLogic extends Base
     /**
      * 列表
      */
-    public function getListByPlanId($id){
+    public function getListByPlanId($id,$department_id){
 
         return $this->model->join(env('DB_PREFIX').'patient',env('DB_PREFIX').'patient_plan.patient_id','=',env('DB_PREFIX').'patient.patientid')
             ->with(['patient'])
@@ -49,6 +49,7 @@ class PatientPlanLogic extends Base
             ->where(env('DB_PREFIX').'patient_plan.plan_id',$id)
             ->where(env('DB_PREFIX').'patient_plan.is_del',0)
             ->where(env('DB_PREFIX').'patient.is_del',0)
+            ->where(env('DB_PREFIX').'patient.department_id',$department_id)
             ->groupBy(env('DB_PREFIX').'patient_plan.patient_id')
             ->orderBy(env('DB_PREFIX').'patient_plan.start_time','asc')
             ->get();

@@ -26,11 +26,15 @@ class FollowupGroupLogic extends BaseLogic
         return $list;
     }
 
-    public function getGroupByHospital($hospital_id){
+    public function getGroupByHospital($hospital_id,$department_id=''){
         if ($hospital_id) {
-            return $this->model->whereIn('hospital_id', explode(',', $hospital_id))->where('is_del', 0)->get();
+            return $this->model->whereIn('hospital_id', explode(',', $hospital_id))                     ->when($department_id,function ($query) use ($department_id){
+                return $query->where("department_id",$department_id);
+            })->where('is_del', 0)->get();
         }else{
-            return $this->model->where('is_del', 0)->get();
+            return $this->model->when($department_id,function ($query) use ($department_id){
+                return $query->where("department_id",$department_id);
+            })->where('is_del', 0)->get();
         }
     }
 

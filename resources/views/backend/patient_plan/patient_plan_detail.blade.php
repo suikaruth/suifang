@@ -144,13 +144,14 @@
             $('.edit').click(function () {
                 var id = $(this).attr('data-id');
                 var hospital_id = '{{$info['hospital_id']}}';
+                var department_id = '{{$info['department_id']}}';
                 layer.open({
                     type: 2,
                     title: '计划分派',
                     shadeClose: false,
                     shade: 0.3,
                     area: ['80%', '80%'],
-                    content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id,
+                    content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id+'&department_id='+department_id,
                     btn: ['确定','关闭'],
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];

@@ -59,6 +59,8 @@ class PatientPlanController extends BackendController
             $where[] = ['name','like','%'.$name.'%'];
         $where['status'] = 0;
         $hospital_id = $request->input('hospital_id');
+        if($this->department_id)
+            $where['department_id'] = $this->department_id;
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $where['hospital_id'] = $hospital_id;
@@ -79,6 +81,7 @@ class PatientPlanController extends BackendController
         if (!$plan_id){
             $plan_id = $plan_id_temp;
         }
+
         $this->getfollowupgroup();
         $this->assign('list',$list);
 
@@ -180,8 +183,9 @@ class PatientPlanController extends BackendController
         }
         $id = $request->input('id');
         $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
         $this->assign('hospital_id',$hospital_id);
-        $patientPlanList = $this->logic->getListByPlanId($id)->toArray();
+        $patientPlanList = $this->logic->getListByPlanId($id,$department_id)->toArray();
         $patientPlanPatientId = array_column($patientPlanList, 'patient_id');
         $patientPlanPatientIdDisabled = $patientPlanPatientIdEnabled =[];
         foreach ($patientPlanList as $key => $val){
@@ -197,7 +201,7 @@ class PatientPlanController extends BackendController
 
         }
 
-        $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id)->toArray();
+        $followupGroupAllList = $this->followupGroupLogic->getGroupByHospital($hospital_id,$department_id)->toArray();
         $followupGroupId = array_column($followupGroupAllList, 'id');
 
         $noPlanPatientList = $this->followupGroupPatientLogic->getNoPlanPatientByFollowupGroup($followupGroupId,$patientPlanPatientId)->toArray();

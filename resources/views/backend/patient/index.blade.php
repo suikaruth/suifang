@@ -143,8 +143,8 @@
                             <td>{{ $item->age }}</td>
                             <td>{{ $item->department->name }}</td>
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->diagnosis->ruyuan_zhengduan }}</td>
-                            <td>{{ $item->diagnosis->ruyuan_time ? date("Y-m-d",$item->diagnosis->ruyuan_time) :''}}</td>
-                            <td>{{ $item->diagnosis->chuyuan_time ? date("Y-m-d",$item->diagnosis->chuyuan_time) :'' }}</td>
+                            <td>{{ $item->diagnosis->ruyuan_time ??''}}</td>
+                            <td>{{ $item->diagnosis->chuyuan_time ??'' }}</td>
                             <td>{{ $item->phone }}</td>
 {{--                            <td>{{ $item->wechat }}</td>--}}
                             <td>

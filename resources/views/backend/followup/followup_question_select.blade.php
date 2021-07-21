@@ -49,7 +49,8 @@
                         </select>
                     </div>
                     <input class="form-control" name="question_ids" value="{{$get['question_ids']}}" style="display: none">
-                    <input class="form-control" name="hospital_id" value="{{$hospital_id}}" style="display: none">
+                    <input class="form-control hidden" name="hospital_id" value="{{$get['hospital_id']}}">
+                    <input class="form-control hidden" name="department_id" value="{{$get['department_id']}}">
                     <input type="submit" class="btn" value="搜索" />
                 </form>
             </div>
