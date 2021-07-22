@@ -22,7 +22,7 @@ class PatientPlanActPresenter
             '转微信随访' => route('schedule.change_mode', ['patient_plan' => $patient_plan->id]),
             '记录随访' => route('schedule.answer', ['patient_plan' => $patient_plan->id]),
             '变更时间' => route('schedule.change_time', ['patient_plan' => $patient_plan->id]),
-            '再次提醒' => route('schedule.remind', ['patient_plan' => $patient_plan->id]),
+            '再次提醒' => route('schedule.again_remind', ['patient_plan' => $patient_plan->id]),
         ];
 
         $html = <<<EOF
@@ -87,8 +87,8 @@ EOF;
 EOF;
         }
 
-        //待反馈的微信随访
-        if ($this->isWx($patient_plan) && $this->isPending($patient_plan)) {
+        //待反馈&&已过期的微信随访
+        if ($this->isPending($patient_plan) && $patient_plan->end_time < now()->startOfDay() && $this->isWx($patient_plan)) {
             $html .= <<<EOF
                        <div data-url="{$actArr['再次提醒']}" class="ajax-dialog-remind">再次提醒</div>         
 EOF;

@@ -1,4 +1,24 @@
 @extends('backend.layouts.adminNoHead')
+@section('css')
+    <style>
+        .input-group-addon {
+            border: none !important;
+        }
+
+        .box-footer {
+            text-align: right;
+        }
+
+        .btn-cancel {
+            background: #ddd !important;
+            color: #000 !important;
+        }
+        .form-group{
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+@endsection
 @section('content')
     <div class="box">
         <form action="{{ route('schedule.add', ['patient' => $patient->patientid])}}" method="post" class="form_single">
@@ -18,30 +38,16 @@
                 <div class="form-group">
                     <div class="input-group">
                         <span class="input-group-addon">开始时间</span>
-                        <select name="start_type" id="start_type" class="form-control">
-                            @if($dicts)
-                                @foreach($dicts as $dict)
-                                    <option value="{{$dict['dict_id']}}">{{$dict['dict_name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                        <input type="text" name="start_days" class="form-control" data-rule="开始时间:required"
-                               placeholder="请输入天数" autocomplete="off">
+                        <input type="text" style="width: 200px" name="start_time" id="start_time" class="form-control"
+                               value="" autocomplete="off" data-rule="开始时间:required" />
                     </div>
                 </div>
 
                 <div class="form-group">
                     <div class="input-group">
                         <span class="input-group-addon">结束时间</span>
-                        <select name="end_type" id="end_type" class="form-control">
-                            @if($dicts)
-                                @foreach($dicts as $dict)
-                                    <option value="{{$dict['dict_id']}}">{{$dict['dict_name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                        <input type="text" name="end_days" class="form-control" data-rule="结束时间:required"
-                               placeholder="请输入天数" autocomplete="off">
+                        <input type="text" style="width: 200px" name="end_time" id="end_time" class="form-control"
+                               value="" autocomplete="off" data-rule="结束时间:required"/>
                     </div>
                 </div>
             </div>
@@ -56,5 +62,43 @@
             </div>
         </form>
     </div>
+    <script>
+        $(function () {
 
+            $('#start_time').daterangepicker({
+                startDate: new Date(),
+                singleDatePicker: true,
+                timePicker: false,
+                timePickerIncrement: 1,
+                timePicker12Hour: false,
+                format: 'YYYY-MM-DD',
+                minDate:new Date(),
+            }, function (start, end, label) {
+                $('#start_time').html(start.format('YYYY-MM-DD'));
+                callback();
+            });
+
+            $('#end_time').daterangepicker({
+                startDate: new Date(),
+                singleDatePicker: true,
+                timePicker: false,
+                timePickerIncrement: 1,
+                timePicker12Hour: false,
+                format: 'YYYY-MM-DD',
+                minDate:new Date(),
+            }, function (start, end, label) {
+                $('#end_time').html(start.format('YYYY-MM-DD'));
+                callback();
+            });
+
+            function callback(){
+                var $starttime = Date.parse($('#start_time').val());
+                var $endtime = Date.parse($('#end_time').val());
+                if ($endtime < $starttime) {
+                    layer.msg('结束时间不能小于开始时间', {icon: 5, time: 800});
+                    return false;
+                }
+            }
+        });
+    </script>
 @endsection

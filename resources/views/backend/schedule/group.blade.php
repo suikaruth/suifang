@@ -16,6 +16,10 @@
         .form-group{
             display: flex;
         }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove{
+            float: right;
+            margin-left: 2px;
+        }
     </style>
 @endsection
 @section('content')
@@ -24,20 +28,23 @@
               class="form_single">
             <div class="box-body" style="text-align: center">
                 <div class="form-group">
-                    <label class="col-sm-2">当前患者分组为：</label>
+                    <label class="col-sm-2 col-sm-offset-2">当前患者分组为：</label>
                     <div class="col-sm-6" style="text-align: left">
                         {{implode(',',array_pluck($patient->patientgroup,'name'))}}
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="col-sm-2">变更患者分组为：</label>
-                    <div class="col-sm-6">
+                    <label class="col-sm-2 col-sm-offset-2">变更患者分组为：</label>
+                    <div class="col-sm-6" style="text-align: left;">
                         <select name="group[]" id="group" class="form-control" multiple="multiple" style="width: 400px">
                             @foreach($groups as $k=>$name)
-                                <option value="{{$k}}">{{$name}}</option>
+                                <option value="{{$k}}" @if(in_array($name,array_pluck($patient->patientgroup,'name'))) selected @endif>{{$name}}</option>
                             @endforeach
                         </select>
                     </div>
+                </div>
+                <div class="form-group" style="text-align: left;padding-left: 40px;color: red">
+                    <label class="col-sm-6 col-sm-offset-2">变更分组时未完成的计划数据将中止</label>
                 </div>
             </div>
             <div class="box-footer">
