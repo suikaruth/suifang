@@ -25,6 +25,7 @@ class BackendController extends Controller
      * 获取当前医院id
      */
     protected $hospital_id;
+    protected $department_id;
     protected $pageSize;
     /**
      * 当前登录用户

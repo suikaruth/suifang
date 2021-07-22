@@ -30,7 +30,7 @@ class MedicalController extends BackendController
     public function index(Request $request)
     {
         $patient_id = $request->input('patient_id');
-        list($total,$wx,$list) = $this->logic->getTodayMedicalList($request);
+        list($total,$wx,$list) = $this->logic->getTodayMedicalList($request,$this->department_id);
 
         $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid',$patient_id)->first();

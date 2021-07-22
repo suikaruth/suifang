@@ -188,7 +188,7 @@ class PatientLogic extends BaseLogic
     /**
      * 今日病案查看
      */
-    public function getTodayMedicalList($request)
+    public function getTodayMedicalList($request, $department_id = '')
     {
         $start_time = $request->input('start_time') ?: now()->toDateString();
         $mode = $request->input('mode');
@@ -223,6 +223,9 @@ class PatientLogic extends BaseLogic
             $list = $this->model->with(['followupgroup'])
                 ->when($name, function ($query) use ($name) {
                     return $query->where('name', 'like', '%' . $name . '%');
+                })
+                ->when($department_id, function ($query) use ($department_id) {
+                    return $query->where('department_id', $department_id);
                 })
                 ->whereIn('patientid', $patient_ids)
                 ->orderBy('id', 'desc')
