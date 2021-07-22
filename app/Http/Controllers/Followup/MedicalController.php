@@ -30,7 +30,7 @@ class MedicalController extends BackendController
     public function index(Request $request)
     {
         $patient_id = $request->input('patient_id');
-        list($total,$wx,$list) = $this->logic->getTodayMedicalList($request);
+        list($total,$wx,$list) = $this->logic->getTodayMedicalList($request,$this->hospital_id,$this->department_id);
 
         $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid',$patient_id)->first();
@@ -43,18 +43,21 @@ class MedicalController extends BackendController
 
     public function detail(Patient $patient,Request $request)
     {
+        return admin_view('medical.detail', compact('patient'));
+    }
 
-        $result = $this->logic->getDetailList($patient->patientid);
+    public function detail_other(Patient $patient,Request $request)
+    {
+        if ($this->isPost()) 
+        {
+            $post = $request->all();
+            $type = $post['type'];
+            $patientid = $post['patientid'];
+            $patient = $this->model->where('patientid',$patientid)->first();
+            $list = $this->logic->getDetailList($patientid,$type);
 
-        $bingchengjilu = $result['bingchengjilu'];
-        $shoushu = $result['shoushu'];
-        $jiancha = $result['jiancha'];
-        $jianya = $result['jianya'];
-        $hualiao = $result['hualiao'];
-        $fangliao = $result['fangliao'];
-
-
-        return admin_view('medical.detail', compact('patient','bingchengjilu','shoushu','jiancha','jianya','hualiao','fangliao'));
+            return admin_view('medical.detail_other', compact('patient','list','type'));
+        }
     }
 
 

@@ -17,24 +17,30 @@
         <td>{{$patient->hospital->hospital_name}}</td>
         <td>所属科室</td>
         <td>{{$patient->department->name}}</td>
+        <td>联系电话</td>
+        <td>{{$patient->phone}}</td>
+    </tr>
+    <tr>
         <td>所属随访组</td>
-        <td>{{$patient->followupgroup?implode(',',array_pluck($patient->followupgroup,'name')):''}}</td>
+        <td colspan="5">{{$patient->followupgroup?implode(',',array_pluck($patient->followupgroup,'name')):''}}</td>
     </tr>
     <tr>
         <td>患者分组</td>
-        <td>{{$patient->patientgroup?implode(',',array_pluck($patient->patientgroup,'name')):''}}</td>
-        <td>住院号</td>
-        <td>{{$patient->diagnosis->zhuyuan_num}}</td>
-        <td>性别</td>
-        <td>{{\App\Http\Models\Patient::$sexMap[$patient->sex]}}</td>
+        <td colspan="5">{{$patient->patientgroup?implode(',',array_pluck($patient->patientgroup,'name')):''}}</td>
     </tr>
     <tr>
         <td>年龄</td>
         <td>{{$patient->age}}</td>
+        <td>性别</td>
+        <td>{{\App\Http\Models\Patient::$sexMap[$patient->sex]}}</td>
+        <td>文化程度</td>
+        <td>{{$patient->xueli}}</td>
+    </tr>
+    <tr>
         <td>身份证号</td>
         <td>{{$patient->id_card}}</td>
-        <td>出生日期</td>
-        <td>{{$patient->birth_day}}</td>
+        <td>家庭住址</td>
+        <td colspan="3">{{$patient->dizhi}}</td>
     </tr>
 </table>
 <div class="title">

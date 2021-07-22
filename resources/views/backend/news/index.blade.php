@@ -91,7 +91,7 @@
         span {
             word-wrap: break-word;
         }
-        .jump{
+        .jump,.hasRead,.noRead{
             cursor: pointer;
         }
     </style>
@@ -130,14 +130,6 @@
                         </select>
                     </div>
                     <div class="input-group">
-                        <select name="patient_group_id" id="patient_group_id" class="form-control">
-                            <option value="">请选择患者分组</option>
-                            @foreach($patientgroup as $gp)
-                                <option value="{{$gp['id']}}" @if(is_numeric($get['patient_group_id']) && $get['patient_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                 </form>
@@ -160,7 +152,6 @@
                     @endif
                     <th>所属科室</th>
                     <th>随访组</th>
-                    <th>患者分组</th>
                     <th>发送时间</th>
                     <th>消息内容</th>
                     <th>操作</th>
@@ -170,7 +161,7 @@
                     <tbody>
                     @foreach($list as $item)
                         <tr>
-                            <td>
+                            <td class="inputdata">
                             @if($item->remind_flag != 1)
                                 <input type="checkbox" name="ids[]" value="{{$item->id}}" />
                             @endif
@@ -180,14 +171,13 @@
                             @endif
                             <td>{{ $item->department_name }}</td>
                             <td>{{ $item->followup_group_name }}</td>
-                            <td>{{ $item->patient_group_name }}</td>
                             <td>{{ $item->created_at }}</td>
-                            <td class="jump" title="点击可跳转">{{ $item->content }}</td>
+                            <td class="jump" title="点击可跳转" data-id="{{$item->id}}">{{ $item->content }}</td>
                             <td class="isRead{{$item->id}}">
                                 @if($item->remind_flag == 1)
-                                    <span style="color: #1C9AD2">已读</span>
+                                    <span style="color: #1C9AD2" class="hasRead" data-id="{{$item->id}}">已读</span>
                                 @else
-                                    <span style="color: #dd4b39">未读</span>
+                                    <span style="color: #dd4b39" class="noRead" data-id="{{$item->id}}">未读</span>
                                 @endif
                             </td>
                         </tr>
@@ -258,7 +248,7 @@
                 {
                     for (x in data.readIds) 
                     {
-                        $('.isRead'+data.readIds[x]).html('<span style="color: #1C9AD2">已读</span>');
+                        $('.isRead'+data.readIds[x]).html('<span style="color: #1C9AD2" class="hasRead" data-id="'+data.readIds[x]+'">已读</span>');
                         $('.isRead'+data.readIds[x]).parents('tr').find('input').remove();
                     }
                     $('.selectAll').click();
@@ -267,7 +257,42 @@
         });
 
         $('.jump').click(function(){
-            window.location.href = '/followup/patient/medicalrecord';
+            var id = $(this).attr('data-id');
+            $.post('/followup/news/readAgin',{id:id,type:2},function (data) {
+                if(data.code == 200)
+                {
+                    window.location.href = '/followup/patient/medicalrecord';
+                    return false;
+                }
+                obalert(data);
+            },'json');
+            
+        });
+
+        $(document).on('click','.hasRead',function()
+        {
+            var id = $(this).attr('data-id');
+            $.post('/followup/news/readAgin',{id:id,type:1},function (data) {
+                obalert(data);
+                if(data.code == 200)
+                {
+                    $('.isRead'+data.id).html('<span style="color: #dd4b39" class="noRead" data-id="'+data.id+'">未读</span>');
+                    $('.isRead'+data.id).parents('tr').find('.inputdata').html('<input type="checkbox" name="ids[]" value="'+data.id+'">');
+                }
+            },'json');
+        });
+
+        $(document).on('click','.noRead',function()
+        {
+            var id = $(this).attr('data-id');
+            $.post('/followup/news/readAgin',{id:id,type:2},function (data) {
+                obalert(data);
+                if(data.code == 200)
+                {
+                    $('.isRead'+data.id).html('<span style="color: #1C9AD2" class="hasRead" data-id="'+data.id+'">已读</span>');
+                    $('.isRead'+data.id).parents('tr').find('input').remove();
+                }
+            },'json');
         });
 
     </script>

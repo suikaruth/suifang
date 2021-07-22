@@ -20,7 +20,7 @@
                 </ul>
                 <ul class="nav navbar-nav">
                     <li>
-                    <a href="{{ url('/followup/news/index') }}" style="padding: 0px;margin: 2px 0;">
+                    <a href="{{ url('/followup/news/index') }}" style="padding: 0px;margin: 12px 0;background-color: initial;">
                         <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/xiaoxi.jpg') }}">
                     </a>
                     </li>

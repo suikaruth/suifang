@@ -138,10 +138,11 @@ class PatientLogic extends BaseLogic
                 break;
         }
 
-        $patient_ids = DB::table('zpd_patient_plan as pp')
-            ->leftJoin('zpd_patient as p', 'pp.patient_id', '=', 'p.patientid')
-            ->leftJoin('zpd_followup_group_patient as fgr', 'pp.patient_id', '=', 'fgr.patient_id')
-            ->leftJoin('zpd_patient_group_relation as pgr', 'pp.patient_id', '=', 'pgr.patient_id')
+        $list =  $this->model->with(['followupgroup'])
+            ->from('zpd_patient as p')
+            ->leftJoin('zpd_patient_plan as pp', 'p.patientid', '=', 'pp.patient_id')
+            ->leftJoin('zpd_followup_group_patient as fgr', 'p.patientid', '=', 'fgr.patient_id')
+            ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 return $query->where('p.hospital_id', $hospital_id);
             })
@@ -163,32 +164,21 @@ class PatientLogic extends BaseLogic
             ->when($time, function ($query) use ($request) {
                 return $query->whereDate('pp.end_time', '<', now()->toDateString());
             })
+            ->where('p.is_del', 0)
             ->where('pp.is_del', 0)
-            ->select('pp.patient_id')
-            ->groupBy('pp.patient_id')
-            ->orderBy('pp.patient_id')
-            ->pluck('patient_id')->toArray();
+            ->select('p.*')
+            ->groupBy('p.patientid')
+            ->orderBy('p.patientid')
+            ->get();
 
-        $list = [];
-
-        if ($patient_ids) {
-            $list = $this->model->with(['followupgroup'])
-                ->when($name, function ($query) use ($name) {
-                    return $query->where('name', 'like', '%' . $name . '%');
-                })
-                ->whereIn('patientid', $patient_ids)
-                ->orderBy('id', 'desc')
-                ->get()->toArray();
-        }
-
-        return $list;
+        return $list->toArray();
 
     }
 
     /**
      * 今日病案查看
      */
-    public function getTodayMedicalList($request)
+    public function getTodayMedicalList($request,$hospital_id = '', $department_id = '')
     {
         $start_time = $request->input('start_time') ?: now()->toDateString();
         $mode = $request->input('mode');
@@ -196,103 +186,105 @@ class PatientLogic extends BaseLogic
         $name = $request->input('name');
 
         //获取符合条件的随访计划数据
-        $patient_plans = PatientPlan::query()
+        $list = $this->model->with(['followupgroup'])
+            ->from('zpd_patient as p')
+            ->leftJoin('zpd_patient_plan as pp', 'pp.patient_id', '=', 'p.patientid')
             ->when($status, function ($query) use ($status) {
-                return $query->where('status', $status);
+                return $query->where('pp.status', $status);
             })
             ->when($mode, function ($query) use ($mode) {
-                return $query->where('followup_mode', $mode);
+                return $query->where('pp.followup_mode', $mode);
             })
             ->when($start_time, function ($query) use ($start_time) {
-                return $query->whereDate('start_time', '<=', $start_time)
-                             ->whereDate('end_time', '>=', $start_time);
+                return $query->whereDate('pp.start_time', '<=', $start_time)
+                    ->whereDate('pp.end_time', '>=', $start_time);
             })
-            ->where('is_del', 0)
-            ->groupBy('patient_id')
-            ->orderBy('patient_id')
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('p.hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->where('p.department_id', $department_id);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('p.name', 'like', '%' . $name . '%');
+            })
+            ->where('p.is_del', 0)
+            ->where('pp.is_del', 0)
+            ->select('p.*','pp.followup_mode')
+            ->groupBy('p.patientid')
+            ->orderBy('p.patientid')
             ->get();
 
-        $total = $patient_plans->count();
-        $wx = $patient_plans->where('followup_mode', PatientPlan::MODE_WX)->count();
+        $total = $list->count();
+        $wx = $list->where('followup_mode', PatientPlan::MODE_WX)->count();
 
-        $list = [];
-
-        $patient_ids = $patient_plans->pluck('patient_id')->toArray();
-
-        if ($patient_ids) {
-            $list = $this->model->with(['followupgroup'])
-                ->when($name, function ($query) use ($name) {
-                    return $query->where('name', 'like', '%' . $name . '%');
-                })
-                ->whereIn('patientid', $patient_ids)
-                ->orderBy('id', 'desc')
-                ->get()->toArray();
-        }
-
-        return [$total, $wx, $list];
+        return [$total, $wx, $list->toArray()];
     }
 
     /**
      * djc 2021/07/15 详细信息 弹窗 病案记录 病程记录 手术信息等
      */
-    public function getDetailList($patient_id = 0)
+    public function getDetailList($patient_id = 0,$type = 'bingcheng')
     {
         $pwhere[] = ['patient_id', '=', $patient_id];
+        $result = [];
 
-        //病案记录
-        $bcwhere[] = ['bingcheng_leibie', 'like', '%病程记录%'];
-
-        $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where(array_merge($pwhere, $bcwhere))->orderBy('id', 'desc')->get();
-        $bingchengjilu = json_decode(json_encode($bingchengjilu), true);
-
-
-        $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->orderBy('id', 'desc')->get();
-        $shoushu = json_decode(json_encode($shoushu), true);
-
-        //检查
-        $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->orderBy('id', 'desc')->get();
-        $jiancha = json_decode(json_encode($jiancha), true);
-
-        //检验
-        $jianya = DB::table('lis_jiancha_info')->where($pwhere)->orderBy('jiancha_time', 'desc')->get();
-        $jianya = json_decode(json_encode($jianya), true);
-
-        $jiancha_info_ids = [];
-        foreach ($jianya as $key => $va) {
-            $jiancha_info_ids[] = $va['id'];
+        if($type == 'bingcheng'){
+            //病案记录
+            $bingchengjilu = DB::table('zhuyuan_bingchengjilu')->where($pwhere)->orderBy('id', 'desc')->get();
+            $result = json_decode(json_encode($bingchengjilu), true);
         }
 
-        if ($jiancha_info_ids) {
-            $jianya_result = DB::table('lis_jiancha_result')->whereIn('jiancha_result_info_id', $jiancha_info_ids)->get();
-            $jianya_result = json_decode(json_encode($jianya_result), true);
+        if($type == 'shoushu'){
+            //手术
+            $shoushu = DB::table('zhuyuan_shoushu_basic_info')->where($pwhere)->orderBy('id', 'desc')->get();
+            $result = json_decode(json_encode($shoushu), true);
+        }
 
-            foreach ($jianya_result as $key => $va) {
-                $jianya_arr[$va['jiancha_result_info_id']][] = $va;
+        if($type == 'jiancha'){
+            //检查
+            $jiancha = DB::table('pacs_jiancha_info')->where($pwhere)->orderBy('id', 'desc')->get();
+            $result = json_decode(json_encode($jiancha), true);
+        }
+
+        if($type == 'jianyan'){
+            //检验
+            $jianya = DB::table('lis_jiancha_info')->where($pwhere)->orderBy('jiancha_time', 'desc')->get();
+            $result = json_decode(json_encode($jianya), true);
+        
+            $jiancha_info_ids = [];
+            foreach ($result as $key => $va) {
+                $jiancha_info_ids[] = $va['id'];
             }
 
-            foreach ($jianya as $key => $va) {
-                $jianya[$key]['result_info'] = $jianya_arr[$va['id']] ? $jianya_arr[$va['id']] : [];
+            if ($jiancha_info_ids) {
+                $jianya_result = DB::table('lis_jiancha_result')->whereIn('jiancha_result_info_id', $jiancha_info_ids)->get();
+                $jianya_result = json_decode(json_encode($jianya_result), true);
+
+                foreach ($jianya_result as $key => $va) {
+                    $jianya_arr[$va['jiancha_result_info_id']][] = $va;
+                }
+
+                foreach ($result as $key => $va) {
+                    $result[$key]['result_info'] = $jianya_arr[$va['id']] ? $jianya_arr[$va['id']] : [];
+                }
             }
         }
 
-        //放疗
-        $flwhere[] = ['yongfa', '=', '放疗药品'];
-        $fangliao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $flwhere))->orderBy('yizhu_id', 'desc')->get();
-        $fangliao = json_decode(json_encode($fangliao), true);
+        if($type == 'fangliao'){
+            //放疗
+            $flwhere[] = ['yongfa', '=', '放疗药品'];
+            $fangliao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $flwhere))->orderBy('yizhu_id', 'desc')->get();
+            $result = json_decode(json_encode($fangliao), true);
+        }
 
-        //化疗
-        $hlwhere[] = ['yongfa', '=', '化疗药品'];
-        $hualiao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $hlwhere))->orderBy('yizhu_id', 'desc')->get();
-        $hualiao = json_decode(json_encode($hualiao), true);
+        if($type == 'hualiao'){
+            //化疗
+            $hlwhere[] = ['yongfa', '=', '化疗药品'];
+            $hualiao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $hlwhere))->orderBy('yizhu_id', 'desc')->get();
+            $result = json_decode(json_encode($hualiao), true);
+        }
 
-        $result = array(
-            'bingchengjilu' => $bingchengjilu,
-            'shoushu' => $shoushu,
-            'jiancha' => $jiancha,
-            'jianya' => $jianya,
-            'fangliao' => $fangliao,
-            'hualiao' => $hualiao
-        );
         return $result;
     }
 }
