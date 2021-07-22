@@ -36,7 +36,7 @@ class MessageLogic extends BaseLogic
                 ->select('m.*', 'f.name as department_name', 'b.name as followup_group_name', 'e.hospital_name')
                 ->leftJoin('zpd_followup_group as b', 'm.followup_group_id', '=', 'b.id')
                 ->leftJoin('zpd_hospital as e', 'm.hospital_id', '=', 'e.id')
-                ->leftJoin('zpd_department as f', 'f.id', '=', 'm.department_id')
+                ->leftJoin('zpd_department as f', 'f.depart_id', '=', 'm.department_id')
                 ->where($where)
                 ->orderBy('id','desc')
                 ->paginate($limit);

@@ -10,6 +10,7 @@ use App\Http\Models\FollowupGroup;
 use App\Http\Models\PatientGroup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 
 class AjaxController extends Controller
@@ -205,6 +206,38 @@ class AjaxController extends Controller
             }else{
                 return $this->ajaxReturn(['code'=>100,'msg'=>'操作失败']);
             }
+            
+        }else{
+            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+        }
+    }
+
+    //实时获取消息
+    public function getNews(Request $request)
+    {
+        if($this->isPost())
+        {
+            $this->admin_user = Auth::guard('admin')->user();
+            $this->hospital_id = $this->admin_user->hospital_id;
+            $this->department_id = $this->admin_user->department_id;
+
+            $where = [];
+            $where['type'] = 1;
+            $where['terminal_type'] = 2;
+            $where['is_del'] = 0;
+            $where['remind_flag'] = 0;
+
+            if ($this->admin_id != 1){
+                $where['hospital_id'] = $this->hospital_id;
+            }
+
+            if(!empty($this->department_id)){
+                $where['department_id'] = $this->department_id;
+            }
+
+            $num = DB::table('zpd_message')->where($where)->count();
+            
+            return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','num'=>$num]);
             
         }else{
             return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);

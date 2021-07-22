@@ -162,4 +162,5 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/news/index', ['uses' => 'NewsController@index']);
     Route::post('/Ajax/newsRead', ['uses' => 'AjaxController@newsRead']);
     Route::post('/Ajax/newsReadAgin', ['uses' => 'AjaxController@newsReadAgin']);
+    Route::post('/Ajax/getNews', ['uses' => 'AjaxController@getNews']);
 });

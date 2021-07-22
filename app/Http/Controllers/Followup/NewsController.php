@@ -35,6 +35,8 @@ class NewsController extends BackendController
 
         if ($keshi_id){
             $where['m.department_id'] = $keshi_id;
+        }else if(!empty($this->department_id)){
+            $where['m.department_id'] = $this->department_id;
         }
 
         if ($followup_group_id){

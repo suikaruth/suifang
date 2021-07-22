@@ -19,7 +19,7 @@
                     <li class="dropdown"></li>
                 </ul>
                 <ul class="nav navbar-nav">
-                    <li>
+                    <li id="newicon">
                     <a href="{{ url('/followup/news/index') }}" style="padding: 0px;margin: 12px 0;background-color: initial;">
                         <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/xiaoxi.jpg') }}">
                     </a>

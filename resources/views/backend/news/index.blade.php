@@ -117,7 +117,7 @@
                         <select name="keshi_id" id="keshi_id" class="form-control">
                             <option value="">请选择科室</option>
                             @foreach($deps as $des)
-                                <option value="{{$des['depart_id']}}" @if(is_numeric($get['keshi_id']) && $get['keshi_id'] == $des['id']) selected @endif>{{$des['name']}}</option>
+                                <option value="{{$des['depart_id']}}" @if(is_numeric($get['keshi_id']) && $get['keshi_id'] == $des['depart_id']) selected @endif>{{$des['name']}}</option>
                             @endforeach
                         </select>
                     </div>

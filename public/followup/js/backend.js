@@ -377,3 +377,17 @@ function isInArray(arr, val){
     }
     return false;
 }
+
+//实时获取消息
+setInterval (function () {
+    $.post('/followup/Ajax/getNews',{},function (data) {
+        if(data.code == 200)
+        {
+            if(data.num == 0){
+                $('#newicon').find('img').attr('src','/followup/ext/adminlte/dist/img/xiaoxi.jpg');
+            }else{
+                $('#newicon').find('img').attr('src','/followup/ext/adminlte/dist/img/xiaoxiw.png');
+            }
+        }
+    },'json');
+}, 1000);
