@@ -149,9 +149,19 @@ class ScheduleController extends BackendController
     public function result(PatientPlan $patient_plan, Request $request)
     {
         if ($this->isPost()) {
-
+            $status = $patient_plan->status;
+            
+            //待反馈->无法联系->待反馈
+            //待反馈->死亡->死亡中止
+            if($patient_plan->status == PatientPlan::STATUS_PENDING && ($request->result??'') && $request->result == '死亡'){
+                $status = PatientPlan::STATUS_DIE;
+            }
+            //已反馈->已完成
+            if($patient_plan->status == PatientPlan::STATUS_RECEIVED){
+                $status = PatientPlan::STATUS_FINISH;
+            }
             $update = [
-                'status'      => PatientPlan::STATUS_FINISH,
+                'status'      => $status,
                 'updated_by'  => $this->admin_id
             ];
             if($request->result??''){
