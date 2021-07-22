@@ -194,9 +194,9 @@
                                         <th>{{$key+1}}</th>
                                         <th>{{$vo['info']['name']}}<input name="followup_id[]" style="display: none" value="{{$vo['info']['id']}}"></th>
 
-                                        <th><span>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</span><input name="followup_start_day[]" style="display: none" value="{{$vo['start_day']}}"><input name="followup_start_day_type[]" style="display: none" value="{{$vo['start_day_type']}}"></th>
+                                        <th><span>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</span><input name="followup_start_day[]" style="display: none" value="{{$vo['start_day']}}"><input name="followup_start_day_type[]" style="display: none" value="{{$vo['start_day_type']}}"><input name="followup_start_day_type1[]" style="display: none" value="{{$vo['start_day_type1']}}"></th>
 
-                                        <th><span>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</span><input name="followup_end_day[]" style="display: none" value="{{$vo['end_day']}}"><input name="followup_end_day_type[]" style="display: none" value="{{$vo['end_day_type']}}"></th>
+                                        <th><span>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</span><input name="followup_end_day[]" style="display: none" value="{{$vo['end_day']}}"><input name="followup_end_day_type[]" style="display: none" value="{{$vo['end_day_type']}}"><input name="followup_end_day_type1[]" style="display: none" value="{{$vo['end_day_type1']}}"></th>
 
 {{--                                        <th>{{$vo['sfpercent']}}</th>--}}
                                         <th>

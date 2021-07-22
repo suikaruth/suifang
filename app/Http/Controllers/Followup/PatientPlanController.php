@@ -147,6 +147,10 @@ class PatientPlanController extends BackendController
         if ($this->isPost()){
             $post = $request->all();
             $plan_id = $post['plan_id'];
+            if(empty($post['patient_id_enabled'])){
+                $msg = ['msg' => "请选择患者"];
+                return $this->ajaxReturn($msg);
+            }
             $patient_id = explode(',',$post['patient_id_enabled']);
             $patient_id_disabled = explode(',',$post['patient_id_disabled']);
             $planTaskList = $this->planTaskLogic->getAllList(['plan_id'=>$plan_id])->toArray();
@@ -158,6 +162,7 @@ class PatientPlanController extends BackendController
             $insert['status'] = 1;
             $insert['created_at'] = date('Y-m-d H:i:s',time());
             $datetype = ['天'=>'day','周'=>'week','月'=>'month'];
+            $dict = [2001=>'chuyuan_time',2002=>'shoushu_time',2003=>'hualiao_time','chuyuan_time'=>'出院','shoushu_time'=>'手术','hualiao_time'=>'化疗医嘱'];
             if ($post['patient_id_enabled']) {
                 foreach ($planTaskList as $key => $val) {
                     foreach ($patient_id as $ke => $va) {
@@ -165,11 +170,24 @@ class PatientPlanController extends BackendController
                         $insert['type'] = $val['type'];
                         $insert['patient_id'] = $va;
                         $insert['admin_id'] = $this->admin_id;
+                        $patient_info = $this->patientModel->selectOne(['patientid'=>$va]);
                         $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($va)->toArray();
+                        $start_col = $dict[$val['start_day_type']];
+                        if(strtotime($diagnosisInfo[$start_col]) <= 0){
+                            $msg = ['msg' => "患者{$patient_info['name']}暂无{$dict[$start_col]}时间，无法生成计划，请确认"];
+                            DB::rollback();
+                            return $this->ajaxReturn($msg);
+                        }
+                        $end_col = $dict[$val['end_day_type']];
+                        if(strtotime($diagnosisInfo[$end_col]) <= 0){
+                            $msg = ['msg' => "患者{$patient_info['name']}暂无{$dict[$start_col]}时间，无法生成计划，请确认"];
+                            DB::rollback();
+                            return $this->ajaxReturn($msg);
+                        }
                         $start_time = "+{$val['start_day']} {$datetype[$val['start_day_type1']]}";
-                        $insert['start_time'] = date("'Y-m-d H:i:s",strtotime($start_time,strtotime($diagnosisInfo['chuyuan_time'])));
+                        $insert['start_time'] = date("'Y-m-d H:i:s",strtotime($start_time,strtotime($diagnosisInfo[$start_col])));
                         $end_time = "+{$val['end_day']} {$datetype[$val['end_day_type1']]}";
-                        $insert['end_time'] = date("'Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo['chuyuan_time'])));
+                        $insert['end_time'] = date("'Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo[$end_col])));
                         $id = $this->model->insertGetId($insert);
                         if (!$id) {
                             $msg = ['msg' => '保存失败'];

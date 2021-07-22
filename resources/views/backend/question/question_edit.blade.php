@@ -157,6 +157,7 @@
                     type: "POST",
                     data: function (params) {
                         var query = {
+                            keyword:params.term,
                             hospital_id: $("#hospital_id").val(),
                             department_id: $("#department_id").val(),
                             page: params.page || 1

@@ -1,5 +1,21 @@
 @extends('backend.layouts.admin')
 @section('css')
+    <style>
+        .box-body{
+            width: 100%;
+            overflow-x: auto;
+        }
+        .table{
+            width: 110%;
+            max-width: 110%;
+        }
+        .table th:last-child,  .table tr td:last-child {
+            position: sticky;
+            right: 0;
+            z-index: 1;
+            background-color: #f5f7fa;
+        }
+    </style>
 @endsection
 @section('js')
 @endsection
@@ -108,8 +124,8 @@
             </script>
         </div>
         <!-- /.box-header -->
-        <div class="box-body" style="overflow-x: auto;">
-            <table class="table table-bordered table-hover" style="width: 150%; !important; max-width: 150% !important;">
+        <div class="box-body">
+            <table class="table table-bordered table-hover">
                 <thead>
                     <tr>
                         <th><input type="checkbox" class="selectAll" data-select="0"/></th>

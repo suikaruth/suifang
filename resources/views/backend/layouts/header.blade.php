@@ -32,13 +32,9 @@
                         </a>
                         <ul class="dropdown-menu">
                             <!-- User image -->
-                            <li class="user-header">
-                                <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/user2-160x160.jpg') }}"
-                                     class="img-circle"
-                                     alt="User Image">
-
+                            <li class="user-header" style="height: 90px">
                                 <p>
-                                    {{$adminInfo['realname']}} | {{$adminInfo['role']['name']}}
+                                    {{$adminInfo['user_number']}}&nbsp;&nbsp;{{$adminInfo['realname']}} | {{$adminInfo['role']['name']}}
                                     <small>本次登录时间：{{$adminInfo['login_time']}}</small>
                                 </p>
                             </li>

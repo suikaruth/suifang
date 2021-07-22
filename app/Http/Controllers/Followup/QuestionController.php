@@ -143,11 +143,14 @@ class QuestionController extends BackendController
     {
         $hospital_id = $request->input('hospital_id');
         $department_id = $request->input('department_id');
+        $keyword = $request->input('keyword');
         $page = $request->input('page');
         $pageSize = 15;
         $dictModel = new Dict();
         $where['hospital_id']=$hospital_id;
         $where['depart_id']=$department_id;
+        if($keyword)
+            $where[]=['dict_name','like',"%{$keyword}%"];
         $where['dict_type']=1;
         $where['is_del']=0;
         $list = $dictModel->where($where)->offset(($page - 1) * $pageSize)
