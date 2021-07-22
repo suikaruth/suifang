@@ -50,6 +50,7 @@
                 <th style="width: 60px;">性别</th>
                 <th style="width: 60px;">年龄</th>
                 <th style="width: 60px;">住院号</th>
+                <th style="width: 80px;">术前pg-sga</th>
                 <th style="width: 150px;">手术名称</th>
                 <th style="width: 70px;">麻醉方法</th>
                 <th style="width: 90px;">手术开始时间</th>
@@ -73,6 +74,7 @@
                 </td>
                 <td>{{$patient['age']}}</td>
                 <td>{{$patient['diagnosis']['zhuyuan_num']}}</td>
+                <td>{{$vo['sq_pg_sga']}}</td>
                 <td>{{$vo['shoushumingcheng']}}</td>
                 <td>{{$vo['mazuifangfa']}}</td>
                 <td>{{$vo['star_time']}}</td>

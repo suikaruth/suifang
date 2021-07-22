@@ -134,6 +134,10 @@
                         <td>{{$patient['diagnosis']['item']}}</td>
                     </tr>
                     <tr>
+                        <td>入院时PG-SGA</td>
+                        <td colspan="7">{{$patient['diagnosis']['ryq_pg_sga']}}</td>
+                    </tr>
+                    <tr>
                         <td>综合诊断</td>
                         <td colspan="7">{{$patient['diagnosis']['comprehensive_diagnosis']}}</td>
                     </tr>
