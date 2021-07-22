@@ -60,20 +60,32 @@ class PatientPlanController extends BackendController
         $where['status'] = 0;
         $hospital_id = $request->input('hospital_id');
         $followup_group_id = $request->input('followup_group_id');
+        $patient_group_id = $request->input('patient_group_id');
+        $str = '';
         if ($followup_group_id) {
-            $where['followup_group_id'] = $followup_group_id;
+            $str = "(find_in_set(".$followup_group_id.",followup_group_id))";
         }
-        if($this->department_id)
-            $where['department_id'] = $this->department_id;
+        if ($patient_group_id) {
+            if(!empty($str))
+                $str.= ' and ';
+            $str.= "(find_in_set(".$patient_group_id.",patient_group_id))";
+        }
+        $department_id = $request->input('department_id');
+        if($department_id){
+            $where['department_id'] = $department_id;
+        }else {
+            if ($this->department_id)
+                $where['department_id'] = $this->department_id;
+        }
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $where['hospital_id'] = $hospital_id;
-            $list = $this->planLogic->getList($where);
+            $list = $this->planLogic->getList($where,[],['*'],10,[],$str);
         }elseif ($this->hospital_id){
             $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
-            $list = $this->planLogic->getList($where,$whereIn);
+            $list = $this->planLogic->getList($where,$whereIn,['*'],10,[],$str);
         }else{
-            $list = $this->planLogic->getList($where);
+            $list = $this->planLogic->getList($where,[],['*'],10,[],$str);
         }
 
         foreach ($list as $key => $val){
@@ -86,7 +98,9 @@ class PatientPlanController extends BackendController
             $plan_id = $plan_id_temp;
         }
 
+        $this->getDeps();
         $this->getfollowupgroup();
+        $this->getpatientgroup();
         $this->assign('list',$list);
 
         $list->appends($_GET);
@@ -170,6 +184,7 @@ class PatientPlanController extends BackendController
                         $insert['type'] = $val['type'];
                         $insert['patient_id'] = $va;
                         $insert['admin_id'] = $this->admin_id;
+                        $insert['followup_mode'] = $val['followup']['type'];
                         $patient_info = $this->patientModel->selectOne(['patientid'=>$va]);
                         $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($va)->toArray();
                         $start_col = $dict[$val['start_day_type']];

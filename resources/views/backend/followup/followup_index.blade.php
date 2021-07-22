@@ -132,6 +132,14 @@
                         </select>
                     </div>
                     <div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control">
+                            <option value="">请选择随访组</option>
+                            @foreach($groups as $gp)
+                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                 </form>

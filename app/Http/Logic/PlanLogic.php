@@ -21,12 +21,16 @@ class PlanLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where=[],$whereIn=[],$field=['*'],$limit=10,$orWhere=[]){
+    public function getList($where=[],$whereIn=[],$field=['*'],$limit=10,$orWhere=[],$str=''){
         $where['is_del'] = 0;
         if (!empty($whereIn)){
-            return $this->model->where($where)->whereIn($whereIn[0],$whereIn[1])->orWhere($orWhere)->select($field)->simplepaginate($limit);
+            return $this->model->when(!empty($str),function ($query) use ($str){
+                return $query->whereRaw($str);
+            })->where($where)->whereIn($whereIn[0],$whereIn[1])->orWhere($orWhere)->select($field)->simplepaginate($limit);
         }else{
-            return $this->model->where($where)->orWhere($orWhere)->select($field)->simplepaginate($limit);
+            return $this->model->when(!empty($str),function ($query) use ($str){
+                return $query->whereRaw($str);
+            })->where($where)->orWhere($orWhere)->select($field)->simplepaginate($limit);
         }
     }
 
