@@ -242,7 +242,7 @@
                 return false;
             }
 
-            $.post('/followup/Ajax/NewsRead',{ids:ids},function (data) {
+            $.post('/followup/Ajax/newsRead',{ids:ids},function (data) {
                 obalert(data);
                 if(data.code == 200)
                 {
@@ -258,7 +258,7 @@
 
         $('.jump').click(function(){
             var id = $(this).attr('data-id');
-            $.post('/followup/Ajax/NewsReadAgin',{id:id,type:2},function (data) {
+            $.post('/followup/Ajax/newsReadAgin',{id:id,type:2},function (data) {
                 if(data.code == 200)
                 {
                     window.location.href = '/followup/patient/medicalrecord';
@@ -272,7 +272,7 @@
         $(document).on('click','.hasRead',function()
         {
             var id = $(this).attr('data-id');
-            $.post('/followup/Ajax/NewsReadAgin',{id:id,type:1},function (data) {
+            $.post('/followup/Ajax/newsReadAgin',{id:id,type:1},function (data) {
                 obalert(data);
                 if(data.code == 200)
                 {
@@ -285,7 +285,7 @@
         $(document).on('click','.noRead',function()
         {
             var id = $(this).attr('data-id');
-            $.post('/followup/Ajax/NewsReadAgin',{id:id,type:2},function (data) {
+            $.post('/followup/Ajax/newsReadAgin',{id:id,type:2},function (data) {
                 obalert(data);
                 if(data.code == 200)
                 {

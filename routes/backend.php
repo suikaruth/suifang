@@ -160,6 +160,6 @@ Route::group(['middleware' => ['web']], function () {
 
     # ------------------ 消息 ------------------------
     Route::get('/news/index', ['uses' => 'NewsController@index']);
-    Route::post('/Ajax/NewsRead', ['uses' => 'AjaxController@NewsRead']);
-    Route::post('/Ajax/NewsReadAgin', ['uses' => 'AjaxController@NewsReadAgin']);
+    Route::post('/Ajax/newsRead', ['uses' => 'AjaxController@newsRead']);
+    Route::post('/Ajax/newsReadAgin', ['uses' => 'AjaxController@newsReadAgin']);
 });
