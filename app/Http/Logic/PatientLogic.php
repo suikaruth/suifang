@@ -138,10 +138,11 @@ class PatientLogic extends BaseLogic
                 break;
         }
 
-        $patient_ids = DB::table('zpd_patient_plan as pp')
-            ->leftJoin('zpd_patient as p', 'pp.patient_id', '=', 'p.patientid')
-            ->leftJoin('zpd_followup_group_patient as fgr', 'pp.patient_id', '=', 'fgr.patient_id')
-            ->leftJoin('zpd_patient_group_relation as pgr', 'pp.patient_id', '=', 'pgr.patient_id')
+        $list =  $this->model->with(['followupgroup'])
+            ->from('zpd_patient as p')
+            ->leftJoin('zpd_patient_plan as pp', 'p.patientid', '=', 'pp.patient_id')
+            ->leftJoin('zpd_followup_group_patient as fgr', 'p.patientid', '=', 'fgr.patient_id')
+            ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 return $query->where('p.hospital_id', $hospital_id);
             })
@@ -163,32 +164,21 @@ class PatientLogic extends BaseLogic
             ->when($time, function ($query) use ($request) {
                 return $query->whereDate('pp.end_time', '<', now()->toDateString());
             })
+            ->where('p.is_del', 0)
             ->where('pp.is_del', 0)
-            ->select('pp.patient_id')
-            ->groupBy('pp.patient_id')
-            ->orderBy('pp.patient_id')
-            ->pluck('patient_id')->toArray();
+            ->select('p.*')
+            ->groupBy('p.patientid')
+            ->orderBy('p.patientid')
+            ->get();
 
-        $list = [];
-
-        if ($patient_ids) {
-            $list = $this->model->with(['followupgroup'])
-                ->when($name, function ($query) use ($name) {
-                    return $query->where('name', 'like', '%' . $name . '%');
-                })
-                ->whereIn('patientid', $patient_ids)
-                ->orderBy('id', 'desc')
-                ->get()->toArray();
-        }
-
-        return $list;
+        return $list->toArray();
 
     }
 
     /**
      * 今日病案查看
      */
-    public function getTodayMedicalList($request, $department_id = '')
+    public function getTodayMedicalList($request,$hospital_id = '', $department_id = '')
     {
         $start_time = $request->input('start_time') ?: now()->toDateString();
         $mode = $request->input('mode');
@@ -196,43 +186,39 @@ class PatientLogic extends BaseLogic
         $name = $request->input('name');
 
         //获取符合条件的随访计划数据
-        $patient_plans = PatientPlan::query()
+        $list = $this->model->with(['followupgroup'])
+            ->from('zpd_patient as p')
+            ->leftJoin('zpd_patient_plan as pp', 'pp.patient_id', '=', 'p.patientid')
             ->when($status, function ($query) use ($status) {
-                return $query->where('status', $status);
+                return $query->where('pp.status', $status);
             })
             ->when($mode, function ($query) use ($mode) {
-                return $query->where('followup_mode', $mode);
+                return $query->where('pp.followup_mode', $mode);
             })
             ->when($start_time, function ($query) use ($start_time) {
-                return $query->whereDate('start_time', '<=', $start_time)
-                             ->whereDate('end_time', '>=', $start_time);
+                return $query->whereDate('pp.start_time', '<=', $start_time)
+                    ->whereDate('pp.end_time', '>=', $start_time);
             })
-            ->where('is_del', 0)
-            ->groupBy('patient_id')
-            ->orderBy('patient_id')
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('p.hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->where('p.department_id', $department_id);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('p.name', 'like', '%' . $name . '%');
+            })
+            ->where('p.is_del', 0)
+            ->where('pp.is_del', 0)
+            ->select('p.*','pp.followup_mode')
+            ->groupBy('p.patientid')
+            ->orderBy('p.patientid')
             ->get();
 
-        $total = $patient_plans->count();
-        $wx = $patient_plans->where('followup_mode', PatientPlan::MODE_WX)->count();
+        $total = $list->count();
+        $wx = $list->where('followup_mode', PatientPlan::MODE_WX)->count();
 
-        $list = [];
-
-        $patient_ids = $patient_plans->pluck('patient_id')->toArray();
-
-        if ($patient_ids) {
-            $list = $this->model->with(['followupgroup'])
-                ->when($name, function ($query) use ($name) {
-                    return $query->where('name', 'like', '%' . $name . '%');
-                })
-                ->when($department_id, function ($query) use ($department_id) {
-                    return $query->where('department_id', $department_id);
-                })
-                ->whereIn('patientid', $patient_ids)
-                ->orderBy('id', 'desc')
-                ->get()->toArray();
-        }
-
-        return [$total, $wx, $list];
+        return [$total, $wx, $list->toArray()];
     }
 
     /**
