@@ -38,7 +38,7 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2">随访结果消息</label>
                     <div class="col-sm-6">
-                        <textarea type="text" class="form-control" rows="5" name="message" data-rule="required" style="resize:none;"
+                        <textarea type="text" class="form-control" rows="5" name="message" style="resize:none;"
                                   @if(!in_array($patient_plan->status, [\App\Http\Models\PatientPlan::STATUS_PENDING, \App\Http\Models\PatientPlan::STATUS_RECEIVED])) disabled @endif>{{$patient_plan->message}}</textarea>
                     </div>
                 </div>

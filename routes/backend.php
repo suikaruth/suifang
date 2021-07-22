@@ -154,7 +154,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/schedule/result/{patient_plan}',['uses' => 'ScheduleController@result','as'=>'schedule.result']);
     Route::any('/schedule/delete/{patient_plan}',['uses' => 'ScheduleController@delete','as'=>'schedule.delete']);
     Route::any('/schedule/answer/{patient_plan}',['uses' => 'ScheduleController@answer','as'=>'schedule.answer']);
-    Route::any('/schedule/remind/{patient_plan}',['uses' => 'ScheduleController@remind','as'=>'schedule.remind']);
+    Route::any('/schedule/again_remind/{patient_plan}',['uses' => 'ScheduleController@againRemind','as'=>'schedule.again_remind']);
     Route::post('/medical/detail_other',['uses' => 'MedicalController@detail_other']);
 
 
