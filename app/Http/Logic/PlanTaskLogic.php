@@ -23,7 +23,7 @@ class PlanTaskLogic extends BaseLogic
      */
     public function getAllList($where=[],$orWhere=[]){
         $where['is_del'] = 0;
-        return $this->model->where($where)->orWhere($orWhere)->get();
+        return $this->model->with('followup')->where($where)->orWhere($orWhere)->get();
     }
 
 }

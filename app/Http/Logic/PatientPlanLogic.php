@@ -71,7 +71,9 @@ class PatientPlanLogic extends Base
         $list = $this->model->with(['followup', 'plan', 'planlogs' => function ($query) {
                     $query->where('updated_field', 'followup_mode');
             }])
-            ->where(['patient_id' => $patient_id, 'type' => 1, 'is_del' => 0])->get();
+            ->where(['patient_id' => $patient_id, 'type' => 1, 'is_del' => 0])
+            ->orderBy('start_time')
+            ->get();
 
         return $list;
     }

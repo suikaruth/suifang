@@ -18,4 +18,9 @@ class PlanTask extends Base
         2 => '宣教',
     ];
 
+    public function followup()
+    {
+        return $this->belongsTo(Followup::class, 'template_id', 'id')->where('is_del', 0);
+    }
+
 }

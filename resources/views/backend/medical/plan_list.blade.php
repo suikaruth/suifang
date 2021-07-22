@@ -46,7 +46,7 @@
 <div class="title">
     <span>随访反馈</span>&nbsp;&nbsp;
     @if($patient['followup_status'] != 2 && $patient_id)
-        <a href="javascript:void(0);" data-title="添加随访表单" data-width="70%" data-height="70%"
+        <a href="javascript:void(0);" data-title="添加随访表单" data-width="60%" data-height="82%"
            data-url="{{ route('schedule.add', ['patient' => $patient->patientid])}}"
            class="btn btn-sm ajax-dialog"><i class="fa fa-plus"></i>添加随访表单
         </a>
@@ -60,8 +60,8 @@
     <table class="table table-bordered table-hover text-nowrap">
         <thead>
         <tr>
-            <th>计划名称</th>
-            <th>分派时间</th>
+            <th></th>
+
             <th>随访表单</th>
             <th>状态</th>
             <th>随访方式</th>
@@ -70,6 +70,8 @@
             <th>实际完成时间</th>
             <th>随访结果</th>
             <th>随访结果备注</th>
+            <th>计划名称</th>
+            <th>分派时间</th>
             <th>操作</th>
         </tr>
         </thead>
@@ -77,11 +79,12 @@
             <tbody>
             @foreach($suifangs as $suifang)
                 <tr>
-                    <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                        {{$suifang->plan->name}}
+                    <td>
+                        @if(formatDate($suifang->start_time) <= now()->toDateString() && formatDate($suifang->end_time) >= now()->toDateString() )
+                            <img class="today" src="{{asset('followup/img/today.png')}}">
+                        @endif
                     </td>
-                    <td>{{formatDate($suifang->created_at)}}</td>
-                    <td>{{$suifang->followup->name}}</td>
+                    <td class="text-br" title="{{$suifang->followup->name}}">{{$suifang->followup->name}}</td>
                     <td>{{\App\Http\Models\PatientPlan::$statusMap[$suifang->status]}}</td>
                     <td>
                         @if(count($suifang->planlogs)>0)
@@ -100,6 +103,10 @@
                     <td>{{formatDate($suifang->finish_time)}}</td>
                     <td>{{$suifang->result}}</td>
                     <td>{{$suifang->remark}}</td>
+                    <td class="text-br" title="{{$suifang->plan->name}}">
+                        {{$suifang->plan->name}}
+                    </td>
+                    <td>{{formatDate($suifang->created_at)}}</td>
                     <td>
                         <div class="act">
                             @inject('act', 'App\Presenters\PatientPlanActPresenter')

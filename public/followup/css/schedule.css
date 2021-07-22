@@ -202,3 +202,18 @@
     border-top-left-radius:0!important;
     border-bottom-left-radius:0!important;
 }
+
+.today{
+    width:20px;
+}
+
+.text-br {
+    display: block;
+    width: 100px;
+    border-bottom: 0;
+    border-right: 0;
+    word-break: keep-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

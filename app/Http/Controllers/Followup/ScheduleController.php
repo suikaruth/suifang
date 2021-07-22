@@ -15,10 +15,12 @@ use Illuminate\Support\Facades\DB;
 
 class ScheduleController extends BackendController
 {
+    protected $wx;
 
     public function __construct()
     {
         parent::__construct();
+        $this->wx   = config('wxtemp');
     }
 
     /**
@@ -29,36 +31,15 @@ class ScheduleController extends BackendController
     public function add(Patient $patient, Request $request)
     {
         if ($this->isPost()) {
-            $start_days = $request->input('start_days');
-            $end_days = $request->input('end_days');
-            $start_type = $request->input('start_type');
-            $end_type = $request->input('end_type');
-            if (!$start_type || !$end_type) {
-                return $this->ajaxReturn(['code' => 100, 'msg' => '请选择出院或者术后或者化疗医嘱']);
-            }
-
-            //根据出院、术后获取起点时间
-            $dictModel = new Dict();
-            $start_dict = $dictModel->selectOne(['dict_id' => $start_type]);
-            $field = $this->getTimeField($start_dict['dict_name']);
-
-            $start_time = Carbon::parse($patient['diagnosis'][$field])->addDays($start_days)->startOfDay()->toDateTimeString();
-
-            //根据出院、术后获取重点时间
-            $end_dict = $dictModel->selectOne(['dict_id' => $end_type]);
-            $field = $this->getTimeField($end_dict['dict_name']);
-            $end_time = Carbon::parse($patient->diagnosis->$field)->addDays($end_days)->endOfDay()->toDateTimeString();
-
-            if ($start_time >= $end_time) {
-                return $this->ajaxReturn(['code' => 100, 'msg' => '开始时间不能大于结束时间']);
-            }
+            $start_time = $request->input('start_time');
+            $end_time = $request->input('end_time');
 
             PatientPlan::create([
                 'patient_id' => $patient->patientid,
                 'template_id' => $request->input('followup_id'),
                 'type' => 1,
-                'start_time' => $start_time,
-                'end_time' => $end_time,
+                'start_time' => Carbon::parse($start_time)->startOfDay()->toDateTimeString(),
+                'end_time' => Carbon::parse($end_time)->endOfDay()->toDateTimeString(),
                 'admin_id' => $this->admin_id,
             ]);
 
@@ -101,13 +82,18 @@ class ScheduleController extends BackendController
     public function batch(Patient $patient, Request $request)
     {
         if ($this->isPost()) {
+
             PatientPlan::query()
                 ->where('patient_id', $patient->patientid)
                 ->where('status', PatientPlan::STATUS_PENDING)
                 ->where('followup_mode', '<>', $request->followup_mode)
-                ->update([
-                    'followup_mode' => $request->followup_mode
-                ]);
+                ->get()
+                ->each(function (PatientPlan $item) use ($request) {
+                    $item->update([
+                        'followup_mode' => $request->followup_mode,
+                        'updated_by' => $this->admin_id,
+                    ]);
+                });
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
@@ -163,9 +149,19 @@ class ScheduleController extends BackendController
     public function result(PatientPlan $patient_plan, Request $request)
     {
         if ($this->isPost()) {
-
+            $status = $patient_plan->status;
+            
+            //待反馈->无法联系->待反馈
+            //待反馈->死亡->死亡中止
+            if($patient_plan->status == PatientPlan::STATUS_PENDING && ($request->result??'') && $request->result == '死亡'){
+                $status = PatientPlan::STATUS_DIE;
+            }
+            //已反馈->已完成
+            if($patient_plan->status == PatientPlan::STATUS_RECEIVED){
+                $status = PatientPlan::STATUS_FINISH;
+            }
             $update = [
-                'status'      => PatientPlan::STATUS_FINISH,
+                'status'      => $status,
                 'updated_by'  => $this->admin_id
             ];
             if($request->result??''){
@@ -176,8 +172,12 @@ class ScheduleController extends BackendController
             }
             if($request->message??''){
                 $update['message'] = $request->message;
+                //随访反馈提醒
+                $url = $this->wx['url'].'?type=6&patient_plan_id='.$patient_plan->id;
+                curlGet($url);
             }
             $patient_plan->update($update);
+
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
@@ -207,11 +207,11 @@ class ScheduleController extends BackendController
      * @param Request $request
      * @return mixed
      */
-    public function remind(PatientPlan $patient_plan, Request $request)
+    public function againRemind(PatientPlan $patient_plan, Request $request)
     {
         if ($this->isPost()) {
-            $url = 'http://test.dkzpd.com/sfapi/v1/wxtemplate/index?type=5&patient_plan_id='.$patient_plan->id.'&is_old=1';
-//            curlGet($url);
+            $url = $this->wx['url'].'?type=5&patient_plan_id='.$patient_plan->id.'&is_old=1';
+            curlGet($url);
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
     }
@@ -241,6 +241,7 @@ class ScheduleController extends BackendController
                 FollowupAnswer::insert($insert);
 
                 $patient_plan->update([
+                    'finish_time' => now(),
                     'status'      => PatientPlan::STATUS_RECEIVED,
                     'updated_by'  => $this->admin_id,
                 ]);
@@ -263,7 +264,9 @@ class ScheduleController extends BackendController
     public function changeGroup(Patient $patient, Request $request)
     {
         if ($this->isPost()) {
-            //TODO
+            //删除患者原有的关系数据
+            PatientGroupRelation::where('patient_id',$patient->patientid)->delete();
+
             foreach ($request->group as $group_id) {
                 $insert[] = [
                     'patient_group_id' => $group_id,
@@ -271,6 +274,17 @@ class ScheduleController extends BackendController
                 ];
             }
             PatientGroupRelation::insert($insert);
+
+            //中止原有未完成的计划任务
+            PatientPlan::query()
+                ->where('patient_id', $patient->patientid)
+                ->whereIn('status', [PatientPlan::STATUS_PENDING,PatientPlan::STATUS_RECEIVED])
+                ->update([
+                    'status'     => PatientPlan::STATUS_GROUP,
+                    'updated_by' => $this->admin_id
+                ]);
+
+            //TODO 调用自动生成计划任务
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }

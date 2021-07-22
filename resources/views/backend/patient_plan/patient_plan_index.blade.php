@@ -116,10 +116,26 @@
                     </div>
                     @endif
                     <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @foreach($deps as $dp)
+                                <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
                             @foreach($groups as $gp)
                                 <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="patient_group_id" id="patient_group_id" class="form-control">
+                            <option value="">请选择患者分组</option>
+                            @foreach($patientgroup as $pg)
+                                <option value="{{$pg['id']}}" @if(is_numeric($get['patient_group_id']) && $get['patient_group_id'] == $pg['id']) selected @endif>{{$pg['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -130,7 +146,9 @@
             </div>
             <script type="text/javascript">
                 $("#hospital_id").select2();
+                $("#department_id").select2();
                 $("#followup_group_id").select2();
+                $("#patient_group_id").select2();
             </script>
         </div>
         <div class="box-body">
