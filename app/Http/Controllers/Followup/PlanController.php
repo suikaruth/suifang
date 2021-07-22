@@ -307,12 +307,15 @@ class PlanController extends BackendController
         $department_id = $request->input('department_id');
         $where['hospital_id'] = $hospital_id;
         $where['department_id'] = $department_id;
-        $whereNotIn = ['id',explode(',',$ids)];
+        $whereIn = [];
+        if(!empty($ids) && $ids != 'null')
+            $whereIn = ['followup_group_id',explode(',',$ids)];
+
         $list = [];
         if ($type == 1){
-            $list = $this->followupLogic->getNoSelected($where,$whereNotIn);
+            $list = $this->followupLogic->getNoSelected($where,$whereIn);
         }elseif ($type == 2){
-            $list = $this->missionLogic->getNoSelected($where,$whereNotIn);
+            $list = $this->missionLogic->getNoSelected($where,$whereIn);
         }
         $day_type_list = $this->dictLogic->getListByType($hospital_id,2);
 

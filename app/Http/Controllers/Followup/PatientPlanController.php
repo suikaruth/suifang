@@ -119,13 +119,12 @@ class PatientPlanController extends BackendController
             }
             $info['patient_group'] = implode(',',$patent_group);
         }
+
         $patientPlanList = $this->logic->getList(['zpd_patient_plan.plan_id' => $plan_id],'patient_id');
 
         foreach ($patientPlanList as &$val){
             $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
             $val['patient']['department_name'] = $departmentInfo['name'];
-            $val['diagnosis']['ruyuan_time'] = date('Y-m-d H:i:s',$val['diagnosis']['ruyuan_time']);
-            $val['diagnosis']['chuyuan_time'] = date('Y-m-d H:i:s',$val['diagnosis']['chuyuan_time']);
             $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($val['patient']['id']);
             if (!empty($diagnosisInfo)){
                 $val['patient']['zhuyuan_num'] = $diagnosisInfo['zhuyuan_num'];
@@ -135,6 +134,7 @@ class PatientPlanController extends BackendController
             $pgInfo = $this->patientGroupRelationLogic->getInfoByPatientId($val['patient_id']);
             $val['patient_group_name'] = $pgInfo['patientgroup']['name'];
         }
+
         $this->assign('status_array',$this->planModel->mp_status);
         $this->assign('info',$info);
         $this->assign('patientPlanList',$patientPlanList);

@@ -28,10 +28,9 @@ class PatientPlanLogic extends Base
     public function getList($where=[],$groupBy='',$field=['*'],$limit=15,$orWhere=[]){
         $where['zpd_patient_plan.is_del'] = 0;
         $where['zpd_patient.is_del'] = 0;
-        return $this->model->join('zpd_patient','zpd_patient_plan.patient_id','=','zpd_patient.id')
+        return $this->model->join('zpd_patient','zpd_patient_plan.patient_id','=','zpd_patient.patientid')
             ->with(['patient'])
             ->with(['diagnosis'])
-            ->where('zpd_patient.followup_status','<>',2)
             ->where($where)
             ->orWhere($orWhere)
             ->groupBy($groupBy)
