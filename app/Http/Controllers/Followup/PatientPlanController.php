@@ -184,7 +184,7 @@ class PatientPlanController extends BackendController
                         $insert['type'] = $val['type'];
                         $insert['patient_id'] = $va;
                         $insert['admin_id'] = $this->admin_id;
-                        $insert['followup_mode'] = $val['followup']['type'];
+                        $insert['followup_mode'] = $val['followup']['fangshi'];
                         $patient_info = $this->patientModel->selectOne(['patientid'=>$va]);
                         $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($va)->toArray();
                         $start_col = $dict[$val['start_day_type']];
