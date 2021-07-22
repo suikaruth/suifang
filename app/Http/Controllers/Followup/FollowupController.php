@@ -36,14 +36,22 @@ class FollowupController extends BackendController
 
     public function index(Request $request){
         $followup_id = $request->input('followup_id');
+        $followup_group_id = $request->input('followup_group_id');
+        $department_id = $request->input('department_id');
         $name = $request->input('name');
         $this->assign('name',$name);
 
         $where = [];
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
-        if($this->department_id)
-            $where['department_id'] = $this->department_id;
+        if($department_id){
+            $where['department_id'] = $department_id;
+        }else {
+            if ($this->department_id)
+                $where['department_id'] = $this->department_id;
+        }
+        if($followup_group_id)
+            $where['followup_group_id'] = $followup_group_id;
         $hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
@@ -60,6 +68,7 @@ class FollowupController extends BackendController
                 $followup_id_temp = $val['id'];
             }
         }
+
         $this->assign('list',$list);
 
 
@@ -83,6 +92,7 @@ class FollowupController extends BackendController
         }else{
             $info = [];
         }
+        $this->getDeps();
         $this->getfollowupgroup();
         $this->assign('info',$info);
         $this->assign('followup_id',$followup_id);

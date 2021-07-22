@@ -185,9 +185,9 @@ class PatientPlanController extends BackendController
                             return $this->ajaxReturn($msg);
                         }
                         $start_time = "+{$val['start_day']} {$datetype[$val['start_day_type1']]}";
-                        $insert['start_time'] = date("'Y-m-d H:i:s",strtotime($start_time,strtotime($diagnosisInfo[$start_col])));
+                        $insert['start_time'] = date("Y-m-d H:i:s",strtotime($start_time,strtotime($diagnosisInfo[$start_col])));
                         $end_time = "+{$val['end_day']} {$datetype[$val['end_day_type1']]}";
-                        $insert['end_time'] = date("'Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo[$end_col])));
+                        $insert['end_time'] = date("Y-m-d H:i:s",strtotime($end_time,strtotime($diagnosisInfo[$end_col])));
                         $id = $this->model->insertGetId($insert);
                         if (!$id) {
                             $msg = ['msg' => '保存失败'];
