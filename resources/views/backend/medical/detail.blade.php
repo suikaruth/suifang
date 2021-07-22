@@ -121,7 +121,7 @@
                         <td>出院日期</td>
                         <td>{{$patient['diagnosis']['chuyuan_time']>0? date("Y-m-d",$patient['diagnosis']['chuyuan_time']) :''}}</td>
                         <td>病案号</td>
-                        <td>{{$patient['diagnosis']['zhuyuan_num']}}</td>
+                        <td>{{$patient['bingan_hao']}}</td>
                     </tr>
                     <tr>
                         <td>就诊医院</td>

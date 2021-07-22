@@ -9,6 +9,7 @@ use App\Http\Models\Department;
 use App\Http\Models\FollowupGroup;
 use App\Http\Models\PatientGroup;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 
 class AjaxController extends Controller
@@ -161,5 +162,52 @@ class AjaxController extends Controller
             }
         }
         return $this->ajaxReturn($data);
+    }
+
+    public function newsRead(Request $request)
+    {
+        if($this->isPost())
+        {
+            $post = $request->all();
+            $ids = $post['ids'];
+
+            $re = DB::table('zpd_message')->whereIn('id', $ids)->update(['remind_flag' => 1,'updated_at'=>date('Y-m-d H:i:s')]);
+            
+            if($re){
+                return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','readIds'=>$ids]);
+            }else{
+                return $this->ajaxReturn(['code'=>100,'msg'=>'操作失败']);
+            }
+            
+        }else{
+            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+        }
+    }
+
+    public function newsReadAgin(Request $request)
+    {
+        if($this->isPost())
+        {
+            $post = $request->all();
+            $id = intval($post['id']);
+            $type = intval($post['type']);
+
+            if($type == 1){
+                $data = ['remind_flag' => 0,'updated_at'=>date('Y-m-d H:i:s')];
+            }else{
+                $data = ['remind_flag' => 1,'updated_at'=>date('Y-m-d H:i:s')];
+            }
+
+            $re = DB::table('zpd_message')->where('id','=', $id)->update($data);
+            
+            if($re){
+                return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','id'=>$id]);
+            }else{
+                return $this->ajaxReturn(['code'=>100,'msg'=>'操作失败']);
+            }
+            
+        }else{
+            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+        }
     }
 }
