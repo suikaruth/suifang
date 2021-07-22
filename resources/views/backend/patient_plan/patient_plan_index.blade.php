@@ -158,7 +158,7 @@
                         @if (count($list) > 0)
                             @foreach($list as $vo)
                                 <li>
-                                    <a href="?plan_id={{$vo['id']}}&name={{$name}}&hospital_id={{$hospital_id}}&page={{$get['page']}}" @if($vo['id'] == $plan_id) class="active" @endif>
+                                    <a href="?plan_id={{$vo['id']}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
                                         <p>{{$vo['name']}}</p>
                                         @if($admin_id == 1)
                                             <p>{{$vo['hospital']['hospital_name']}}</p>

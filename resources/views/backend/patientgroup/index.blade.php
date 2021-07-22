@@ -22,6 +22,14 @@
                         </div>
                     @endif
                     <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @foreach($deps as $dp)
+                                <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
                             @foreach($groups as $patientgroup)
@@ -41,6 +49,7 @@
                 </form>
                 <script type="text/javascript">
                     $("#hospital_id").select2();
+                    $("#department_id").select2();
                     $("#followup_group_id").select2();
                 </script>
             </div>

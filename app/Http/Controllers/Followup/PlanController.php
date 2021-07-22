@@ -50,44 +50,59 @@ class PlanController extends BackendController
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
         $followup_group_id = $request->input('followup_group_id');
+        $patient_group_id = $request->input('patient_group_id');
+        $str = '';
         if ($followup_group_id) {
-            $where['followup_group_id'] = $followup_group_id;
-            $statusWhere['followup_group_id'] = $followup_group_id;
+            $str = "(find_in_set(".$followup_group_id.",followup_group_id))";
         }
-        if($this->department_id) {
-            $where['department_id'] = $this->department_id;
-            $statusWhere['department_id'] = $this->department_id;
+        if ($patient_group_id) {
+            if(!empty($str))
+                $str.= ' and ';
+            $str.= "(find_in_set(".$patient_group_id.",patient_group_id))";
+        }
+        $department_id = $request->input('department_id');
+        if($department_id){
+            $where['department_id'] = $department_id;
+            $statusWhere['department_id'] = $department_id;
+        }else {
+            if($this->department_id) {
+                $where['department_id'] = $this->department_id;
+                $statusWhere['department_id'] = $this->department_id;
+            }
         }
         $hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $statusWhere['hospital_id'] = $where['hospital_id'] = $hospital_id;
-            $list = $this->logic->getList($where);
+            $list = $this->logic->getList($where,[],['*'],10,[],$str);
 
-            $allCount = $this->logic->getCount($where);
+            unset($where['status']);
+            $allCount = $this->logic->getCount($where,[],$str);
             $statusWhere['status'] = 0;
-            $StartCount = $this->logic->getCount($statusWhere);
+            $StartCount = $this->logic->getCount($statusWhere,[],$str);
             $statusWhere['status'] = 1;
-            $StopCount = $this->logic->getCount($statusWhere);
+            $StopCount = $this->logic->getCount($statusWhere,[],$str);
 
         }elseif ($this->hospital_id){
             $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
-            $list = $this->logic->getList($where,$whereIn);
+            $list = $this->logic->getList($where,$whereIn,['*'],10,[],$str);
 
-            $allCount = $this->logic->getCount($where,$whereIn);
+            unset($where['status']);
+            $allCount = $this->logic->getCount($where,$whereIn,$str);
             $statusWhere['status'] = 0;
-            $StartCount = $this->logic->getCount($statusWhere,$whereIn);
+            $StartCount = $this->logic->getCount($statusWhere,$whereIn,$str);
             $statusWhere['status'] = 1;
-            $StopCount = $this->logic->getCount($statusWhere,$whereIn);
+            $StopCount = $this->logic->getCount($statusWhere,$whereIn,$str);
 
         }else{
-            $list = $this->logic->getList($where);
+            $list = $this->logic->getList($where,[],['*'],10,[],$str);
 
-            $allCount = $this->logic->getCount($where);
+            unset($where['status']);
+            $allCount = $this->logic->getCount($where,[],$str);
             $statusWhere['status'] = 0;
-            $StartCount = $this->logic->getCount($statusWhere);
+            $StartCount = $this->logic->getCount($statusWhere,[],$str);
             $statusWhere['status'] = 1;
-            $StopCount = $this->logic->getCount($statusWhere);
+            $StopCount = $this->logic->getCount($statusWhere,[],$str);
         }
 
         $followup_group_list = FollowupGroup::get();
@@ -143,7 +158,9 @@ class PlanController extends BackendController
         $day_type_list = $this->dictLogic->getListByType($info['hospital_id'],2);
         $day_type_list = array_column(json_decode(json_encode($day_type_list),true), NULL, 'dict_id');
 
+        $this->getDeps();
         $this->getfollowupgroup();
+        $this->getpatientgroup();
         $this->assign('day_type_list',$day_type_list);
 
         $this->assign('status_array',$this->model->mp_status);

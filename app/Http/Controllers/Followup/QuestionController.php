@@ -39,8 +39,13 @@ class QuestionController extends BackendController
         if ($type){
             $where['type'] = $type;
         }
-        if($this->department_id)
-            $where['department_id'] = $this->department_id;
+        $department_id = $request->input('department_id');
+        if($department_id){
+            $where['department_id'] = $department_id;
+        }else {
+            if ($this->department_id)
+                $where['department_id'] = $this->department_id;
+        }
 
         $type_array = $this->model->mp_type;
         $this->assign('type_array',$type_array);
@@ -69,6 +74,7 @@ class QuestionController extends BackendController
             }
             $list[$key]['disease'] = implode(',',$disease);
         }
+        $this->getDeps();
         $list->appends($_GET);
         $this->assign('list',$list);
 

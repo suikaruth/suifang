@@ -46,12 +46,16 @@ class PlanLogic extends BaseLogic
     /**
      * 统计
      */
-    public function getCount($where=[],$whereIn=[]){
+    public function getCount($where=[],$whereIn=[],$str=''){
         $where['is_del'] = 0;
         if (!empty($whereIn)){
-            return $this->model->where($where)->whereIn($whereIn[0],$whereIn[1])->count();
+            return $this->model->when(!empty($str),function ($query) use ($str){
+                return $query->whereRaw($str);
+            })->where($where)->whereIn($whereIn[0],$whereIn[1])->count();
         }else{
-            return $this->model->where($where)->count();
+            return $this->model->when(!empty($str),function ($query) use ($str){
+                return $query->whereRaw($str);
+            })->where($where)->count();
         }
     }
 

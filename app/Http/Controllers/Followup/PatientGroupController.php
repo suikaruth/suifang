@@ -43,7 +43,13 @@ class PatientGroupController extends BackendController
         if ($followup_group_id){
             $where['followup_group_id'] = $followup_group_id;
         }
-
+        $department_id = $request->input('department_id');
+        if($department_id){
+            $where['department_id'] = $department_id;
+        }else {
+            if ($this->department_id)
+                $where['department_id'] = $this->department_id;
+        }
         $list = $this->logic->getList($where);
         if ($list){
             $patientgrouprelationModel = new PatientGroupRelation();
@@ -58,6 +64,7 @@ class PatientGroupController extends BackendController
                 $list = new LengthAwarePaginator($newList, count($newList), 20);
             }
         }
+        $this->getDeps();
         $this->getfollowupgroup();
         $this->assign('customer','当随访组下患者较多时，您可先对患者分组，再分派计划');
         return admin_view('patientgroup.index',compact('list'));

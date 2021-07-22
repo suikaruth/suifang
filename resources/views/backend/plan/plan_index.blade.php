@@ -135,10 +135,26 @@
                     </div>
                     @endif
                     <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @foreach($deps as $dp)
+                                <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
                             @foreach($groups as $gp)
                                 <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="patient_group_id" id="patient_group_id" class="form-control">
+                            <option value="">请选择患者分组</option>
+                            @foreach($patientgroup as $pg)
+                                <option value="{{$pg['id']}}" @if(is_numeric($get['patient_group_id']) && $get['patient_group_id'] == $pg['id']) selected @endif>{{$pg['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -152,7 +168,9 @@
             </div>
             <script type="text/javascript">
                 $("#hospital_id").select2();
+                $("#department_id").select2();
                 $("#followup_group_id").select2();
+                $("#patient_group_id").select2();
             </script>
         </div>
         <div class="box-body">
@@ -160,17 +178,17 @@
                 <div class="page-sidebar col-md-1">
                     <ul class="sidebar-list">
                         <li >
-                            <a href="{{url('/followup/plan/index')}}?status=" @if(!$status && $status != '0') class="active"@endif>
+                            <a href="{{url('/followup/plan/index')}}?status=&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if(!$status && $status != '0') class="active"@endif>
                                 <p>全部计划({{$allCount}})</p>
                             </a>
                         </li>
                         <li >
-                            <a href="{{url('/followup/plan/index')}}?status=0" @if($status == '0') class="active"@endif>
+                            <a href="{{url('/followup/plan/index')}}?status=0&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($status == '0') class="active"@endif>
                                 <p>启用计划({{$StartCount}})</p>
                             </a>
                         </li>
                         <li >
-                            <a href="{{url('/followup/plan/index')}}?status=1" @if($status==1) class="active"@endif>
+                            <a href="{{url('/followup/plan/index')}}?status=1&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($status==1) class="active"@endif>
                                 <p>停用计划({{$StopCount}})</p>
                             </a>
                         </li>
@@ -181,7 +199,7 @@
                         @if (count($list) > 0)
                             @foreach($list as $vo)
                                 <li>
-                                    <a href="?plan_id={{$vo['id']}}&status={{$status}}&name={{$name}}&hospital_id={{$hospital_id}}&page={{$get['page']}}" @if($vo['id'] == $plan_id)class="active"@endif>
+                                    <a href="?plan_id={{$vo['id']}}&status={{$status}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id)class="active"@endif>
                                         <p>{{$vo['name']}}</p>
                                         @if($admin_id == 1)
                                             <p>{{$vo['hospital']['hospital_name']}}</p>
