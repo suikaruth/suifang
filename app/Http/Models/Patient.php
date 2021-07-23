@@ -37,6 +37,7 @@ class Patient extends Base
 
     protected $fillable = [
         'phone',
+        'is_die'
     ];
 
     public function getRouteKeyName()

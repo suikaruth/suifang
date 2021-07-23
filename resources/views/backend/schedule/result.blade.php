@@ -54,6 +54,25 @@
                     <span class="ladda-label">提交</span>
                 </button>
             </div>
+            <div id="tips" style="text-align: center">
+                <h4>您提交的结果为：<span style="color: red">死亡</span></h4>
+                <p>提交后，随访结果无法再修改，请确认填写无误再提交！</p>
+            </div>
         </form>
     </div>
+    <script>
+        $("#result").change(function() {
+            var result = $("#result").val();
+
+            if(result == '死亡'){
+                layer.open({
+                    type: 1,
+                    title: '提示',
+                    area: ['400px', '200px'],
+                    shadeClose: true,
+                    content: $('#tips')
+                });
+            }
+        })
+    </script>
 @endsection

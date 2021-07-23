@@ -21,14 +21,6 @@
         <td>{{$patient->phone}}</td>
     </tr>
     <tr>
-        <td>所属随访组</td>
-        <td colspan="5">{{$patient->followupgroup?implode(',',array_pluck($patient->followupgroup,'name')):''}}</td>
-    </tr>
-    <tr>
-        <td>患者分组</td>
-        <td colspan="5">{{$patient->patientgroup?implode(',',array_pluck($patient->patientgroup,'name')):''}}</td>
-    </tr>
-    <tr>
         <td>年龄</td>
         <td>{{$patient->age}}</td>
         <td>性别</td>
@@ -41,6 +33,14 @@
         <td>{{$patient->id_card}}</td>
         <td>家庭住址</td>
         <td colspan="3">{{$patient->dizhi}}</td>
+    </tr>
+    <tr>
+        <td>所属随访组</td>
+        <td colspan="5">{{$patient->followupgroup?implode(',',array_pluck($patient->followupgroup,'name')):''}}</td>
+    </tr>
+    <tr>
+        <td>患者分组</td>
+        <td colspan="5">{{$patient->patientgroup?implode(',',array_pluck($patient->patientgroup,'name')):''}}</td>
     </tr>
 </table>
 <div class="title">
@@ -61,7 +61,6 @@
         <thead>
         <tr>
             <th></th>
-
             <th>随访表单</th>
             <th>状态</th>
             <th>随访方式</th>

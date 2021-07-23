@@ -20,7 +20,7 @@ class ScheduleController extends BackendController
     public function __construct()
     {
         parent::__construct();
-        $this->wx   = config('wxtemp');
+        $this->wx = config('wxtemp');
     }
 
     /**
@@ -63,7 +63,7 @@ class ScheduleController extends BackendController
         $questions_original = $followup->question->where('is_del', 0)->sortBy('id')->toArray();
         $answers = $patient_plan->answer
             ->whereIn('followup_question_id', array_column($questions_original, 'id'))
-            ->pluck('answer','followup_question_id');
+            ->pluck('answer', 'followup_question_id');
 
         $questions = [];
         array_map(function ($item) use (&$questions, $answers) {
@@ -111,8 +111,8 @@ class ScheduleController extends BackendController
         if ($this->isPost()) {
 
             $patient_plan->update([
-                'followup_mode'  => ($request->followup_mode == 1)?2:1,
-                'updated_by'     => $this->admin_id,
+                'followup_mode' => ($request->followup_mode == 1) ? 2 : 1,
+                'updated_by' => $this->admin_id,
             ]);
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
@@ -150,34 +150,46 @@ class ScheduleController extends BackendController
     {
         if ($this->isPost()) {
             $status = $patient_plan->status;
-            
+
             //待反馈->无法联系->待反馈
             //待反馈->死亡->死亡中止
-            if($patient_plan->status == PatientPlan::STATUS_PENDING && ($request->result??'') && $request->result == '死亡'){
+            if ($patient_plan->status == PatientPlan::STATUS_PENDING && ($request->result ?? '') && $request->result == '死亡') {
                 $status = PatientPlan::STATUS_DIE;
             }
             //已反馈->已完成
-            if($patient_plan->status == PatientPlan::STATUS_RECEIVED){
+            if ($patient_plan->status == PatientPlan::STATUS_RECEIVED) {
                 $status = PatientPlan::STATUS_FINISH;
             }
             $update = [
-                'status'      => $status,
-                'updated_by'  => $this->admin_id
+                'status' => $status,
+                'updated_by' => $this->admin_id
             ];
-            if($request->result??''){
+            if ($request->result ?? '') {
                 $update['result'] = $request->result;
             }
-            if($request->remark??''){
+            if ($request->remark ?? '') {
                 $update['remark'] = $request->remark;
             }
-            if($request->message??''){
+            if ($request->message ?? '') {
                 $update['message'] = $request->message;
                 //随访反馈提醒
-                $url = $this->wx['url'].'?type=6&patient_plan_id='.$patient_plan->id;
+                $url = $this->wx['url'] . '?type=6&patient_plan_id=' . $patient_plan->id;
                 curlGet($url);
             }
             $patient_plan->update($update);
 
+            //死亡中止的患者 待反馈&&已反馈的计划数据状态更新为死亡中止，患者数据更新为已死亡
+            if ($patient_plan->status == PatientPlan::STATUS_DIE) {
+                PatientPlan::query()
+                    ->where('patient_id', $patient_plan->patientid)
+                    ->whereIn('status', [PatientPlan::STATUS_PENDING, PatientPlan::STATUS_RECEIVED])
+                    ->update([
+                        'status' => PatientPlan::STATUS_DIE,
+                        'updated_by' => $this->admin_id
+                    ]);
+
+                $patient_plan->patient->update(['is_die' => 1]);
+            }
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
@@ -210,7 +222,7 @@ class ScheduleController extends BackendController
     public function againRemind(PatientPlan $patient_plan, Request $request)
     {
         if ($this->isPost()) {
-            $url = $this->wx['url'].'?type=5&patient_plan_id='.$patient_plan->id.'&is_old=1';
+            $url = $this->wx['url'] . '?type=5&patient_plan_id=' . $patient_plan->id . '&is_old=1';
             curlGet($url);
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
@@ -225,14 +237,14 @@ class ScheduleController extends BackendController
     {
         if ($this->isPost()) {
 
-            foreach ($request->input() as $k =>$v){
-                if($v){
+            foreach ($request->input() as $k => $v) {
+                if ($v) {
                     $insert[] = [
                         'followup_id' => $patient_plan->template_id,
                         'patient_id' => $patient_plan->patient_id,
                         'patient_plan_id' => $patient_plan->id,
                         'followup_question_id' => $k,
-                        'answer' => is_array($v)?implode(',',$v):$v
+                        'answer' => is_array($v) ? implode(',', $v) : $v
                     ];
                 }
             }
@@ -242,8 +254,8 @@ class ScheduleController extends BackendController
 
                 $patient_plan->update([
                     'finish_time' => now(),
-                    'status'      => PatientPlan::STATUS_RECEIVED,
-                    'updated_by'  => $this->admin_id,
+                    'status' => PatientPlan::STATUS_RECEIVED,
+                    'updated_by' => $this->admin_id,
                 ]);
             });
 
@@ -264,35 +276,76 @@ class ScheduleController extends BackendController
     public function changeGroup(Patient $patient, Request $request)
     {
         if ($this->isPost()) {
-            //删除患者原有的关系数据
-            PatientGroupRelation::where('patient_id',$patient->patientid)->delete();
 
-            foreach ($request->group as $group_id) {
-                $insert[] = [
-                    'patient_group_id' => $group_id,
-                    'patient_id' => $patient->patientid,
-                ];
-            }
-            PatientGroupRelation::insert($insert);
+            DB::transaction(function () use ($patient, $request) {
 
-            //中止原有未完成的计划任务
-            PatientPlan::query()
-                ->where('patient_id', $patient->patientid)
-                ->whereIn('status', [PatientPlan::STATUS_PENDING,PatientPlan::STATUS_RECEIVED])
-                ->update([
-                    'status'     => PatientPlan::STATUS_GROUP,
-                    'updated_by' => $this->admin_id
-                ]);
+                //获取患者变更前的分组数据
+                $query = PatientGroupRelation::where('patient_id', $patient->patientid);
+                $patient_group_ids = $query->pluck('patient_group_id')->toArray();
 
-            //TODO 调用自动生成计划任务
+                //删除原分组数据，插入新分组数据
+                $query->delete();
+                foreach ($request->group as $group_id) {
+                    $insert[] = [
+                        'patient_group_id' => $group_id,
+                        'patient_id' => $patient->patientid,
+                    ];
+                }
+                PatientGroupRelation::insert($insert);
+
+                //获取患者分组交集数据 此分类下计划数据不变
+                $intersect_ids = array_intersect($patient_group_ids, $request->group);
+
+                //获取原有的患者分组差集数据 此分类下计划数据中止
+                $diff_old_ids = array_diff($patient_group_ids, $request->group);
+
+                if($diff_old_ids){
+                    //获取患者所属随访组&&所属分组的计划数据
+                    $plan_ids = DB::table('zpd_plan as p')
+                        ->leftJoin('zpd_followup_group_patient as fr', function ($join) {
+                            $join->whereRaw("find_in_set(fr.followup_group_id,p.followup_group_id)");
+                        })
+                        ->leftJoin('zpd_patient_group_relation as pr', function ($join) {
+                            $join->whereRaw("find_in_set(pr.patient_group_id,p.patient_group_id)");
+                        })
+                        ->where('fr.patient_id', $patient->patientid)
+                        ->where('pr.patient_id', $patient->patientid)
+                        ->whereIn('pr.patient_group_id',$diff_old_ids)
+                        ->groupBy('p.id')
+                        ->pluck('p.id')
+                        ->toArray();
+
+                    //中止未完成的计划任务
+                    PatientPlan::query()
+                        ->where('patient_id', $patient->patientid)
+                        ->whereIn('status', [PatientPlan::STATUS_PENDING, PatientPlan::STATUS_RECEIVED])
+                        ->whereIn('plan_id', $plan_ids)
+                        ->update([
+                            'status'     => PatientPlan::STATUS_GROUP,
+                            'updated_by' => $this->admin_id
+                        ]);
+                }
+
+                //获取现有的患者分组差集数据 新增此分类下计划数据
+                $diff_new_ids = array_diff($request->group, $patient_group_ids);
+
+                if ($diff_new_ids) {
+                    array_walk($diff_new_ids, function ($group_id) use ($patient){
+                        //调用自动生成计划任务
+                        DB::select("call pro_php_update_patient_group($patient->patientid,$group_id)");
+                    });
+                }
+
+            });
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
+
         $groups = PatientGroup::query()
-            ->where('hospital_id',$patient->hospital_id)
-            ->where('department_id',$patient->department_id)
-            ->pluck('name','id');
-        return admin_view('schedule.group', compact('patient','groups'));
+            ->where('hospital_id', $patient->hospital_id)
+            ->where('department_id', $patient->department_id)
+            ->pluck('name', 'id');
+        return admin_view('schedule.group', compact('patient', 'groups'));
     }
 
 

@@ -42,7 +42,7 @@ EOF;
 EOF;
         }
 
-        $class = ($this->isPending($patient_plan) && !$patient_plan->result)?'ajax-dialog':'ajax-disable';
+        $class = $this->isPending($patient_plan)?'ajax-dialog':'ajax-disable';
         $html .= <<<EOF
                        <div data-width="40%" data-height="40%"
                                                data-title="删除"

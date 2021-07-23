@@ -209,11 +209,12 @@
 
 .text-br {
     display: block;
-    width: 100px;
+    width: 120px;
     border-bottom: 0;
     border-right: 0;
     word-break: keep-all;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    border: none!important;
 }

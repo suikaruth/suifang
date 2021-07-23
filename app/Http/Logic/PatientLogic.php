@@ -165,6 +165,7 @@ class PatientLogic extends BaseLogic
                 return $query->whereDate('pp.end_time', '<', now()->toDateString());
             })
             ->where('p.is_del', 0)
+            ->where('p.is_die', 0)
             ->where('pp.is_del', 0)
             ->select('p.*')
             ->groupBy('p.patientid')
@@ -209,6 +210,7 @@ class PatientLogic extends BaseLogic
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
             ->where('p.is_del', 0)
+            ->where('p.is_die', 0)
             ->where('pp.is_del', 0)
             ->select('p.*','pp.followup_mode')
             ->groupBy('p.patientid')
