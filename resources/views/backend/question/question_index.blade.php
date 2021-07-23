@@ -31,6 +31,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @endif
                     <div class="input-group">
                         <span class="input-group-addon">科室</span>
                         <select name="department_id" id="department_id" class="form-control">
@@ -40,7 +41,6 @@
                             @endforeach
                         </select>
                     </div>
-                    @endif
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
