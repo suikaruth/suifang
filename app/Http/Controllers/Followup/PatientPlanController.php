@@ -185,17 +185,16 @@ class PatientPlanController extends BackendController
                         $insert['patient_id'] = $va;
                         $insert['admin_id'] = $this->admin_id;
                         $insert['followup_mode'] = $val['followup']['fangshi'];
-                        $patient_info = $this->patientModel->selectOne(['patientid'=>$va]);
                         $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($va)->toArray();
                         $start_col = $dict[$val['start_day_type']];
                         if(strtotime($diagnosisInfo[$start_col]) <= 0){
-                            $msg = ['msg' => "患者{$patient_info['name']}暂无{$dict[$start_col]}时间，无法生成计划，请确认"];
+                            $msg = ['msg' => "患者{$diagnosisInfo['xingming']}暂无{$dict[$start_col]}时间，无法生成计划，请确认"];
                             DB::rollback();
                             return $this->ajaxReturn($msg);
                         }
                         $end_col = $dict[$val['end_day_type']];
                         if(strtotime($diagnosisInfo[$end_col]) <= 0){
-                            $msg = ['msg' => "患者{$patient_info['name']}暂无{$dict[$start_col]}时间，无法生成计划，请确认"];
+                            $msg = ['msg' => "患者{$diagnosisInfo['xingming']}暂无{$dict[$start_col]}时间，无法生成计划，请确认"];
                             DB::rollback();
                             return $this->ajaxReturn($msg);
                         }
