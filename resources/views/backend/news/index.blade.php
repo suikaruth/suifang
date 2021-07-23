@@ -172,7 +172,7 @@
                             <td>{{ $item->department_name }}</td>
                             <td>{{ $item->followup_group_name }}</td>
                             <td>{{ $item->created_at }}</td>
-                            <td class="jump" title="点击可跳转" data-id="{{$item->id}}">{{ $item->content }}</td>
+                            <td class="jump" title="点击可跳转" data-id="{{$item->id}}" patient_id="{{$item->patient_id}}">{{ $item->content }}</td>
                             <td class="isRead{{$item->id}}">
                                 @if($item->remind_flag == 1)
                                     <span style="color: #1C9AD2" class="hasRead" data-id="{{$item->id}}">已读</span>
@@ -258,10 +258,12 @@
 
         $('.jump').click(function(){
             var id = $(this).attr('data-id');
+            var patient_id = $(this).attr('patient_id');
+
             $.post('/followup/Ajax/newsReadAgin',{id:id,type:2},function (data) {
                 if(data.code == 200)
                 {
-                    window.location.href = '/followup/patient/medicalrecord';
+                    window.location.href = '/followup/medical/record?patient_id='+patient_id;
                     return false;
                 }
                 obalert(data);
