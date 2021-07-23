@@ -273,7 +273,7 @@ class PatientLogic extends BaseLogic
 
         if($type == 'fangliao'){
             //放疗
-            $flwhere[] = ['yongfa', '=', '放疗药品'];
+            $flwhere[] = ['content', 'like', '%放疗%'];
             $fangliao = DB::table('yizhu_basic_info')->where(array_merge($pwhere, $flwhere))->orderBy('yizhu_id', 'desc')->get();
             $result = json_decode(json_encode($fangliao), true);
         }
