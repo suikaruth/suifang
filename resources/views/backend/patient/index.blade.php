@@ -142,7 +142,6 @@
                         <th>入院日期</th>
                         <th>出院日期</th>
                         <th>电话</th>
-{{--                        <th>微信号</th>--}}
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -164,7 +163,6 @@
                             <td>{{ $item->diagnosis->ruyuan_time ??''}}</td>
                             <td>{{ $item->diagnosis->chuyuan_time ??'' }}</td>
                             <td>{{ $item->phone }}</td>
-{{--                            <td>{{ $item->wechat }}</td>--}}
                             <td>
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑

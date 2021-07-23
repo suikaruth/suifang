@@ -46,6 +46,7 @@ class PatientPlanLogic extends Base
             ->with(['patient'])
             ->where(env('DB_PREFIX').'patient_plan.plan_id',$id)
             ->where(env('DB_PREFIX').'patient_plan.is_del',0)
+            ->where(env('DB_PREFIX').'patient.is_die',0)
             ->where(env('DB_PREFIX').'patient.is_del',0)
             ->groupBy(env('DB_PREFIX').'patient_plan.patient_id')
             ->orderBy(env('DB_PREFIX').'patient_plan.start_time','asc')
