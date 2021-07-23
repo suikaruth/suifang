@@ -134,6 +134,7 @@
                             <th>所属医院</th>
                         @endif
                         <th>住院号</th>
+                        <th>病案号</th>
                         <th>性别</th>
                         <th>年龄</th>
                         <th>科室</th>
@@ -155,6 +156,7 @@
                                 <td>{{ $item->hospital->hospital_name }}</td>
                             @endif
                             <td>{{ $item->diagnosis->zhuyuan_num }}</td>
+                            <td>{{ $item->bingan_hao }}</td>
                             <td>{{ $item->format_sex }}</td>
                             <td>{{ $item->age }}</td>
                             <td>{{ $item->department->name }}</td>
