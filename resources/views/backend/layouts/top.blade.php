@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="{{ URL::asset('followup/css/skin.css')}}">
     <link rel="stylesheet" type="text/css" href="{{ URL::asset('/followup/ext/remodal/remodal.css') }}" media="all">
     <link rel="stylesheet" type="text/css" href="{{ URL::asset('/followup/ext/remodal/remodal-default-theme.css') }}" media="all">
-    <link rel="stylesheet" type="text/css" href="{{ URL::asset('/followup/ext/daterangepicker/css/daterangepicker-bs3.css') }}" media="all">
+    <link rel="stylesheet" type="text/css" href="{{ URL::asset('/followup/ext/plugins/daterangepicker/daterangepicker-bs3.css') }}" media="all">
     <!-- jQuery 2.2.3 -->
     <script src="{{ URL::asset('/followup/ext/adminlte/plugins/jQuery/jquery-2.2.3.min.js') }}"></script>
     <script src="{{ URL::asset('/followup/ext/animsition/dist/js/jquery.animsition.min.js') }}"></script>
@@ -33,8 +33,8 @@
     <!-- Bootstrap Validate CSS-->
     <link rel="stylesheet" href="{{ URL::asset('/followup/ext/bootstrap_validate/css/bootstrapValidator.css') }}">
     <!-- DateRangePicker -->
-    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/moment.js')}}"></script>
-    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/daterangepicker.js')}}"></script>
+    <script src="{{ URL::asset('/followup/ext/plugins/daterangepicker/moment.min.js')}}"></script>
+    <script src="{{ URL::asset('/followup/ext/plugins/daterangepicker/daterangepicker.js')}}"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="{{ URL::asset('/followup/ext/font-awesome/css/font-awesome.min.css') }}">
     <!-- Ionicons -->
@@ -47,10 +47,10 @@
     <!-- nice Validate-->
     <script src="{{ URL::asset('/followup/ext/nice-validator/dist/jquery.validator.js?local=zh-CN')}}"></script>
     <!-- select2 -->
-    {!! Html::style('/followup/ext/select2/dist/css/select2.min.css') !!}
-    {!! Html::script('/followup/ext/select2/dist/js/select2.min.js',['type'=>'text/javascript']) !!}
+{!! Html::style('/followup/ext/select2/dist/css/select2.min.css') !!}
+{!! Html::script('/followup/ext/select2/dist/js/select2.min.js',['type'=>'text/javascript']) !!}
 
-    <!-- ueditor -->
+<!-- ueditor -->
     <script type="text/javascript" src="{{ URL::asset('/followup/ext/ueditor/ueditor.config.js')}}"></script>
     <script type="text/javascript" src="{{ URL::asset('/followup/ext/ueditor/ueditor.all.js')}}"></script>
     <script src="{{ URL::asset('/followup/js/bootstrap-paginator.js')}}"></script>
