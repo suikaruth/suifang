@@ -11,6 +11,7 @@ namespace App\Http\Logic;
 
 use App\Http\Models\Base;
 use App\Http\Models\PatientPlan;
+use Illuminate\Support\Facades\DB;
 
 class PatientPlanLogic extends Base
 {
@@ -77,6 +78,126 @@ class PatientPlanLogic extends Base
             ->get();
 
         return $list;
+    }
+
+    /**
+     * Notes:随访记录列表
+     * User: logic
+     * DateTime: 2021/7/19 下午3:58
+     * @param $where
+     * @return mixed
+     */
+    public function getRecordStatisticslist($where){
+        return $list = DB::table('zpd_patient_plan as a')
+            ->leftJoin('zpd_patient as b', 'b.patientid', '=', 'a.patient_id')
+            ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+            ->leftJoin('zpd_followup_group as c', 'c.id' ,'=', 'g.followup_group_id')
+            ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'c.hospital_id')
+            ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'c.department_id')
+            ->leftJoin('zpd_plan as f', 'f.id', '=', 'a.plan_id')
+            ->where(function ($query) use($where){
+                if($where['b']){
+                    //$query->leftJoin('zpd_patient as b', 'b.id', '=', 'a.patient_id');
+                    $query->where($where['b']);
+                }
+                if($where['c']){
+                    //$query->leftJoin('zpd_followup as c', 'c.id' ,'=', 'a.template_id');
+                    $query->where($where['c']);
+                }
+                if($where['a']){
+                    $query->where($where['a']);
+                }
+            })
+            ->select([
+                'a.id','a.status','a.type','a.followup_mode','a.result','a.start_time','a.end_time','a.finish_time',
+                'b.patientid','b.name as username','b.sex','b.age',
+                'c.name as followup_name','c.id as followup_group_id',
+                'd.hospital_name',
+                'e.name as department_name',
+                'f.name as plan_name','f.created_at',
+                'g.name as fromname'
+            ])
+            ->paginate(10);
+    }
+
+    /**
+     * Notes:随访记录统计列表
+     * User: logic
+     * DateTime: 2021/7/21 下午3:59
+     * @param $where
+     */
+    public function getRecordStatisticsTotalList($where){
+        return $list = DB::table('zpd_patient_plan as a')
+            ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+            ->leftJoin('zpd_followup_group as c', 'c.id' ,'=', 'g.followup_group_id')
+            ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'c.hospital_id')
+            ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'c.department_id')
+            ->where(function ($query) use($where){
+                if($where['c']){
+                    $query->where($where['c']);
+                }
+                if($where['a']){
+                    $query->where($where['a']);
+                }
+            })
+            ->select([
+                'a.id','a.patient_id','a.status','a.type','a.followup_mode','a.result','a.start_time','a.end_time','a.finish_time',
+                'c.name as followup_name','c.id as followup_group_id',
+                'd.hospital_name','d.zpd_hospital_id as hospital_id',
+                'e.name as department_name','e.depart_id',
+            ])
+            ->get();
+    }
+
+    /**
+     * Notes: 随访次数总统计
+     * User: logic
+     * DateTime: 2021/7/22 上午10:42
+     * @param $department_id
+     */
+    public function getCountTotalNum($department_id){
+        return DB::table('zpd_patient_plan as a')
+            ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+            ->where(['g.department_id' => $department_id,'a.is_del' => 0])
+            ->count('a.id');
+    }
+
+    /**
+     * Notes:随访人数总统计
+     * User: logic
+     * DateTime: 2021/7/22 上午11:00
+     * @param $department_id
+     */
+    public function allCountUsersNum($department_id){
+        return DB::table('zpd_patient_plan as a')
+            ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+            ->where(['g.department_id' => $department_id,'a.is_del' => 0])
+            ->distinct('a.patient_id')
+            ->count('a.patient_id');
+    }
+
+    /**
+     * Notes:科室随访次数、随访人数统计
+     * User: logic
+     * DateTime: 2021/7/23 下午2:09
+     * @param $depart_ids
+     * @param $type
+     */
+    public function getDepartTotalNum($depart_ids,$type){
+        if($type == 1){
+            return DB::table('zpd_patient_plan as a')
+                ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+                ->where(['a.is_del' => 0])
+                ->whereIn('g.department_id', $depart_ids)
+                ->distinct('a.patient_id')
+                ->get(['a.patient_id','g.department_id']);
+        } else {
+            return DB::table('zpd_patient_plan as a')
+                ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+                ->where(['a.is_del' => 0])
+                ->whereIn('g.department_id', $depart_ids)
+                ->get(['a.id','g.department_id']);
+        }
     }
 
 }

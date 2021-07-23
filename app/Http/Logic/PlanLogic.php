@@ -59,4 +59,15 @@ class PlanLogic extends BaseLogic
         }
     }
 
+    /**
+     * Notes:随访计划，医院、科室、随访组 关系集合
+     * User: logic
+     * DateTime: 2021/7/16 下午4:26
+     */
+    public function getHosDepGroup(){
+        $where['is_del'] = 0;
+        $field = ['hospital_id','department_id','followup_group_id'];
+        $this->model->where($where)->select($field);
+    }
+
 }

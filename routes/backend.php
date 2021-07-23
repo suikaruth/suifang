@@ -157,6 +157,15 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/schedule/again_remind/{patient_plan}',['uses' => 'ScheduleController@againRemind','as'=>'schedule.again_remind']);
     Route::post('/medical/detail_other',['uses' => 'MedicalController@detail_other']);
 
+    /*随访统计*/
+    //随访记录统计
+    Route::any('/record/statisticslist',['uses' => 'RecordController@statisticslist']);
+
+    //已发生的随访统计
+    Route::get('/record/already_statistics',['uses' => 'RecordController@alreadyStatistics','as'=>'record.alreadyStatistics']);
+
+    //未开始的随访统计
+    Route::get('/record/nostart_statistics',['uses' => 'RecordController@nostartStatistics','as'=>'record.nostartStatistics']);
 
     # ------------------ 消息 ------------------------
     Route::get('/news/index', ['uses' => 'NewsController@index']);
