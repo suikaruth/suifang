@@ -161,7 +161,7 @@ class PatientPlanController extends BackendController
         if ($this->isPost()){
             $post = $request->all();
             $plan_id = $post['plan_id'];
-            if(empty($post['patient_id_enabled'])){
+            if(empty($post['patient_id_enabled']) && empty($post['patient_id_disabled'])){
                 $msg = ['msg' => "请选择患者"];
                 return $this->ajaxReturn($msg);
             }

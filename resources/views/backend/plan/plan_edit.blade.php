@@ -276,7 +276,6 @@
                         yes: function (index, layero) {
                             var iframeWin = window[layero.find('iframe')[0]['name']];
                             var data = iframeWin.getData();
-                            console.log(data)
                             if (data['end_day'] == null || data['end_day'] == undefined || data['end_day'] == '') {
                                 parent.layer.msg('请填写结束时间');
                                 return;
@@ -285,7 +284,17 @@
                                 parent.layer.msg('请填写结束时间');
                                 return;
                             }
-                            if (parseInt(data['end_day']) < parseInt(data['start_day'])) {
+                            var myDate = new Date();
+                            var myDate1 = new Date();
+                            var ary2 = {};
+                            ary2["天"] = 1;
+                            ary2["周"] = 7;
+                            ary2["月"] = 30;
+                            myDate.setDate(myDate.getDate() + ary2[data['start_day_type1_text']] * parseInt(data['start_day']))
+                            var start = myDate.getTime();
+                            myDate1.setDate(myDate1.getDate() + ary2[data['end_day_type1_text']] * parseInt(data['end_day']))
+                            var end = myDate1.getTime();
+                            if (end < start) {
                                 parent.layer.msg('结束时间需在开始时间之后');
                                 return;
                             }
@@ -390,7 +399,17 @@
                             parent.layer.msg('请填写结束时间');
                             return;
                         }
-                        if (parseInt(data['end_day']) < parseInt(data['start_day'])) {
+                        var myDate = new Date();
+                        var myDate1 = new Date();
+                        var ary2 = {};
+                        ary2["天"] = 1;
+                        ary2["周"] = 7;
+                        ary2["月"] = 30;
+                        myDate.setDate(myDate.getDate() + ary2[data['start_day_type1_text']] * parseInt(data['start_day']))
+                        var start = myDate.getTime();
+                        myDate1.setDate(myDate1.getDate() + ary2[data['end_day_type1_text']] * parseInt(data['end_day']))
+                        var end = myDate1.getTime();
+                        if (end < start) {
                             parent.layer.msg('结束时间需在开始时间之后');
                             return;
                         }

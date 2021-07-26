@@ -70,7 +70,7 @@
                     <select name="from[]" id="multi_d"  class="form-control" multiple="multiple" style="height: 100%;min-height: 150px;">
                         @if($noPlanPatientList)
                             @foreach($noPlanPatientList as $patient)
-                                <option value="{{$patient['patient_id']}}" @if(empty($patient['patient']['chuyuan_time'])) disabled @endif>{{$patient['patient']['name']}} -- @if ($patient['patient']['sex']==1)男@elseif ($patient['patient']['sex']==2)女@endif -- {{$patient['patient']['department_name']}}</option>
+                                <option value="{{$patient['patient_id']}}">{{$patient['patient']['name']}} -- @if ($patient['patient']['sex']==1)男@elseif ($patient['patient']['sex']==2)女@endif -- {{$patient['patient']['department_name']}}</option>
                             @endforeach
                         @endif
                     </select>
