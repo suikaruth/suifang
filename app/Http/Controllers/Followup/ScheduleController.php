@@ -181,7 +181,7 @@ class ScheduleController extends BackendController
             //死亡中止的患者 待反馈&&已反馈的计划数据状态更新为死亡中止，患者数据更新为已死亡
             if ($status == PatientPlan::STATUS_DIE) {
                 PatientPlan::query()
-                    ->where('patient_id', $patient_plan->patientid)
+                    ->where('patient_id', $patient_plan->patient_id)
                     ->whereIn('status', [PatientPlan::STATUS_PENDING, PatientPlan::STATUS_RECEIVED])
                     ->update([
                         'status' => PatientPlan::STATUS_DIE,
