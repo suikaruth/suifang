@@ -263,7 +263,7 @@
             $.post('/followup/Ajax/newsReadAgin',{id:id,type:2},function (data) {
                 if(data.code == 200)
                 {
-                    window.location.href = '/followup/medical/record?patient_id='+patient_id;
+                    window.location.href = '/followup/patient/medicalrecord?patient_id='+patient_id;
                     return false;
                 }
                 obalert(data);
