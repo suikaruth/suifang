@@ -335,7 +335,7 @@ class ScheduleController extends BackendController
                 if ($diff_new_ids) {
                     array_walk($diff_new_ids, function ($group_id) use ($patient){
                         //调用自动生成计划任务
-                        DB::select("call pro_php_update_patient_group('$patient->patientid','$group_id')");
+                        DB::statement("call pro_php_update_patient_group('$patient->patientid','$group_id')");
                     });
                 }
 
