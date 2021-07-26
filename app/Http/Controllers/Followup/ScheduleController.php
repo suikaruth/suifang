@@ -347,6 +347,7 @@ class ScheduleController extends BackendController
         $groups = PatientGroup::query()
             ->where('hospital_id', $patient->hospital_id)
             ->where('department_id', $patient->department_id)
+            ->where('is_del', 0)
             ->pluck('name', 'id');
         return admin_view('schedule.group', compact('patient', 'groups'));
     }
