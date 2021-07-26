@@ -179,7 +179,7 @@ class ScheduleController extends BackendController
             $patient_plan->update($update);
 
             //死亡中止的患者 待反馈&&已反馈的计划数据状态更新为死亡中止，患者数据更新为已死亡
-            if ($patient_plan->status == PatientPlan::STATUS_DIE) {
+            if ($status == PatientPlan::STATUS_DIE) {
                 PatientPlan::query()
                     ->where('patient_id', $patient_plan->patientid)
                     ->whereIn('status', [PatientPlan::STATUS_PENDING, PatientPlan::STATUS_RECEIVED])
@@ -280,15 +280,18 @@ class ScheduleController extends BackendController
             DB::transaction(function () use ($patient, $request) {
 
                 //获取患者变更前的分组数据
-                $query = PatientGroupRelation::where('patient_id', $patient->patientid);
+                $query = PatientGroupRelation::where('patient_id', $patient->patientid)->where('is_del',0);
                 $patient_group_ids = $query->pluck('patient_group_id')->toArray();
 
                 //删除原分组数据，插入新分组数据
-                $query->delete();
+//                $query->delete();
+                $query->update(['is_del' =>1]);
                 foreach ($request->group as $group_id) {
                     $insert[] = [
                         'patient_group_id' => $group_id,
                         'patient_id' => $patient->patientid,
+                        'created_at' => now(),
+                        'updated_at' => now()
                     ];
                 }
                 PatientGroupRelation::insert($insert);
@@ -332,7 +335,7 @@ class ScheduleController extends BackendController
                 if ($diff_new_ids) {
                     array_walk($diff_new_ids, function ($group_id) use ($patient){
                         //调用自动生成计划任务
-                        DB::select("call pro_php_update_patient_group($patient->patientid,$group_id)");
+                        DB::select("call pro_php_update_patient_group('$patient->patientid','$group_id')");
                     });
                 }
 

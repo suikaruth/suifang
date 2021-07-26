@@ -1,6 +1,10 @@
 @extends('backend.layouts.admin')
 @section('css')
     <link rel="stylesheet" href="{{ URL::asset('/followup/css/schedule.css') }}">
+    <!-- DateRangePicker -->
+    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/moment.js')}}"></script>
+    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/daterangepicker.js')}}"></script>
+
 @endsection
 @section('js')
 @endsection
@@ -65,6 +69,7 @@
                 timePickerIncrement: 1,
                 timePicker12Hour: false,
                 format: 'YYYY-MM-DD',
+                language: 'cn',
             };
             $('#start_time').daterangepicker(option, function (start, end, label) {
                 $('#start_time').html(start.format('YYYY-MM-DD'));
