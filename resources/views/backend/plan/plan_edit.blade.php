@@ -415,11 +415,13 @@
                         }
                         item.find("input[name='followup_start_day[]']").attr('value',data['start_day']);
                         item.find("input[name='followup_start_day_type[]']").attr('value',data['start_day_type']);
+                        item.find("input[name='followup_start_day_type1[]']").attr('value',data['start_day_type1_text']);
                         item.find("input[name='followup_start_day[]']").parent().find('span').html(data['start_day_type_text']+data['start_day']+data['start_day_type1_text']);
 
                         item.find("input[name='followup_end_day[]']").attr('value',data['end_day']);
                         item.find("input[name='followup_end_day_type[]']").attr('value',data['end_day_type']);
                         item.find("input[name='followup_end_day[]']").parent().find('span').html(data['end_day_type_text']+data['end_day']+data['end_day_type1_text']);
+                        item.find("input[name='followup_end_day_type1[]']").attr('value',data['end_day_type1_text']);
 
                         // item.find("input[name='sfpercent']").parent().html(data['sfpercent']);
 
