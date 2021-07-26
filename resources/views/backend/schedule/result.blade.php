@@ -54,8 +54,8 @@
                     <span class="ladda-label">提交</span>
                 </button>
             </div>
-            <div id="tips" style="text-align: center">
-                <h4>您提交的结果为：<span style="color: red">死亡</span></h4>
+            <div id="tips" style="display:none;text-align: center">
+                <h4>您选择的结果为：<span style="color: red">死亡</span></h4>
                 <p>提交后，随访结果无法再修改，请确认填写无误再提交！</p>
             </div>
         </form>
