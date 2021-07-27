@@ -40,15 +40,17 @@ class PlanController extends BackendController
     }
 
     public function index(Request $request){
-        $where = [];
+        $where = $statusWhere = [];
         $status = $request->input('status');
         $this->assign('status',$status);
         if ($status || $status == '0')
             $where['status'] = $status;
         $name = $request->input('name');
         $this->assign('name',$name);
-        if ($name)
-            $where[] = ['name','like','%'.$name.'%'];
+        if ($name) {
+            $where[] = ['name', 'like', '%' . $name . '%'];
+            $statusWhere[] = ['name', 'like', '%' . $name . '%'];
+        }
         $followup_group_id = $request->input('followup_group_id');
         $patient_group_id = $request->input('patient_group_id');
         $str = '';
