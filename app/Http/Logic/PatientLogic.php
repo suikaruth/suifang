@@ -65,7 +65,7 @@ class PatientLogic extends BaseLogic
                     return $query->whereIn('p1.patientid', $patient_ids);
                 })
                 ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
-                    return $query->where(['p2.ruyuan_zhengduan' => $ruyuan_zhengduan]);
+                    return $query->where('p2.ruyuan_zhengduan','like',"%{$ruyuan_zhengduan}%");
                 })
                 ->when($followup_group_id, function ($query) use ($followup_group_id) {
                     return $query->where('p4.followup_group_id', $followup_group_id);
@@ -79,14 +79,14 @@ class PatientLogic extends BaseLogic
         } else {
             return $this->model->from('zpd_patient as p1')
                 ->select('p1.*')
-                ->leftJoin('zpd_diagnosis as p2', 'p1.id', '=', 'p2.patient_id')
+                ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
                 ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
                 ->when($patient_ids, function ($query) use ($patient_ids) {
                     $patient_ids = explode(',', $patient_ids);
                     return $query->whereIn('p1.id', $patient_ids);
                 })
                 ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
-                    return $query->where(['p2.ruyuan_zhengduan' => $ruyuan_zhengduan]);
+                    return $query->where('p2.ruyuan_zhengduan','like',"%{$ruyuan_zhengduan}%");
                 })
                 ->when($followup_group_id, function ($query) use ($followup_group_id) {
                     return $query->where('p4.followup_group_id', $followup_group_id);
