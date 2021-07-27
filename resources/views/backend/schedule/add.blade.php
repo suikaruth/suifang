@@ -1,5 +1,9 @@
 @extends('backend.layouts.adminNoHead')
 @section('css')
+    <!-- DateRangePicker -->
+    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/moment.js')}}"></script>
+    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/daterangepicker.js')}}"></script>
+
     <style>
         .input-group-addon {
             border: none !important;

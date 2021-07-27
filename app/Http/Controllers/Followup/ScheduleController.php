@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
 use App\Http\Models\Dict;
+use App\Http\Models\Followup;
 use App\Http\Models\FollowupAnswer;
 use App\Http\Models\Patient;
 use App\Http\Models\PatientPlan;
@@ -34,6 +35,9 @@ class ScheduleController extends BackendController
             $start_time = $request->input('start_time');
             $end_time = $request->input('end_time');
 
+            //获取随访表单数据
+            $followup = Followup::query()->where('id',$request->input('followup_id'))->first();
+
             PatientPlan::create([
                 'patient_id' => $patient->patientid,
                 'template_id' => $request->input('followup_id'),
@@ -41,6 +45,7 @@ class ScheduleController extends BackendController
                 'start_time' => Carbon::parse($start_time)->startOfDay()->toDateTimeString(),
                 'end_time' => Carbon::parse($end_time)->endOfDay()->toDateTimeString(),
                 'admin_id' => $this->admin_id,
+                'followup_mode' => $followup->fangshi
             ]);
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
