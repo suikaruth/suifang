@@ -94,6 +94,8 @@
             {!! $list->render() !!}
         </div>
         <script type="text/javascript">
+            $("#hospital_id").select2();
+            $("#department_id").select2();
             $(".batchDelete").click(function(){
                 var isSelected = false;
                 var ids = [] ;

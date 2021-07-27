@@ -47,4 +47,8 @@
             </div>
         </form>
     </div>
+    <script type="text/javascript">
+        $("#hospital_id").select2();
+        $("#department_id").select2();
+    </script>
 @endsection

@@ -63,6 +63,7 @@
                     @if($admin_id == 1)
                         <th>所属医院</th>
                     @endif
+                    <th>科室</th>
                     <th>随访组</th>
                     <th>分组名称</th>
                     <th>分组成员</th>
@@ -77,6 +78,7 @@
                             @if($admin_id == 1)
                                 <td>{{ $item->hospital->hospital_name }}</td>
                             @endif
+                            <td>{{ $item->department->name }}</td>
                             <td>{{ $item->followupgroup->name }}</td>
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->patients }}</td>

@@ -93,4 +93,8 @@
         </div>
 
     </div>
+    <script>
+        $("#hospital_id").select2();
+        $("#dict_type").select2();
+    </script>
 @endsection

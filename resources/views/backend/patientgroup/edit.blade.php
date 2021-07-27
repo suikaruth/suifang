@@ -57,6 +57,9 @@
                     </div>
                 </div>
                 <script type="text/javascript">
+                    $("#hospital_id").select2();
+                    $("#department_id").select2();
+                    $("#followup_group_id").select2();
                     $("#hospital_id").change(function () {
                         var dataList = [];
                         $.ajax({
