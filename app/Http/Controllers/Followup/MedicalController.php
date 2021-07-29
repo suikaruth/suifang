@@ -30,13 +30,13 @@ class MedicalController extends BackendController
     public function index(Request $request)
     {
         $patient_id = $request->input('patient_id');
-        list($total,$wx,$list) = $this->logic->getTodayMedicalList($request,$this->hospital_id,$this->department_id);
+        list($total,$wx,$tel,$list) = $this->logic->getTodayMedicalList($request,$this->hospital_id,$this->department_id);
 
         $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid',$patient_id)->first();
         $suifangs = $this->plan_logic->getListsByPatientId($patient_id);
 
-        return admin_view('medical.record', compact('list', 'total','wx',
+        return admin_view('medical.record', compact('list', 'total','wx','tel',
             'patient', 'patient_id', 'suifangs'));
     }
 

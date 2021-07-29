@@ -47,7 +47,7 @@
         <div class="box-body">
             @if($patient)
                 <div class="page-sidebar">
-                    <p>共有<i>{{$total}}</i>个随访患者，电话随访<i>{{$total - $wx}}</i>人，微信随访<i>{{$wx}}</i>人</p>
+                    <p>共有<i>{{$total}}</i>个随访患者，微信随访<i>{{$wx}}</i>人，电话随访<i>{{$tel}}</i>人</p>
                     @include('backend.medical.patient_list')
                 </div>
                 <div class="col-md-10 page-content">
