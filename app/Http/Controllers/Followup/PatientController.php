@@ -56,6 +56,15 @@ class PatientController extends BackendController
     public function edit(Request $request,$id = 0){
         if($this->isPost()){
             $post = $request->all();
+            $phone = preg_replace('/，/', ',', $post['phone']);
+            $phone = explode(',',$phone);
+            foreach ($phone as $val){
+                $val1 = preg_replace('/-/', '', $val);
+                if(!is_numeric($val1)){
+                    return $this->ajaxReturn(['code'=>100,'msg'=>"{$val} 请填写正确的号码"]);
+                }
+            }
+            $post['phone'] = implode(',',$phone);
             if ($this->admin_id != 1){
                 $post['hospital_id'] = $this->hospital_id;
             }

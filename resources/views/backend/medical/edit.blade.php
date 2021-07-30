@@ -23,7 +23,7 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2">手机号</label>
                     <div class="col-sm-6">
-                        <input type="text" class="form-control" name="phone" placeholder="手机号" value="{{$patient->phone}}" data-rule="required,mobile" style="width: 200px;">
+                        <input type="text" class="form-control" name="phone" placeholder="手机号" value="{{$patient->phone}}" data-rule="required" style="width: 550px;">
                     </div>
                 </div>
             </div>

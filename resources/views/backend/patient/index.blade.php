@@ -141,7 +141,6 @@
                         <th>入院诊断</th>
                         <th>入院日期</th>
                         <th>出院日期</th>
-                        <th>电话</th>
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -162,9 +161,8 @@
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->diagnosis->ruyuan_zhengduan }}</td>
                             <td>{{ $item->diagnosis->ruyuan_time ??''}}</td>
                             <td>{{ $item->diagnosis->chuyuan_time ??'' }}</td>
-                            <td>{{ $item->phone }}</td>
                             <td>
-                                <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn btn-sm ajax-dialog">
+                                <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/medical/edit',['patient'=>$item->patientid])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
                                 <a href="javascript:void(0);"  data-title="加入随访组" data-width="80%" data-height="80%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/addfollowupgroup?patient_id='.$item->id)}}" class="btn btn-sm ajax-dialog">

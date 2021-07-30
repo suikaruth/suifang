@@ -64,8 +64,17 @@ class MedicalController extends BackendController
     public function edit(Patient $patient, Request $request)
     {
         if ($this->isPost()) {
+            $phone = preg_replace('/，/', ',', $request->phone);
+            $phone = explode(',',$phone);
+            foreach ($phone as $val){
+                $val1 = preg_replace('/-/', '', $val);
+                if(!is_numeric($val1)){
+                    return $this->ajaxReturn(['code'=>100,'msg'=>"{$val} 请填写正确的号码"]);
+                }
+            }
+            $phone = implode(',',$phone);
             $patient->update([
-                'phone'     => $request->phone
+                'phone'     => $phone
             ]);
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }

@@ -176,7 +176,7 @@ class PatientPlanController extends BackendController
             $insert['status'] = 1;
             $insert['created_at'] = date('Y-m-d H:i:s',time());
             $datetype = ['天'=>'day','周'=>'week','月'=>'month'];
-            $dict = [2001=>'chuyuan_time',2002=>'shoushu_time',2003=>'hualiao_time','chuyuan_time'=>'出院','shoushu_time'=>'手术','hualiao_time'=>'化疗医嘱'];
+            $dict = [2001=>'chuyuan_time',2002=>'shoushu_time',2003=>'hualiao_time',2004=>'fangliao_time','chuyuan_time'=>'出院','shoushu_time'=>'手术','hualiao_time'=>'化疗医嘱','fangliao_time'=>'放疗医嘱'];
             if ($post['patient_id_enabled']) {
                 foreach ($planTaskList as $key => $val) {
                     foreach ($patient_id as $ke => $va) {
