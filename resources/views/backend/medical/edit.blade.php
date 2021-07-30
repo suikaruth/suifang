@@ -21,7 +21,7 @@
               class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">手机号</label>
+                    <label class="col-sm-2">手机号(多个电话号码请用,分隔)</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="phone" placeholder="手机号" value="{{$patient->phone}}" data-rule="required" style="width: 550px;">
                     </div>
