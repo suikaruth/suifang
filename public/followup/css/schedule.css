@@ -11,7 +11,8 @@
     border-right: 0;
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
-    height: auto;
+    height: 663px;
+    overflow-y: auto;
 }
 
 
@@ -56,6 +57,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: bold;
+}
+
+.patient-item .middle p:last-child {
+    font-size: 12px;
+    font-weight: normal;
+    /*transform: scale(0.9);*/
+}
+
+.fa-male:before{
+    color: #7a7aef;
+}
+
+.fa-female:before{
+   color: #f3a0ae;
 }
 
 .patient-item .right{
@@ -72,7 +88,7 @@
     border-top-right-radius: 5px;
     border-bottom-right-radius: 5px;
     padding: 15px;
-    height: auto;
+    height: 663px;
     overflow-y: auto;
 }
 
@@ -217,4 +233,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     border: none!important;
+}
+
+.textarea{
+    width: 70%!important;
+    margin-left: 30px;
+}
+
+.input-group input{
+    min-width: 80px!important;
 }

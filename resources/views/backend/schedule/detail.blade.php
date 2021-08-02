@@ -1,6 +1,12 @@
 @extends('backend.layouts.adminNoHead')
 @section('css')
+    <link rel="stylesheet" href="{{ URL::asset('/followup/css/schedule.css') }}">
     <style>
+        .box {
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
         .input-group {
             margin: 5px 0;
         }
@@ -22,7 +28,9 @@
 
         .input-group {
             width: 100%;
+            text-align: left;
         }
+
         .form-title {
             position: relative;
             display: block;
@@ -38,67 +46,64 @@
 @endsection
 @section('content')
     <div class="box">
+        <div class="title">
+            <span>基本信息</span>
+        </div>
+        <table class="table table-bordered">
+            <tr>
+                <td>随访名称</td>
+                <td>{{$followup->name}}</td>
+                <td>计划开始时间</td>
+                <td>{{$patient_plan->start_time}}</td>
+                <td>计划结束时间</td>
+                <td>{{$patient_plan->end_time}}</td>
+            </tr>
+        </table>
+        <div class="title">
+            <span>问卷</span>
+        </div>
         <div class="box-body">
             <div class="form-group clearfix">
-                <label class="col-xs-12 col-sm-3 col-md-2 control-label">计划开始时间</label>
-                <div class="col-sm-6 col-xs-12 members">
-                    {{$patient_plan->start_time}}
-                </div>
-            </div>
-            <div class="form-group clearfix">
-                <label class="col-xs-12 col-sm-3 col-md-2 control-label">计划结束时间</label>
-                <div class="col-sm-6 col-xs-12 members">
-                    {{$patient_plan->end_time}}
-                </div>
-            </div>
-            <div class="form-group clearfix">
-                <label class="col-xs-12 col-sm-3 col-md-2 control-label">随访名称</label>
-                <div class="col-sm-6 col-xs-12 members">
-                    {{$followup->name}}
-                </div>
-            </div>
-            <div class="form-group clearfix">
-                <label class="col-xs-12 col-sm-3 col-md-2 control-label">问卷</label>
-                <div class="col-sm-8 col-xs-12">
-                    @foreach($questions as $val)
-                        @if($val['type'] == 1)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
-                                @foreach(explode(',',$val['value']) as $va)
-                                    <div class="input-group">
-                                        <input type="radio" disabled name="{{$val['id']}}" @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
-                        @if($val['type'] == 2)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
-                                @foreach(explode(',',$val['value']) as $va)
-                                    <div class="input-group">
-                                        <input type="checkbox" disabled name="{{$val['id']}}" @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
-                        @if($val['type'] == 3)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
+                @foreach($questions as $val)
+                    @if($val['type'] == 1)
+                        <div class="form-group">
+                            <label class="input-group">{{$val['question']}}：</label>
+                            @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group">
-                                    <input type="text" disabled class="form-control" value="{{$val['answers']}}">
+                                    <input type="radio" disabled name="{{$val['id']}}"
+                                           @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                 </div>
-                            </div>
-                        @endif
-                        @if($val['type'] == 4)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if($val['type'] == 2)
+                        <div class="form-group">
+                            <label class="input-group">{{$val['question']}}：</label>
+                            @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group">
-                                    <textarea type="text" disabled class="form-control">{{$val['answers']}}</textarea>
+                                    <input type="checkbox" disabled name="{{$val['id']}}"
+                                           @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                 </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if($val['type'] == 3)
+                        <div class="form-group">
+                            <label class="input-group">{{$val['question']}}：</label>
+                            <div class="input-group">
+                                <input type="text" disabled class="form-control textarea" value="{{$val['answers']}}">
                             </div>
-                        @endif
-                    @endforeach
-                </div>
+                        </div>
+                    @endif
+                    @if($val['type'] == 4)
+                        <div class="form-group">
+                            <label class="input-group">{{$val['question']}}：</label>
+                            <div class="input-group">
+                                <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
+                            </div>
+                        </div>
+                    @endif
+                @endforeach
             </div>
         </div>
     </div>
