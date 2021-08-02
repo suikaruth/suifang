@@ -165,6 +165,10 @@
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/medical/edit',['patient'=>$item->patientid])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
+                                <a href="javascript:void(0);" data-title="详细信息" data-width="90%" data-height="90%"
+                                   data-url="{{ route('patient.detail', ['patient' => $item->patientid])}}"
+                                   class="btn btn-sm ajax-dialog">详情
+                                </a>
                                 <a href="javascript:void(0);"  data-title="加入随访组" data-width="80%" data-height="80%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/addfollowupgroup?patient_id='.$item->id)}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-plus"></i> 加入随访组
                                 </a>
