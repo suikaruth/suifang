@@ -62,6 +62,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/ajax/getFollowupGroup',['uses' => 'AjaxController@getFollowupGroup']);
     Route::any('/ajax/getPatientGroup',['uses' => 'AjaxController@getPatientGroup']);
     Route::any('/ajax/getAdmin',['uses' => 'AjaxController@getAdmin']);
+    Route::any('/ajax/getplan',['uses' => 'AjaxController@getplan']);
 
     /*宣教模板*/
     Route::get('/mission/index',['uses' => 'MissionController@index',]);
@@ -172,4 +173,8 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/Ajax/newsRead', ['uses' => 'AjaxController@newsRead']);
     Route::post('/Ajax/newsReadAgin', ['uses' => 'AjaxController@newsReadAgin']);
     Route::post('/Ajax/getNews', ['uses' => 'AjaxController@getNews']);
+
+    # ------------------ 随访结果统计 ------------------------
+    Route::any('/schedule_result/statistics',['uses' => 'ScheduleResultController@index']);
+
 });

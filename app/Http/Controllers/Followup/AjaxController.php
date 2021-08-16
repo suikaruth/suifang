@@ -8,6 +8,7 @@ use App\Http\Models\Admin;
 use App\Http\Models\Department;
 use App\Http\Models\FollowupGroup;
 use App\Http\Models\PatientGroup;
+use App\Http\Models\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -242,5 +243,32 @@ class AjaxController extends Controller
         }else{
             return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
         }
+    }
+
+    /**
+     * 获取随访计划
+     */
+    public function getplan(Request $request)
+    {
+        $followup_group_id = $request->input('followup_group_id');
+        $data = [];
+        array_push($data, [
+            'id' => '',
+            'text' => '',
+        ]);
+        //获取随访计划
+        Plan::query()
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->whereRaw("find_in_set($followup_group_id,followup_group_id)");
+            })
+            ->get()
+            ->each(function (Plan $plan) use (&$data) {
+                array_push($data, [
+                    'id' => $plan['id'],
+                    'text' => $plan['name'],
+                ]);
+            });
+
+        return $this->ajaxReturn($data);
     }
 }
