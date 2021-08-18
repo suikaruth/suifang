@@ -32,26 +32,21 @@
                     <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
-                            @foreach($groups as $patientgroup)
-                                <option value="{{$patientgroup['id']}}" @if($get['followup_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
+                            @foreach($groups as $gp)
+                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="input-group">
                         <input class="form-control" name="username" value="{{$get['username']}}" placeholder="患者姓名">
                     </div>
-                    <script src="{{ URL::asset('/followup/js/hospital_followup.js')}}"></script>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                     <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit') }}"><i class="fa fa-plus"></i> 新 增</a>
                     <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>
                 </form>
-                <script type="text/javascript">
-                    $("#hospital_id").select2();
-                    $("#department_id").select2();
-                    $("#followup_group_id").select2();
-                </script>
+                <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
             </div>
         </div>
         <!-- /.box-header -->

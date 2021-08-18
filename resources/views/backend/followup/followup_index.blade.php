@@ -132,14 +132,6 @@
                         </select>
                     </div>
                     <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control">
-                            <option value="">请选择随访组</option>
-                            @foreach($groups as $gp)
-                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                 </form>
@@ -147,11 +139,7 @@
                     <a class="btn" href="{{url('/followup/followup/edit')}}" style="float: right"><i class="fa fa-plus"></i> 新 增</a>
                 </div>
             </div>
-            <script type="text/javascript">
-                $("#hospital_id").select2();
-                $("#department_id").select2();
-                $("#followup_group_id").select2();
-            </script>
+            <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
         </div>
         <div class="box-body">
             <div class="page col-md-12">

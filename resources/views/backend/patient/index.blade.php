@@ -45,16 +45,14 @@
                             @endforeach
                         </select>
                     </div>
-                    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
-                    <script src="{{ URL::asset('/followup/js/hospital_followup.js')}}"></script>
                     <div class="input-group">
                         <input class="form-control" name="ruyuan_zhengduan" value="{{$get['ruyuan_zhengduan']}}" placeholder="入院诊断">
                     </div>
                     <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control" >
                             <option value="">请选择随访组</option>
-                            @foreach($groups as $group)
-                                <option value="{{$group['id']}}" @if($get['followup_group_id'] == $group['id']) selected @endif>{{$group['name']}}</option>
+                            @foreach($groups as $gp)
+                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -63,20 +61,7 @@
                     </div>
                 </form>
             </div>
-            <div class="toolbar" style="margin-top: 10px;">
-                <!--<a href="javascript:void(0);"  data-title="出院患者信息同步" data-width="90%" data-height="80%"  class="btn open-dialog">
-                    <i class="fa fa-plus"></i> 出院患者信息同步
-                </a>-->
-{{--                <a href="javascript:void(0);"  data-title="群发留言" data-width="80%" data-height="80%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/batchsendmessage')}}" class="btn open-dialog">--}}
-{{--                    <i class="fa fa-envelope-o"></i> 群发留言--}}
-{{--                </a>--}}
-                <!--<a href="javascript:void(0);"  data-title="群发短信" data-width="90%" data-height="80%"  class="btn open-dialog">
-                    <i class="fa fa-mobile"></i> 群发短信
-                </a>-->
-{{--                <a href="javascript:void(0);" data-validate="1"  data-title="批量加入随访组" data-width="800px" data-height="300px" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/batchaddfollowupgroup')}}" class="btn open-dialog">--}}
-{{--                    <i class="fa fa-plus"></i> 批量加入随访组--}}
-{{--                </a>--}}
-            </div>
+            <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
             <script type="text/javascript">
                 $(".open-dialog").each(function () {
                     $(this).click(function(){

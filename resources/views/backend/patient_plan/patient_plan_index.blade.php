@@ -144,12 +144,7 @@
                     </div>
                 </form>
             </div>
-            <script type="text/javascript">
-                $("#hospital_id").select2();
-                $("#department_id").select2();
-                $("#followup_group_id").select2();
-                $("#patient_group_id").select2();
-            </script>
+            <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
         </div>
         <div class="box-body">
             <div class="page col-md-12">
