@@ -47,6 +47,7 @@ class UserController extends BackendController
 
         $users = $this->logic->getList($where);
         $this->getDeps();
+        $users->appends($_GET);
 
         return admin_view('user.index',compact('users'));
     }

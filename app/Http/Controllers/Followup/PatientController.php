@@ -46,6 +46,7 @@ class PatientController extends BackendController
         }
         $this->getDeps();
         $this->getfollowupgroup();
+        $list->appends($_GET);
 
         return admin_view('patient.index',compact('list'));
     }
