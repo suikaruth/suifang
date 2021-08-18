@@ -84,25 +84,25 @@
                     <tbody>
                     @foreach($list as $key => $val)
                         <tr>
-                            <th>{{$val->hospital_name}}</th>
-                            <th>{{$val->department_name}}</th>
-                            <th>{{$val->followup_name}}</th>
-                            <th>{{$val->username}}</th>
-                            <th>{{$val->patientid}}</th>
-                            <th>@if($val->sex == 1) 男 @else 女 @endif</th>
-                            <th>{{$val->age}}</th>
-                            <th>{{$val->plan_name}}</th>
-                            <th>{{$val->created_at}}</th>
-                            <th>{{$val->fromname}}</th>
-                            <th>{{$statusMap[$val->status]}}</th>
-                            <th>{{$modeMap[$val->type]}}</th>
-                            <th>{{$val->start_time}}</th>
-                            <th>{{$val->end_time}}</th>
-                            <th>{{$val->finish_time}}</th>
-                            <th>{{$val->result}}</th>
-                            <th>
+                            <td>{{$val->hospital_name}}</td>
+                            <td>{{$val->department_name}}</td>
+                            <td>{{$val->followup_name}}</td>
+                            <td>{{$val->username}}</td>
+                            <td>{{$val->patientid}}</td>
+                            <td>@if($val->sex == 1) 男 @else 女 @endif</td>
+                            <td>{{$val->age}}</td>
+                            <td>{{$val->plan_name}}</td>
+                            <td>{{$val->created_at}}</td>
+                            <td>{{$val->fromname}}</td>
+                            <td>{{$statusMap[$val->status]}}</td>
+                            <td>{{$modeMap[$val->type]}}</td>
+                            <td>{{$val->start_time}}</td>
+                            <td>{{$val->end_time}}</td>
+                            <td>{{$val->finish_time}}</td>
+                            <td>{{$val->result}}</td>
+                            <td>
                                 <button class="btn btn-default" onclick="checkDetail({{$val->id}});"><i class="fa fa-edit"></i> 查看详情</button>
-                            </th>
+                            </td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -112,7 +112,7 @@
             </table>
         </div>
         <div class="box-footer clearfix text-center">
-            {!! $list->render() !!}
+            {!! $list->appends($pageWhere)->render() !!}
         </div>
     </div>
     <script>
@@ -248,7 +248,9 @@
             var yiyuan_html = '';
             yiyuan_html += '<option value="">'+$('#'+typeID).find('option').eq(0).text()+'</option>';
             $.each(data,function(i,item){
-                yiyuan_html += '<option value='+i+' class="newadd'+typeID+'">'+item.name+'</option>';
+                if(item.name){
+                    yiyuan_html += '<option value='+i+' class="newadd'+typeID+'">'+item.name+'</option>';
+                }
             });
             $('#'+typeID).empty().append(yiyuan_html);
         }

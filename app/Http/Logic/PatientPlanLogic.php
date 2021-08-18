@@ -87,25 +87,28 @@ class PatientPlanLogic extends Base
      * @param $where
      * @return mixed
      */
-    public function getRecordStatisticslist($where){
-        return $list = DB::table('zpd_patient_plan as a')
+    public function getRecordStatisticslist($where,$needPage = true,$departCondition = []) {
+        $list = DB::table('zpd_patient_plan as a')
             ->leftJoin('zpd_patient as b', 'b.patientid', '=', 'a.patient_id')
             ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
             ->leftJoin('zpd_followup_group as c', 'c.id' ,'=', 'g.followup_group_id')
             ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'c.hospital_id')
             ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'c.department_id')
             ->leftJoin('zpd_plan as f', 'f.id', '=', 'a.plan_id')
-            ->where(function ($query) use($where){
-                if($where['b']){
+            ->where(function ($query) use($where,$departCondition) {
+                if($where['b']) {
                     //$query->leftJoin('zpd_patient as b', 'b.id', '=', 'a.patient_id');
                     $query->where($where['b']);
                 }
-                if($where['c']){
+                if($where['c']) {
                     //$query->leftJoin('zpd_followup as c', 'c.id' ,'=', 'a.template_id');
                     $query->where($where['c']);
                 }
-                if($where['a']){
+                if($where['a']) {
                     $query->where($where['a']);
+                }
+                if($departCondition) {
+                    $query->whereIn('c.hospital_id', $departCondition);
                 }
             })
             ->select([
@@ -116,8 +119,12 @@ class PatientPlanLogic extends Base
                 'e.name as department_name',
                 'f.name as plan_name','f.created_at',
                 'g.name as fromname'
-            ])
-            ->paginate(10);
+            ]);
+        if($needPage) {
+            return $list->paginate(10);
+        } else {
+            return $list->get();
+        }
     }
 
     /**
@@ -126,17 +133,17 @@ class PatientPlanLogic extends Base
      * DateTime: 2021/7/21 下午3:59
      * @param $where
      */
-    public function getRecordStatisticsTotalList($where){
+    public function getRecordStatisticsTotalList($where) {
         return $list = DB::table('zpd_patient_plan as a')
             ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
             ->leftJoin('zpd_followup_group as c', 'c.id' ,'=', 'g.followup_group_id')
             ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'c.hospital_id')
             ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'c.department_id')
-            ->where(function ($query) use($where){
-                if($where['c']){
+            ->where(function ($query) use($where) {
+                if($where['c']) {
                     $query->where($where['c']);
                 }
-                if($where['a']){
+                if($where['a']) {
                     $query->where($where['a']);
                 }
             })
@@ -155,7 +162,7 @@ class PatientPlanLogic extends Base
      * DateTime: 2021/7/22 上午10:42
      * @param $department_id
      */
-    public function getCountTotalNum($department_id){
+    public function getCountTotalNum($department_id) {
         return DB::table('zpd_patient_plan as a')
             ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
             ->where(['g.department_id' => $department_id,'a.is_del' => 0])
@@ -168,7 +175,7 @@ class PatientPlanLogic extends Base
      * DateTime: 2021/7/22 上午11:00
      * @param $department_id
      */
-    public function allCountUsersNum($department_id){
+    public function allCountUsersNum($department_id) {
         return DB::table('zpd_patient_plan as a')
             ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
             ->where(['g.department_id' => $department_id,'a.is_del' => 0])
@@ -183,11 +190,16 @@ class PatientPlanLogic extends Base
      * @param $depart_ids
      * @param $type
      */
-    public function getDepartTotalNum($depart_ids,$type){
-        if($type == 1){
+    public function getDepartTotalNum($depart_ids,$type,$where) {
+        if($type == 1) {
             return DB::table('zpd_patient_plan as a')
                 ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
                 ->where(['a.is_del' => 0])
+                ->where(function ($query) use($where) {
+                    if($where['a']) {
+                        $query->where($where['a']);
+                    }
+                })
                 ->whereIn('g.department_id', $depart_ids)
                 ->distinct('a.patient_id')
                 ->get(['a.patient_id','g.department_id']);
@@ -195,9 +207,32 @@ class PatientPlanLogic extends Base
             return DB::table('zpd_patient_plan as a')
                 ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
                 ->where(['a.is_del' => 0])
+                ->where(function ($query) use($where) {
+                    if($where['a']) {
+                        $query->where($where['a']);
+                    }
+                })
                 ->whereIn('g.department_id', $depart_ids)
                 ->get(['a.id','g.department_id']);
         }
+    }
+
+    /**
+     * Notes:获取登录者所拥有的科室id
+     * User: logic
+     * DateTime: 2021/7/28 下午2:52
+     * @param string $role_id
+     * @param string $user_number
+     */
+    public function getUserDepartment($role_id = '', $user_number = '') {
+        $data = [];
+        if($role_id != 1) {
+            $data = DB::table('zpd_admin')
+                ->where(['user_number' => $user_number])
+                ->distinct('department_id')
+                ->get(['department_id']);
+        }
+        return $data;
     }
 
 

@@ -13,6 +13,9 @@
         .position-absolute{
             position: absolute;
         }
+        .pointer{
+            cursor: pointer;
+        }
     </style>
 @endsection
 @section('js')
@@ -59,28 +62,28 @@
                     <th>所属科室</th>
                     <th>随访人数</th>
                     <th>随访次数</th>
-                    <th class="position-relative sfwcl" onclick="showInfo('sfwcl');">随访完成率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
-                    <th class="position-relative sfl" onclick="showInfo('sfl');">失访率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
+                    <th class="position-relative sfwcl pointer" onclick="showInfo('sfwcl');">随访完成率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
+                    <th class="position-relative sfl pointer" onclick="showInfo('sfl');">失访率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
                     <th>返院人数</th>
-                    <th class="position-relative fyl" onclick="showInfo('fyl');">返院率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
+                    <th class="position-relative fyl pointer" onclick="showInfo('fyl');">返院率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
                     <th>死亡人数</th>
-                    <th class="position-relative swl" onclick="showInfo('swl');">死亡率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
+                    <th class="position-relative swl pointer" onclick="showInfo('swl');">死亡率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
                 </tr>
                 </thead>
                 @if (count($data) > 0)
                     <tbody>
                     @foreach($data as $key => $val)
                         <tr>
-                            <th>{{$val['hospital_name']}}</th>
-                            <th>{{$val['department_name']}}</th>
-                            <th>{{$val['totalUser']}}</th>
-                            <th>{{$val['totalNum']}}</th>
-                            <th>{{$val['totalOksfNum_lv']}}%</th>
-                            <th>{{$val['totalNosfNum_lv']}}%</th>
-                            <th>{{$val['totalfysfNum']}}</th>
-                            <th>{{$val['totalfysfNum_lv']}}%</th>
-                            <th>{{$val['totalswsfNum']}}</th>
-                            <th>{{$val['totalswsfNum_lv']}}%</th>
+                            <td>{{$val['hospital_name']}}</td>
+                            <td>{{$val['department_name']}}</td>
+                            <td class="pointer" onclick="totalList('patient', '{{$val['hospital_id']}}', '{{$val['department_id']}}');"><a href="javascript:void(0);">{{$val['totalUser']}}</a></td>
+                            <td class="pointer" onclick="totalList('num', '{{$val['hospital_id']}}', '{{$val['department_id']}}');"><a href="javascript:void(0);">{{$val['totalNum']}}</a></td>
+                            <td>{{$val['totalOksfNum_lv']}}%</td>
+                            <td>{{$val['totalNosfNum_lv']}}%</td>
+                            <td>{{$val['totalfysfNum']}}</td>
+                            <td>{{$val['totalfysfNum_lv']}}%</td>
+                            <td>{{$val['totalswsfNum']}}</td>
+                            <td>{{$val['totalswsfNum_lv']}}%</td>
                         </tr>
                     @endforeach
                     </tbody>
@@ -92,9 +95,6 @@
 
                 <div id="followup_charts" class="biaogetuxing" style="width: 100%;height:400px;display: none;"></div>
         </div>
-{{--        <div class="box-footer clearfix text-center">--}}
-{{--            {!! $list->render() !!}--}}
-{{--        </div>--}}
     </div>
     <script>
 
@@ -233,7 +233,9 @@
             var yiyuan_html = '';
             yiyuan_html += '<option value="">'+$('#'+typeID).find('option').eq(0).text()+'</option>';
             $.each(data,function(i,item){
-                yiyuan_html += '<option value='+i+' class="newadd'+typeID+'">'+item.name+'</option>';
+                if(item.name){
+                    yiyuan_html += '<option value='+i+' class="newadd'+typeID+'">'+item.name+'</option>';
+                }
             });
             $('#'+typeID).empty().append(yiyuan_html);
         }
@@ -325,6 +327,29 @@
                 ]
             };
             followup_charts.setOption(followup_charts_option);
+        }
+
+        /**
+         * @author:logic
+         * @param follow_plan_id
+         * @desc: 统计详情
+         */
+        function totalList(type, hospital_id, department_id) {
+            var start_time = '{{$start_time}}';
+            if(type == 'patient'){
+                var desc = '随访人数详情';
+            } else {
+                var desc = '随访次数详情';
+            }
+            layer.open({
+                type: 2,
+                title: desc,
+                shadeClose: true,
+                shade: 0.2,
+                maxmin: true, //开启最大化最小化按钮
+                area: ['1024px', '500px'],
+                content: '/followup/record/totalPatientList?type='+type+'&hospital='+hospital_id+'&department='+department_id+'&start_time='+start_time
+            });
         }
     </script>
 @endsection

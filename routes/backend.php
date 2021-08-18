@@ -168,6 +168,9 @@ Route::group(['middleware' => ['web']], function () {
     //未开始的随访统计
     Route::get('/record/nostart_statistics',['uses' => 'RecordController@nostartStatistics','as'=>'record.nostartStatistics']);
 
+    //统计列表
+    Route::get('/record/totalPatientList',['uses' => 'RecordController@totalPatientList','as'=>'record.totalPatientList']);
+
     # ------------------ 消息 ------------------------
     Route::get('/news/index', ['uses' => 'NewsController@index']);
     Route::post('/Ajax/newsRead', ['uses' => 'AjaxController@newsRead']);
