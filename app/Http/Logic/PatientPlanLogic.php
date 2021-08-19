@@ -233,4 +233,69 @@ class PatientPlanLogic extends Base
         }
         return $data;
     }
+
+
+    /**
+     * 随访结果统计列表
+     */
+    public function getChartlList($request, $admin_id, $hospital_id = '', $department_id = '')
+    {
+        $hospital_id = ($admin_id != 1) ? $hospital_id : $request->input('hospital_id');
+        $department_id = $department_id ?: $request->input('department_id');
+        $followup_group_id = $request->input('followup_group_id');
+        $plan_id = $request->input('plan_id');
+        $name = $request->input('name');
+        $bingan_hao = $request->input('bingan_hao');
+
+        $query = $this->model->with(['followup.question','plan'])
+            ->from('zpd_patient_plan as pp')
+            ->leftJoin('zpd_patient as p', 'p.patientid', '=', 'pp.patient_id')
+            ->leftJoin('zpd_followup_group_patient as fgr', 'p.patientid', '=', 'fgr.patient_id')
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('p.hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->where('p.department_id', $department_id);
+            })
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->where('fgr.followup_group_id', $followup_group_id);
+            })
+            ->when($plan_id, function ($query) use ($plan_id) {
+                return $query->where('pp.plan_id', $plan_id);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('p.name', 'like', '%' . $name . '%');
+            })
+            ->when($name, function ($query) use ($bingan_hao) {
+                return $query->where('p.bingan_hao', 'like', '%' . $bingan_hao . '%');
+            })
+//            ->when($time, function ($query) use ($request) {
+//                return $query->whereDate('pp.end_time', '<', now()->toDateString());
+//            })
+            ->where('p.is_del', 0)
+            ->where('pp.is_del', 0)
+            ->where('pp.plan_id','<>', 0)
+            ->where('pp.status','<>', PatientPlan::STATUS_PENDING)
+            ->select('pp.*');
+
+        $query1 = clone $query;
+
+        $planFollowups = $query->groupBy('pp.plan_id', 'pp.template_id')
+            ->orderBy('pp.plan_id')
+            ->orderBy('pp.template_id')
+            ->get();
+
+        $list = $query1->with(['patient.hospital','patient.department', 'patient.diagnosis','patient.followupgroup',
+            'answer' => function ($query) {
+                return $query->where('followup_question_id', '<>', 0);
+            }])->groupBy('pp.id')
+            ->orderBy('pp.patient_id')
+            ->orderBy('pp.plan_id')
+            ->orderBy('pp.template_id')
+            ->get();
+
+        return [$list,$planFollowups];
+
+    }
+
 }
