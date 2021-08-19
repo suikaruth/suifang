@@ -6,6 +6,8 @@ use App\Http\Controllers\BackendController;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\FollowupGroup;
 use App\Http\Logic\PatientPlanLogic;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Input;
 
 use Illuminate\Http\Request;
 
@@ -31,7 +33,9 @@ class RecordController extends BackendController
     {
         $depart = self::getUserDepartMentData($this->hosDepSfz);
         $where  = self::setWhereCondition($request, '', $depart['depart_ids']);
+        //DB::connection()->enableQueryLog();
         $list   = $this->PatientPlanLogic->getRecordStatisticslist($where['where'], true, $where['departCondition']);
+        //echo "<pre>";print_r($where);die();
         $this->assign('statusMap',$patientPlan::$statusMap);
         $this->assign('list',$list);
         $this->assign('depart',$depart['depart_ids']);
@@ -53,7 +57,7 @@ class RecordController extends BackendController
         $list = $this->PatientPlanLogic->getRecordStatisticsTotalList($where['where']);
         $data = self::algorithmStatistics($list,$where);
         $total= self::algorithmCountTotal($data);
-
+        //echo "<pre>";print_r($data);die();
         $this->assign('data',$total);
         $this->assign('start_time',$start_time);
         $this->assign('setHosDepSfz',$this->hosDepSfz);
@@ -86,13 +90,15 @@ class RecordController extends BackendController
      * DateTime: 2021/7/28 上午10:04
      * @param Request $request
      */
-    public function totalPatientList(Request $request)
+    public function totalPatientList(PatientPlan $patientPlan,Request $request)
     {
         $type = $request->input('type');    // 统计列表类型
         if($type) {
             $where= self::setWhereCondition($request);
             $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where'],false);
             $data = []; // 初始化空集合
+            $this->assign('statusMap',$patientPlan::$statusMap);
+            $this->assign('modeMap',$patientPlan::$modeMap);
             switch ($type) {
                 case 'patient' :
                     foreach($list as $k => $v){
@@ -289,13 +295,13 @@ class RecordController extends BackendController
         if(!empty($data)) {
             foreach($data as $k => $v) {
                 // 随访完成率
-                $data[$k]['totalOksfNum_lv'] = number_format(($v['totalOksfNum'] / $v['allCountTotalNum']) * 100, 2);
+                $data[$k]['totalOksfNum_lv'] = number_format(($v['totalOksfNum'] / $v['totalNum']) * 100, 2);
                 // 失访率
-                $data[$k]['totalNosfNum_lv'] = number_format(($v['totalNosfNum'] / $v['allCountTotalNum']) * 100, 2);
+                $data[$k]['totalNosfNum_lv'] = number_format(($v['totalNosfNum'] / $v['totalNum']) * 100, 2);
                 // 返院率
-                $data[$k]['totalfysfNum_lv'] = number_format(($v['totalfysfNum'] / $v['allCountUsersNum']) * 100, 2);
+                $data[$k]['totalfysfNum_lv'] = number_format(($v['totalfysfNum'] / $v['totalUser']) * 100, 2);
                 // 死亡率
-                $data[$k]['totalswsfNum_lv'] = number_format(($v['totalswsfNum'] / $v['allCountUsersNum']) * 100, 2);
+                $data[$k]['totalswsfNum_lv'] = number_format(($v['totalswsfNum'] / $v['totalUser']) * 100, 2);
             }
         }
         return $data;
@@ -332,8 +338,8 @@ class RecordController extends BackendController
         // 组装筛选条件句集合
         if($start_time) {
             list($startTime,$endTime) = explode(' - ',$start_time);
-            array_push($where['a'],["a.start_time", ">=", "".$startTime.""]);
-            array_push($where['a'],["a.end_time", "<=",  "".$endTime.' 23:59:59'.""]);
+            array_push($where['a'],["a.end_time", ">=", "".$startTime.""]);
+            array_push($where['a'],["a.start_time", "<=",  "".$endTime.' 23:59:59'.""]);
             $pageCondition['start_time'] = $start_time;
         }
 
@@ -458,6 +464,6 @@ class RecordController extends BackendController
             }
         }
 
-        return ['hosDepSfz' => $hosDepSfz, 'depart_ids' => $depart_ids];
+        return ['hosDepSfz' => $hosDepSfz, 'depart_ids' => $depart_ids, 'hospital_ids' => $this->admin_user->hospital_id];
     }
 }
