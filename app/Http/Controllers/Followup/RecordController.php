@@ -35,8 +35,9 @@ class RecordController extends BackendController
         $where  = self::setWhereCondition($request, '', $depart['depart_ids']);
         //DB::connection()->enableQueryLog();
         $list   = $this->PatientPlanLogic->getRecordStatisticslist($where['where'], true, $where['departCondition']);
-        //echo "<pre>";print_r($where);die();
+        //echo "<pre>";print_r(DB::getQueryLog());die();
         $this->assign('statusMap',$patientPlan::$statusMap);
+        //echo "<pre>";print_r($patientPlan::$modeMap);die();
         $this->assign('list',$list);
         $this->assign('depart',$depart['depart_ids']);
         $this->assign('pageWhere',$where['pageWhere']);
@@ -357,7 +358,7 @@ class RecordController extends BackendController
         }
 
         if($followup_mode) {
-            array_push($where['a'],["a.type", "=", "".$followup_mode.""]);
+            array_push($where['a'],["a.followup_mode", "=", "".$followup_mode.""]);
             $pageCondition['followup_mode'] = $followup_mode;
         }
 

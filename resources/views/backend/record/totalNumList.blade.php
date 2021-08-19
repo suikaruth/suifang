@@ -7,7 +7,7 @@
                 <tr>
                     <th>所属科室</th>
                     <th>患者姓名</th>
-                    <th>住院号</th>
+                    <th>病案号</th>
                     <th>性别</th>
                     <th>年龄</th>
                     <th>计划名称</th>
@@ -35,7 +35,7 @@
                             <td>{{$val->created_at}}</td>
                             <td>{{$val->fromname}}</td>
                             <td>{{$statusMap[$val->status]}}</td>
-                            <td>{{$modeMap[$val->type]}}</td>
+                            <td>{{$modeMap[$val->followup_mode]}}</td>
                             <td>{{$val->start_time}}</td>
                             <td>{{$val->end_time}}</td>
                             <td>{{$val->finish_time}}</td>
