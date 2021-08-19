@@ -34,8 +34,8 @@
             </tr>
             <tr>
                 @foreach($planFollowupArr as $followup)
-                    <th>计划开始时间</th>
-                    <th>计划结束时间</th>
+                    <th>预计开始时间</th>
+                    <th>预计结束时间</th>
                     @foreach($followup['question_title'] as $question)
                         <th>{{$question}}</th>
                     @endforeach
