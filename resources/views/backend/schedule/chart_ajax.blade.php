@@ -4,10 +4,10 @@
         @if (count($patients) > 0)
             <thead>
             <tr>
-                <th rowspan="3">所属医院</th>
-                <th rowspan="3">所属科室</th>
-                <th rowspan="3">随访组</th>
-                <th rowspan="3">患者姓名</th>
+                <th rowspan="3" class="th-fixed fixed0">所属医院</th>
+                <th rowspan="3" class="th-fixed fixed1">所属科室</th>
+                <th rowspan="3" class="th-fixed fixed2">随访组</th>
+                <th rowspan="3" class="th-fixed fixed3">患者姓名</th>
                 <th rowspan="3">病案号</th>
                 <th rowspan="3">性别</th>
                 <th rowspan="3">年龄</th>
@@ -45,10 +45,10 @@
             <tbody>
             @foreach($patients as $patient)
                 <tr>
-                    <td rowspan="{{$patient['rowspan']}}">{{$patient['patient']['hospital']['hospital_name']}}</td>
-                    <td rowspan="{{$patient['rowspan']}}">{{$patient['patient']['department']['name']}}</td>
-                    <td rowspan="{{$patient['rowspan']}}">{{implode(',',array_column($patient['patient']['followupgroup'],'name'))}}</td>
-                    <td rowspan="{{$patient['rowspan']}}">{{$patient['patient']['name']}}</td>
+                    <td rowspan="{{$patient['rowspan']}}" class="th-fixed fixed0">{{$patient['patient']['hospital']['hospital_name']}}</td>
+                    <td rowspan="{{$patient['rowspan']}}" class="th-fixed fixed1">{{$patient['patient']['department']['name']}}</td>
+                    <td rowspan="{{$patient['rowspan']}}" class="th-fixed fixed2">{{implode(',',array_column($patient['patient']['followupgroup'],'name'))}}</td>
+                    <td rowspan="{{$patient['rowspan']}}" class="th-fixed fixed3">{{$patient['patient']['name']}}</td>
                     <td rowspan="{{$patient['rowspan']}}">{{$patient['patient']['bingan_hao']}}</td>
                     <td rowspan="{{$patient['rowspan']}}">{{App\Http\Models\Patient::$sexMap[$patient['patient']['sex']]}}</td>
                     <td rowspan="{{$patient['rowspan']}}">{{$patient['patient']['age']}}</td>
@@ -73,18 +73,22 @@
                     @endforeach
                 </tr>
                 @if($patient['rowspan'] > 1)
+
                     @for ($i = 2; $i <= $patient['rowspan']; $i++)
-                        @foreach($patient['plan'][$i] as $patient_plan_item)
-                            <td>{{$patient_plan_item['fenpai_time']}}</td>
-                            @foreach($patient_plan_item['followup'] as $patient_plan)
-                                <td>{{$patient_plan['start_time']}}</td>
-                                <td>{{$patient_plan['end_time']}}</td>
-                                @foreach($patient_plan['answer'] as $answer)
-                                    <td>{{$answer}}</td>
+                        <tr>
+                            @foreach($patient['plan'][$i] as $patient_plan_item)
+                                <td>{{$patient_plan_item['fenpai_time']}}</td>
+                                @foreach($patient_plan_item['followup'] as $patient_plan)
+                                    <td>{{$patient_plan['start_time']}}</td>
+                                    <td>{{$patient_plan['end_time']}}</td>
+                                    @foreach($patient_plan['answer'] as $answer)
+                                        <td>{{$answer}}</td>
+                                    @endforeach
                                 @endforeach
                             @endforeach
-                        @endforeach
+                        </tr>
                     @endfor
+
                 @endif
             @endforeach
             </tbody>

@@ -16,6 +16,28 @@
             display: table-cell;
             vertical-align: middle!important;
         }
+
+
+        .th-fixed {
+            position: sticky;
+            z-index: 2;
+            background-color: #f5f7fa!important;
+            border: 1px solid #b1adad!important;
+        }
+
+        .fixed0{
+            left: 0;
+        }
+        .fixed1{
+            left: 114px;
+        }
+        .fixed2{
+            left: 214px;
+        }
+        .fixed3{
+            left: 433px;
+        }
+
     </style>
 @endsection
 @section('content')
