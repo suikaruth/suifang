@@ -77,7 +77,7 @@
                     <th>性别</th>
                     <th>年龄</th>
                     <th>计划名称</th>
-                    <th>计划时间</th>
+                    <th>分派时间</th>
                     <th>随访表单</th>
                     <th>状态</th>
                     <th>随访方式</th>
@@ -104,9 +104,9 @@
                             <td>{{$val->fromname}}</td>
                             <td>{{$statusMap[$val->status]}}</td>
                             <td>{{$modeMap[$val->followup_mode]}}</td>
-                            <td>{{$val->start_time}}</td>
-                            <td>{{$val->end_time}}</td>
-                            <td>{{$val->finish_time}}</td>
+                            <td>{{$val->start_time > 0 ? $val->start_time : ''}}</td>
+                            <td>{{$val->end_time > 0 ? $val->end_time : ''}}</td>
+                            <td>{{$val->finish_time > 0 ? $val->finish_time : ''}}</td>
                             <td>{{$val->result}}</td>
                             <td>
                                 <button class="btn btn-default" onclick="checkDetail({{$val->id}});"><i class="fa fa-edit"></i> 查看详情</button>

@@ -134,18 +134,21 @@ class PatientPlanLogic extends Base
      * DateTime: 2021/7/21 下午3:59
      * @param $where
      */
-    public function getRecordStatisticsTotalList($where) {
+    public function getRecordStatisticsTotalList($where,$departCondition = []) {
         return $list = DB::table('zpd_patient_plan as a')
             ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
             ->leftJoin('zpd_followup_group as c', 'c.id' ,'=', 'g.followup_group_id')
             ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'c.hospital_id')
             ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'c.department_id')
-            ->where(function ($query) use($where) {
+            ->where(function ($query) use($where,$departCondition) {
                 if($where['c']) {
                     $query->where($where['c']);
                 }
                 if($where['a']) {
                     $query->where($where['a']);
+                }
+                if($departCondition) {
+                    $query->whereIn('c.department_id', $departCondition);
                 }
             })
             ->select([

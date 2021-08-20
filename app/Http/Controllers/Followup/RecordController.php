@@ -33,11 +33,11 @@ class RecordController extends BackendController
     {
         $depart = self::getUserDepartMentData($this->hosDepSfz);
         $where  = self::setWhereCondition($request, '', $depart['depart_ids']);
+        //echo "<pre>";print_r($where);die();
         //DB::connection()->enableQueryLog();
         $list   = $this->PatientPlanLogic->getRecordStatisticslist($where['where'], true, $where['departCondition']);
         //echo "<pre>";print_r(DB::getQueryLog());die();
         $this->assign('statusMap',$patientPlan::$statusMap);
-        //echo "<pre>";print_r($patientPlan::$modeMap);die();
         $this->assign('list',$list);
         $this->assign('depart',$depart['depart_ids']);
         $this->assign('pageWhere',$where['pageWhere']);
@@ -53,15 +53,17 @@ class RecordController extends BackendController
      */
     public function alreadyStatistics(Request $request)
     {
+        $depart = self::getUserDepartMentData($this->hosDepSfz);
         $start_time = $request->input('start_time');    // 时间
-        $where = self::setWhereCondition($request);
-        $list = $this->PatientPlanLogic->getRecordStatisticsTotalList($where['where']);
+        $where = self::setWhereCondition($request,'', $depart['depart_ids']);
+        $list = $this->PatientPlanLogic->getRecordStatisticsTotalList($where['where'],$where['departCondition']);
         $data = self::algorithmStatistics($list,$where);
+        //echo "<pre>";print_r($list);die();
         $total= self::algorithmCountTotal($data);
         //echo "<pre>";print_r($data);die();
         $this->assign('data',$total);
         $this->assign('start_time',$start_time);
-        $this->assign('setHosDepSfz',$this->hosDepSfz);
+        $this->assign('setHosDepSfz',$depart['hosDepSfz']);
         return admin_view('record.alreadyStatistics');
     }
 
@@ -72,15 +74,16 @@ class RecordController extends BackendController
      */
     public function nostartStatistics(PatientPlan $patientPlan,Request $request)
     {
+        $depart = self::getUserDepartMentData($this->hosDepSfz);
         $morenRangeDate = date("Y-m-d",time()) .' - ' . date("Y-m-d",time());
-        $where = self::setWhereCondition($request,1);
-        $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where']);
+        $where = self::setWhereCondition($request,1,$depart['depart_ids']);
+        $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where'], true, $where['departCondition']);
         $this->assign('statusMap',$patientPlan::$statusMap);
         $this->assign('morenRangeDate',$morenRangeDate);
         $this->assign('list',$list);
         $this->assign('pageWhere',$where['pageWhere']);
         $this->assign('modeMap',$patientPlan::$modeMap);
-        $this->assign('setHosDepSfz',$this->hosDepSfz);
+        $this->assign('setHosDepSfz',$depart['hosDepSfz']);
         return admin_view('record.nostatisticslist');
     }
 
@@ -95,8 +98,9 @@ class RecordController extends BackendController
     {
         $type = $request->input('type');    // 统计列表类型
         if($type) {
-            $where= self::setWhereCondition($request);
-            $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where'],false);
+            $depart = self::getUserDepartMentData($this->hosDepSfz);
+            $where= self::setWhereCondition($request,'', $depart['depart_ids']);
+            $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where'],false,$where['departCondition']);
             $data = []; // 初始化空集合
             $this->assign('statusMap',$patientPlan::$statusMap);
             $this->assign('modeMap',$patientPlan::$modeMap);
@@ -255,10 +259,10 @@ class RecordController extends BackendController
                                 break;
                         }
                         if($field) {
-                            $hosdepart = self::algorithmTotal($hosdepart,$v->hospital_id,$v->depart_id,$field);
+                            $hosdepart = self::algorithmTotal($hosdepart,$v->hospital_id,$v->depart_id,$v->patient_id,$field);
                         }
                     }
-                    $hosdepart = self::algorithmTotal($hosdepart,$v->hospital_id,$v->depart_id,'totalNum');
+                    $hosdepart = self::algorithmTotal($hosdepart,$v->hospital_id,$v->depart_id,'','totalNum');
                 }
             }
         }
@@ -274,14 +278,27 @@ class RecordController extends BackendController
      * @param $depart_id
      * @param $field
      */
-    protected function algorithmTotal($hosdepart,$hospital_id,$depart_id,$field)
+    protected function algorithmTotal(&$hosdepart,$hospital_id,$depart_id,$patient_id = '',$field)
     {
         $num = 1;
-        if(!empty($hosdepart[$hospital_id.'_'.$depart_id][$field])) {
-            $num = $hosdepart[$hospital_id.'_'.$depart_id][$field];
-            $num++;
+        static $uniquePatient = [];
+        if($patient_id != ''){
+            if(empty($uniquePatient[$hospital_id.'_'.$depart_id.'_'.$patient_id][$field])){
+                if(!empty($hosdepart[$hospital_id.'_'.$depart_id][$field])) {
+                    $num = $hosdepart[$hospital_id.'_'.$depart_id][$field];
+                    $num++;
+                }
+                $hosdepart[$hospital_id.'_'.$depart_id][$field] = $num;
+                $uniquePatient[$hospital_id.'_'.$depart_id.'_'.$patient_id][$field] = 1;
+            }
+        } else {
+            if(!empty($hosdepart[$hospital_id.'_'.$depart_id][$field])) {
+                $num = $hosdepart[$hospital_id.'_'.$depart_id][$field];
+                $num++;
+            }
+            $hosdepart[$hospital_id.'_'.$depart_id][$field] = $num;
         }
-        $hosdepart[$hospital_id.'_'.$depart_id][$field] = $num;
+
         return $hosdepart;
     }
 
@@ -335,7 +352,9 @@ class RecordController extends BackendController
             ["a.is_del", "=", "0"]
         ];
         $where['b'] = [];
-        $where['c'] = [];
+        $where['c'] = [
+            ["c.is_del", "=", "0"]
+        ];
         // 组装筛选条件句集合
         if($start_time) {
             list($startTime,$endTime) = explode(' - ',$start_time);
@@ -363,14 +382,13 @@ class RecordController extends BackendController
         }
 
         if($username) {
-            array_push($where['b'],["b.name", "=", "".$username.""]);
+            array_push($where['b'],["b.name", "like", "%".$username."%"]);
             array_push($where['b'],["b.is_del", "=", "0"]);
             $pageCondition['followup_mode'] = $followup_mode;
         }
 
         if($hospital) {
             array_push($where['c'],["c.hospital_id", "=", "".$hospital.""]);
-            array_push($where['c'],["c.is_del", "=", "0"]);
             $pageCondition['hospital'] = $hospital;
         }
 
