@@ -79,4 +79,11 @@ class Patient extends Base
     {
         return $this->belongsToMany(PatientGroup::class, 'zpd_patient_group_relation', 'patient_id', 'patient_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
     }
+
+
+    public function shoushu()
+    {
+        return $this->hasOne(Shoushu::class, 'patient_id', 'patientid');
+    }
+
 }

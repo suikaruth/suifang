@@ -1,7 +1,7 @@
 <div class="title">
     <span>{{$patient['name']}}基本信息</span>
     &nbsp;
-    <a href="javascript:void(0);" data-title="详细信息" data-width="90%" data-height="90%"
+    <a href="javascript:void(0);" data-title="详细信息-{{$patient->name}}" data-width="90%" data-height="90%"
        data-url="{{ route('patient.detail', ['patient' => $patient->patientid])}}"
        class="btn btn-sm ajax-dialog">详细信息
     </a>
@@ -41,6 +41,20 @@
     <tr>
         <td>患者分组</td>
         <td colspan="5">{{$patient->patientgroup?implode(',',array_pluck($patient->patientgroup,'name')):''}}</td>
+    </tr>
+    <tr>
+        <td>出院时间</td>
+        <td>{{$patient->diagnosis->chuyuan_time}}</td>
+        <td>放疗时间</td>
+        <td>{{$patient->diagnosis->fangliao_time}}</td>
+        <td>化疗时间</td>
+        <td>{{$patient->diagnosis->hualiao_time}}</td>
+    </tr>
+    <tr>
+        <td>手术时间</td>
+        <td>{{$patient->shoushu->star_time}}</td>
+        <td>手术名称</td>
+        <td colspan="3">{{$patient->shoushu->shoushumingcheng}}</td>
     </tr>
 </table>
 <div class="title">

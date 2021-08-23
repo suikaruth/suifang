@@ -33,7 +33,9 @@ class MedicalController extends BackendController
         list($total,$wx,$tel,$list) = $this->logic->getTodayMedicalList($request,$this->hospital_id,$this->department_id);
 
         $patient_id = $patient_id ?: $list[0]['patientid'];
-        $patient = $this->model->where('patientid',$patient_id)->first();
+        $patient = $this->model->with(['shoushu'=>function($query){
+            $query->orderBy('modify_time', 'desc');
+        }])->where('patientid',$patient_id)->first();
         $suifangs = $this->plan_logic->getListsByPatientId($patient_id);
 
         return admin_view('medical.record', compact('list', 'total','wx','tel',

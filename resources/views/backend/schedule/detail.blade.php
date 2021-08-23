@@ -42,6 +42,9 @@
             float: left;
             width: 100%;
         }
+        .input-group-n{
+            width:25%!important;
+        }
     </style>
 @endsection
 @section('content')
@@ -58,6 +61,20 @@
                 <td>计划结束时间</td>
                 <td>{{$patient_plan->end_time}}</td>
             </tr>
+            <tr>
+                <td>出院时间</td>
+                <td>{{$patient_plan->patient->diagnosis->chuyuan_time}}</td>
+                <td>放疗时间</td>
+                <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
+                <td>化疗时间</td>
+                <td>{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+            </tr>
+            <tr>
+                <td>手术时间</td>
+                <td>{{$patient_plan->patient->shoushu->star_time}}</td>
+                <td>手术名称</td>
+                <td colspan="3">{{$patient_plan->patient->shoushu->shoushumingcheng}}</td>
+            </tr>
         </table>
         <div class="title">
             <span>问卷</span>
@@ -69,7 +86,7 @@
                         <div class="form-group">
                             <label class="input-group">{{$val['question']}}：</label>
                             @foreach(explode(',',$val['value']) as $va)
-                                <div class="input-group">
+                                <div class="input-group input-group-n">
                                     <input type="radio" disabled name="{{$val['id']}}"
                                            @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                 </div>
@@ -80,7 +97,7 @@
                         <div class="form-group">
                             <label class="input-group">{{$val['question']}}：</label>
                             @foreach(explode(',',$val['value']) as $va)
-                                <div class="input-group">
+                                <div class="input-group input-group-n">
                                     <input type="checkbox" disabled name="{{$val['id']}}"
                                            @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                 </div>
