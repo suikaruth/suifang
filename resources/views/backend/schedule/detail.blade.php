@@ -45,12 +45,21 @@
         .input-group-n{
             width:25%!important;
         }
+        .ret-box{
+            margin-left:10px;
+            margin-top:15px;
+        }
+    
+        .ret-box span{
+            margin-right:20px;
+            margin-bottom:5px;
+        }
     </style>
 @endsection
 @section('content')
     <div class="box">
         <div class="title">
-            <span>基本信息</span>
+            <span>基本信息</span>  <span class="btn btn-sm" id="print">打印</span>
         </div>
         <table class="table table-bordered">
             <tr>
@@ -64,16 +73,17 @@
             <tr>
                 <td>出院时间</td>
                 <td>{{$patient_plan->patient->diagnosis->chuyuan_time}}</td>
-                <td>放疗时间</td>
-                <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
-                <td>化疗时间</td>
-                <td>{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
-            </tr>
-            <tr>
                 <td>手术时间</td>
                 <td>{{$patient_plan->patient->shoushu->star_time}}</td>
                 <td>手术名称</td>
-                <td colspan="3">{{$patient_plan->patient->shoushu->shoushumingcheng}}</td>
+                <td >{{$patient_plan->patient->shoushu->shoushumingcheng}}</td>
+            </tr>
+            <tr>
+    
+                <td>放疗时间</td>
+                <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
+                <td>化疗时间</td>
+                <td colspan="3">{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
             </tr>
         </table>
         <div class="title">
@@ -81,10 +91,10 @@
         </div>
         <div class="box-body">
             <div class="form-group clearfix">
-                @foreach($questions as $val)
+                @foreach($questions as $key => $val)
                     @if($val['type'] == 1)
                         <div class="form-group">
-                            <label class="input-group">{{$val['question']}}：</label>
+                            <label class="input-group">{{$key + 1}} : {{$val['question']}}：</label>
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
                                     <input type="radio" disabled name="{{$val['id']}}"
@@ -95,7 +105,7 @@
                     @endif
                     @if($val['type'] == 2)
                         <div class="form-group">
-                            <label class="input-group">{{$val['question']}}：</label>
+                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
                                     <input type="checkbox" disabled name="{{$val['id']}}"
@@ -106,7 +116,7 @@
                     @endif
                     @if($val['type'] == 3)
                         <div class="form-group">
-                            <label class="input-group">{{$val['question']}}：</label>
+                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
                             <div class="input-group">
                                 <input type="text" disabled class="form-control textarea" value="{{$val['answers']}}">
                             </div>
@@ -114,7 +124,7 @@
                     @endif
                     @if($val['type'] == 4)
                         <div class="form-group">
-                            <label class="input-group">{{$val['question']}}：</label>
+                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
                             <div class="input-group">
                                 <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
                             </div>
@@ -124,4 +134,133 @@
             </div>
         </div>
     </div>
+
+    <div style="display: none;">
+        <div id="page1" class="breakable">
+            <div class="title">
+                <span>基本信息</span> 
+            </div>
+            <table class="table table-bordered">
+                <tr>
+                    <td>随访名称</td>
+                    <td>{{$followup->name}}</td>
+                    <td>计划开始时间</td>
+                    <td>{{$patient_plan->start_time}}</td>
+                    <td>计划结束时间</td>
+                    <td>{{$patient_plan->end_time}}</td>
+                </tr>
+                <tr>
+                    <td>出院时间</td>
+                    <td>{{$patient_plan->patient->diagnosis->chuyuan_time}}</td>
+                    <td>手术时间</td>
+                    <td>{{$patient_plan->patient->shoushu->star_time}}</td>
+                    <td>手术名称</td>
+                    <td >{{$patient_plan->patient->shoushu->shoushumingcheng}}</td>
+                </tr>
+                <tr>
+        
+                    <td>放疗时间</td>
+                    <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
+                    <td>化疗时间</td>
+                    <td colspan="3">{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+                </tr>
+            </table>
+            <div class="title">
+                <span>问卷</span>
+            </div>
+            <div class="box-body">
+                <div class="form-group clearfix">
+                    @foreach($questions as $key => $val)
+                        @if($val['type'] == 1)
+                            <div class="form-group">
+                                <label class="input-group">{{$key + 1}} : {{$val['question']}}：</label>
+                                @foreach(explode(',',$val['value']) as $va)
+                                    <div class="input-group input-group-n">
+                                        <input type="radio" disabled name="{{$val['id']}}"
+                                               @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                        @if($val['type'] == 2)
+                            <div class="form-group">
+                                <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                                @foreach(explode(',',$val['value']) as $va)
+                                    <div class="input-group input-group-n">
+                                        <input type="checkbox" disabled name="{{$val['id']}}"
+                                               @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                        @if($val['type'] == 3)
+                            <div class="form-group">
+                                <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                                <div class="input-group">
+                                    <input type="text" disabled class="form-control textarea" value="{{$val['answers']}}">
+                                </div>
+                            </div>
+                        @endif
+                        @if($val['type'] == 4)
+                            <div class="form-group">
+                                <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                                <div class="input-group">
+                                    <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+            
+            <div class="ret-box form-group">
+                <span>随访时间： {{$patient_plan->finish_time}}</span>   <span>随访护士： {{$patient_plan->admin->realname}}</span>  
+                <br/>
+                <span>随访结果： {{$patient_plan->result}}</span> 
+            </div>
+        </div>
+            
+    </div>
+    <script>
+        $(function () {
+        
+            $("#print").click(function(){
+
+                let how = "打印预览" ;
+
+                /*var myDoc = {
+                    //scale :1,
+                    portrait : false, // 纵向  
+                    marginLeft : 5, //设置左边距，单位为mm  
+                    documents: document ,
+                    // noMargins: true,
+                    copyrights: '杰创软件拥有版权  www.jatools.com' // 版权声明必须
+                };*/
+                
+                var myDoc = {  
+                    settings : {  
+                        paperName : "A4", // 纸张名称  
+                        portrait : false, // 纵向  
+                        marginLeft : 5, //设置左边距，单位为mm  
+                        marginTop : 5,  
+                        marginRight : 5,  
+                        marginBottom : 5
+                    },  
+                    documents : document,  
+                    copyrights : '杰创软件拥有版权  www.jatools.com'  
+                };
+
+                var jcp = getJCP();
+                // 调用打印方法
+                if (how == '打印预览')
+                    jcp.printPreview(myDoc, false);
+                else if (how == '弹出打印机选择对话框打印') {
+                    jcp.print(myDoc, true);
+                } else
+                    jcp.print(myDoc, false); // 不弹出对话框打印
+
+            });
+            
+        });
+    </script>
 @endsection

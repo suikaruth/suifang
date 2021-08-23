@@ -49,7 +49,8 @@
     <!-- select2 -->
 {!! Html::style('/followup/ext/select2/dist/css/select2.min.css') !!}
 {!! Html::script('/followup/ext/select2/dist/js/select2.min.js',['type'=>'text/javascript']) !!}
-
+    <!-- jcp打印 -->
+    <script src="{{ URL::asset('/followup/js/jcp.js')}}" type="text/javascript"></script>
 <!-- ueditor -->
     <script type="text/javascript" src="{{ URL::asset('/followup/ext/ueditor/ueditor.config.js')}}"></script>
     <script type="text/javascript" src="{{ URL::asset('/followup/ext/ueditor/ueditor.all.js')}}"></script>

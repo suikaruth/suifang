@@ -134,6 +134,11 @@ class PatientPlan extends Base
         return $this->hasMany(FollowupAnswer::class, 'patient_plan_id', 'id')->where('is_del', 0);
     }
 
+    public function admin(){
+
+        return $this->hasOne(Admin::class,'id','updated_by');
+    }
+
     /**
      * 获取任务
      * @param $patient_id
