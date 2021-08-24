@@ -45,16 +45,16 @@
     <tr>
         <td>出院时间</td>
         <td>{{$patient->diagnosis->chuyuan_time}}</td>
-        <td>放疗时间</td>
-        <td>{{$patient->diagnosis->fangliao_time}}</td>
-        <td>化疗时间</td>
-        <td>{{$patient->diagnosis->hualiao_time}}</td>
-    </tr>
-    <tr>
         <td>手术时间</td>
         <td>{{$patient->shoushu->star_time}}</td>
         <td>手术名称</td>
-        <td colspan="3">{{$patient->shoushu->shoushumingcheng}}</td>
+        <td>{{$patient->shoushu->shoushumingcheng}}</td>
+    </tr>
+    <tr>
+        <td>放疗时间</td>
+        <td>{{$patient->diagnosis->fangliao_time}}</td>
+        <td>化疗时间</td>
+        <td colspan="3">{{$patient->diagnosis->hualiao_time}}</td>
     </tr>
 </table>
 <div class="title">
