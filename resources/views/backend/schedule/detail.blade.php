@@ -172,16 +172,38 @@
     <div style="display: none;">
         <div id="page1" class="breakable">
             <div class="title">
-                <span>基本信息</span> 
+                <span>{{$patient_plan->patient->name}}基本信息</span>
             </div>
             <table class="table table-bordered">
                 <tr>
-                    <td>随访名称</td>
-                    <td>{{$followup->name}}</td>
-                    <td>计划开始时间</td>
-                    <td>{{$patient_plan->start_time}}</td>
-                    <td>计划结束时间</td>
-                    <td>{{$patient_plan->end_time}}</td>
+                    <td>所属医院</td>
+                    <td>{{$patient_plan->patient->hospital->hospital_name}}</td>
+                    <td>所属科室</td>
+                    <td>{{$patient_plan->patient->department->name}}</td>
+                    <td>联系电话</td>
+                    <td>{{$patient_plan->patient->phone}}</td>
+                </tr>
+                <tr>
+                    <td>年龄</td>
+                    <td>{{$patient_plan->patient->age}}</td>
+                    <td>性别</td>
+                    <td>{{\App\Http\Models\Patient::$sexMap[$patient_plan->patient->sex]}}</td>
+                    <td>文化程度</td>
+                    <td>{{$patient_plan->patient->xueli}}</td>
+                </tr>
+                <tr>
+                    <td>身份证号</td>
+                    <td>{{$patient_plan->patient->id_card}}</td>
+                    <td>家庭住址</td>
+                    <td colspan="3">{{$patient_plan->patient->dizhi}}</td>
+                </tr>
+                <tr>
+                    <td>所属随访组</td>
+                    <td colspan="5">{{$patient_plan->patient->followupgroup?implode(',',array_pluck($patient_plan->patient->followupgroup,'name')):''}}</td>
+                </tr>
+                <tr>
+                    <td>患者分组</td>
+                    <td colspan="5">{{$patient_plan->patient->patientgroup?implode(',',array_pluck($patient_plan->patient->patientgroup,'name')):''}}</td>
                 </tr>
                 <tr>
                     <td>出院时间</td>
@@ -192,11 +214,23 @@
                     <td >{{$patient_plan->patient->shoushu->shoushumingcheng}}</td>
                 </tr>
                 <tr>
-        
                     <td>放疗时间</td>
                     <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
                     <td>化疗时间</td>
                     <td colspan="3">{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+                </tr>
+            </table>
+            <div class="title">
+                <span>随访基本信息</span>
+            </div>
+            <table class="table table-bordered">
+                <tr>
+                    <td>随访名称</td>
+                    <td>{{$followup->name}}</td>
+                    <td>计划开始时间</td>
+                    <td>{{$patient_plan->start_time}}</td>
+                    <td>计划结束时间</td>
+                    <td>{{$patient_plan->end_time}}</td>
                 </tr>
             </table>
             <div class="title">
