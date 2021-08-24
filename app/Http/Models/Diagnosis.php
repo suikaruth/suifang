@@ -12,6 +12,10 @@ class Diagnosis extends Base {
 
     protected $primarykey = 'id';
 
+    protected $fillable = [
+        'fangliao_time',
+    ];
+
     public function department(){
         return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
     }

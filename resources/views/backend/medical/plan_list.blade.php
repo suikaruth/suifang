@@ -6,7 +6,7 @@
        class="btn btn-sm ajax-dialog">详细信息
     </a>
     &nbsp;
-    <a href="javascript:void(0);" data-title="编辑" data-width="70%" data-height="60%"
+    <a href="javascript:void(0);" data-title="编辑" data-width="70%" data-height="85%"
        data-url="{{ route('medical.edit', ['patient' => $patient->patientid])}}"
        class="btn btn-sm ajax-dialog"><i class="fa fa-edit"></i>编辑
     </a>

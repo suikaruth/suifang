@@ -6,9 +6,9 @@ use App\Http\Controllers\BackendController;
 use App\Http\Logic\PatientLogic;
 use App\Http\Logic\PatientPlanLogic;
 use App\Http\Models\Patient;
-use App\Http\Models\PatientGroup;
-use App\Http\Models\PatientPlan;
+use App\Http\Models\Diagnosis;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MedicalController extends BackendController
 {
@@ -74,10 +74,20 @@ class MedicalController extends BackendController
                     return $this->ajaxReturn(['code'=>100,'msg'=>"{$val} 请填写正确的号码"]);
                 }
             }
+            $request->fangliao_time .= ':00';
+
+            if( $patient->diagnosis->fangliao_time != $request->fangliao_time){
+                $patient->diagnosis->update([
+                    'fangliao_time'     => $request->fangliao_time
+                ]);
+                DB::statement("call pro_php_update_fangliao_time('$patient->patientid','$request->fangliao_time')");
+            }
+
             $phone = implode(',',$phone);
             $patient->update([
                 'phone'     => $phone
             ]);
+
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
 
