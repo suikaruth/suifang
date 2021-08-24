@@ -126,44 +126,36 @@
         <div class="box-body">
             <div class="form-group clearfix">
                 @foreach($questions as $key => $val)
-                    @if($val['type'] == 1)
-                        <div class="form-group">
-                            <label class="input-group">{{$key + 1}} : {{$val['question']}}：</label>
+                    <div class="form-group">
+                        <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+
+                        @if($val['type'] == 1)
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
-                                    <input type="radio" disabled name="{{$val['id']}}"
+                                    <input type="radio" disabled name="{{$val['id'].$va}}"
                                            @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                 </div>
                             @endforeach
-                        </div>
-                    @endif
-                    @if($val['type'] == 2)
-                        <div class="form-group">
-                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                        @endif
+                        @if($val['type'] == 2)
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
-                                    <input type="checkbox" disabled name="{{$val['id']}}"
+                                    <input type="checkbox" disabled name="{{$val['id'].$va}}"
                                            @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                 </div>
                             @endforeach
-                        </div>
-                    @endif
-                    @if($val['type'] == 3)
-                        <div class="form-group">
-                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                        @endif
+                        @if($val['type'] == 3)
                             <div class="input-group">
                                 <input type="text" disabled class="form-control textarea" value="{{$val['answers']}}">
                             </div>
-                        </div>
-                    @endif
-                    @if($val['type'] == 4)
-                        <div class="form-group">
-                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                        @endif
+                        @if($val['type'] == 4)
                             <div class="input-group">
                                 <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
                             </div>
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 @endforeach
             </div>
         </div>
@@ -239,44 +231,36 @@
             <div class="box-body">
                 <div class="form-group clearfix">
                     @foreach($questions as $key => $val)
-                        @if($val['type'] == 1)
-                            <div class="form-group">
-                                <label class="input-group">{{$key + 1}} : {{$val['question']}}：</label>
+                        <div class="form-group">
+                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+
+                            @if($val['type'] == 1)
                                 @foreach(explode(',',$val['value']) as $va)
                                     <div class="input-group input-group-n">
-                                        <input type="radio" disabled name="{{$val['id']}}"
+                                        <input type="radio" disabled name="{{$val['id'].$va}}"
                                                @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                     </div>
                                 @endforeach
-                            </div>
-                        @endif
-                        @if($val['type'] == 2)
-                            <div class="form-group">
-                                <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                            @endif
+                            @if($val['type'] == 2)
                                 @foreach(explode(',',$val['value']) as $va)
                                     <div class="input-group input-group-n">
-                                        <input type="checkbox" disabled name="{{$val['id']}}"
+                                        <input type="checkbox" disabled name="{{$val['id'].$va}}"
                                                @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                     </div>
                                 @endforeach
-                            </div>
-                        @endif
-                        @if($val['type'] == 3)
-                            <div class="form-group">
-                                <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                            @endif
+                            @if($val['type'] == 3)
                                 <div class="input-group">
                                     <input type="text" disabled class="form-control textarea" value="{{$val['answers']}}">
                                 </div>
-                            </div>
-                        @endif
-                        @if($val['type'] == 4)
-                            <div class="form-group">
-                                <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
+                            @endif
+                            @if($val['type'] == 4)
                                 <div class="input-group">
                                     <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
                                 </div>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     @endforeach
                 </div>
             </div>
