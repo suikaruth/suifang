@@ -127,12 +127,11 @@
             <div class="form-group clearfix">
                 @foreach($questions as $key => $val)
                     <div class="form-group">
-                        <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
-
+                        <label class="input-group">{{$key + 1}} : {{$val['question']}}：</label>
                         @if($val['type'] == 1)
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
-                                    <input type="radio" disabled name="{{$val['id'].$va}}"
+                                    <input type="radio" disabled name="{{$val['id']}}"
                                            @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                 </div>
                             @endforeach
@@ -140,7 +139,7 @@
                         @if($val['type'] == 2)
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
-                                    <input type="checkbox" disabled name="{{$val['id'].$va}}"
+                                    <input type="checkbox" disabled name="{{$val['id']}}[]"
                                            @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                 </div>
                             @endforeach
@@ -152,7 +151,8 @@
                         @endif
                         @if($val['type'] == 4)
                             <div class="input-group">
-                                <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
+                                <textarea type="text" disabled
+                                          class="form-control textarea">{{$val['answers']}}</textarea>
                             </div>
                         @endif
                     </div>
@@ -232,12 +232,11 @@
                 <div class="form-group clearfix">
                     @foreach($questions as $key => $val)
                         <div class="form-group">
-                            <label class="input-group">{{$key + 1}} :  {{$val['question']}}：</label>
-
+                            <label class="input-group">{{$key + 1}} : {{$val['question']}}：</label>
                             @if($val['type'] == 1)
                                 @foreach(explode(',',$val['value']) as $va)
                                     <div class="input-group input-group-n">
-                                        <input type="radio" disabled name="{{$val['id'].$va}}"
+                                        <input type="radio" disabled
                                                @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
                                     </div>
                                 @endforeach
@@ -245,7 +244,7 @@
                             @if($val['type'] == 2)
                                 @foreach(explode(',',$val['value']) as $va)
                                     <div class="input-group input-group-n">
-                                        <input type="checkbox" disabled name="{{$val['id'].$va}}"
+                                        <input type="checkbox" disabled
                                                @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
                                     </div>
                                 @endforeach
@@ -257,7 +256,8 @@
                             @endif
                             @if($val['type'] == 4)
                                 <div class="input-group">
-                                    <textarea type="text" disabled class="form-control textarea">{{$val['answers']}}</textarea>
+                                <textarea type="text" disabled
+                                          class="form-control textarea">{{$val['answers']}}</textarea>
                                 </div>
                             @endif
                         </div>

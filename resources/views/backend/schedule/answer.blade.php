@@ -51,6 +51,9 @@
             background: #ddd !important;
             color: #000 !important;
         }
+        .input-group-n{
+            width:25%!important;
+        }
     </style>
 @endsection
 @section('content')
@@ -76,50 +79,37 @@
             <div class="box-body">
                 <div class="form-group clearfix">
                     @foreach($questions as $val)
-                        @if($val['type'] == 1)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
+                        <div class="form-group">
+                            <label class="input-group">{{$val['question']}}：</label>
+                            @if($val['type'] == 1)
                                 @foreach(explode(',',$val['value']) as $va)
-                                    <div class="input-group">
+                                    <div class="input-group input-group-n">
                                         <label>
-                                            <input type="radio" name="{{$val['id']}}"
-                                                   value="{{$va}}"><span>{{$va}}</span>
-
+                                            <input type="radio" name="{{$val['id']}}" value="{{$va}}"><span>{{$va}}</span>
                                         </label>
                                     </div>
                                 @endforeach
-                            </div>
-                        @endif
-                        @if($val['type'] == 2)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
+                            @endif
+                            @if($val['type'] == 2)
                                 @foreach(explode(',',$val['value']) as $va)
-                                    <div class="input-group">
+                                    <div class="input-group input-group-n">
                                         <label>
-                                            <input type="checkbox" name="{{$val['id']}}[]"
-                                                   value="{{$va}}"><span>{{$va}}</span>
+                                            <input type="checkbox" name="{{$val['id']}}[]" value="{{$va}}"><span>{{$va}}</span>
                                         </label>
                                     </div>
                                 @endforeach
-                            </div>
-                        @endif
-                        @if($val['type'] == 3)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
+                            @endif
+                            @if($val['type'] == 3)
                                 <div class="input-group">
-                                    <input type="text" class="form-control textarea" name="{{$val['id']}}"
-                                           value="{{$val['value']}}">
+                                    <input type="text" class="form-control textarea" name="{{$val['id']}}" value="{{$val['value']}}">
                                 </div>
-                            </div>
-                        @endif
-                        @if($val['type'] == 4)
-                            <div class="form-group">
-                                <label class="input-group">{{$val['question']}}：</label>
+                            @endif
+                            @if($val['type'] == 4)
                                 <div class="input-group">
                                     <textarea type="text" class="form-control textarea" name="{{$val['id']}}"></textarea>
                                 </div>
-                            </div>
-                        @endif
+                            @endif
+                        </div>
                     @endforeach
                 </div>
                 <div class="box-footer">
