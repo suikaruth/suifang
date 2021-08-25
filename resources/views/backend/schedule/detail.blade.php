@@ -131,16 +131,16 @@
                         @if($val['type'] == 1)
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
-                                    <input type="radio" disabled name="{{$val['id']}}"
-                                           @if($va == $val['answers']) checked @endif><span>{{$va}}</span>
+                                    <input type="radio" name="{{$val['id']}}"
+                                           @if($va == $val['answers']) checked readonly @else disabled @endif><span>{{$va}}</span>
                                 </div>
                             @endforeach
                         @endif
                         @if($val['type'] == 2)
                             @foreach(explode(',',$val['value']) as $va)
                                 <div class="input-group input-group-n">
-                                    <input type="checkbox" disabled name="{{$val['id']}}[]"
-                                           @if(in_array($va,explode(',',$val['answers']))) checked @endif><span>{{$va}}</span>
+                                    <input type="checkbox" name="{{$val['id']}}[]"
+                                           @if(in_array($va,explode(',',$val['answers']))) checked readonly @else disabled @endif><span>{{$va}}</span>
                                 </div>
                             @endforeach
                         @endif
