@@ -18,26 +18,19 @@
         }
 
 
-        /*.th-fixed {*/
-        /*    position: sticky;*/
-        /*    z-index: 2;*/
-        /*    background-color: #f5f7fa!important;*/
-        /*    border: 1px solid #b1adad!important;*/
-        /*}*/
+        .th-fixed {
+            position: sticky;
+            z-index: 2;
+            background-color: #f5f7fa!important;
+            border: 1px solid #b1adad!important;
+        }
 
-        /*.fixed0{*/
-        /*    left: 0;*/
-        /*}*/
-        /*.fixed1{*/
-        /*    left: 114px;*/
-        /*}*/
-        /*.fixed2{*/
-        /*    left: 214px;*/
-        /*}*/
-        /*.fixed3{*/
-        /*    left: 433px;*/
-        /*}*/
-
+        .fixed0{
+            left: 0;
+        }
+        .box-body{
+            padding: 10px 0!important;
+        }
     </style>
 @endsection
 @section('content')
@@ -208,5 +201,13 @@
             })
         });
 
+        $(function () {
+            var colspan0 = $('.fixed0').outerWidth(true) - 1;
+            var colspan1 = $('.fixed1').outerWidth(true) - 1;
+            var colspan2 = $('.fixed2').outerWidth(true) - 1;
+            $('.fixed1').css({left: colspan0 + 'px'});
+            $('.fixed2').css({left: colspan0 + colspan1 + 'px'});
+            $('.fixed3').css({left: colspan0 + colspan1 + colspan2 + 'px'});
+        });
     </script>
 @endsection
