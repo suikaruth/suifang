@@ -1,5 +1,6 @@
 @extends('backend.layouts.adminNoHead')
 @section('css')
+    <link rel="stylesheet" href="{{ asset('/followup/css/pretty.min.css') }}">
 @endsection
 @section('js')
 @endsection
@@ -55,12 +56,17 @@
                     </div>
                 </div>
             @endif
-{{--            <div class="form-group">--}}
-{{--                <div class="input-group">--}}
-{{--                    <span class="input-group-addon">随访率</span>--}}
-{{--                    <input type="text" name="sfpercent" class="form-control" value="" placeholder="百分比">--}}
-{{--                </div>--}}
-{{--            </div>--}}
+            <div class="form-group">
+                <div class="input-group">
+                    <span class="input-group-addon" style="border: none">患者可不参与该次随访</span>
+                </div>
+                    @foreach($mp_is_canyu as $key => $val)
+                        <div class="pretty circle primary">
+                            <input type="radio" name="is_canyu" value="{{$key}}" @if($key == 2) checked @endif>
+                            <label><i class="default"></i>{{$val}}</label>
+                        </div>
+                    @endforeach
+            </div>
         </div>
 
     </div>
@@ -79,7 +85,7 @@
             data['end_day_type_text'] =  $('#end_day_type option:selected').text();
             data['start_day_type1_text'] = $('#start_day_type1 option:selected').text();
             data['end_day_type1_text'] =  $('#end_day_type1 option:selected').text();
-            // data['sfpercent'] = $("input[name='sfpercent']").val();
+            data['is_canyu'] = $("input[name='is_canyu']:checked").val();
             if (data['template_id']==null || data['template_id']==undefined || data['template_id']=='') {
                 parent.layer.msg('请选择模板');return;
             }
@@ -89,9 +95,6 @@
             if (data['start_day_type_text']==null || data['start_day_type_text']==undefined || data['start_day_type_text']=='') {
                 parent.layer.msg('请填写开始时间类型');return;
             }
-            // if (data['sfpercent']==null || data['sfpercent']==undefined || data['sfpercent']=='') {
-            //     parent.layer.msg('请填写随访率');return;
-            // }
 
             return data;
         }

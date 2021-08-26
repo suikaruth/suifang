@@ -196,9 +196,7 @@
 
                                         <th><span>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</span><input name="followup_start_day[]" style="display: none" value="{{$vo['start_day']}}"><input name="followup_start_day_type[]" style="display: none" value="{{$vo['start_day_type']}}"><input name="followup_start_day_type1[]" style="display: none" value="{{$vo['start_day_type1']}}"></th>
 
-                                        <th><span>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</span><input name="followup_end_day[]" style="display: none" value="{{$vo['end_day']}}"><input name="followup_end_day_type[]" style="display: none" value="{{$vo['end_day_type']}}"><input name="followup_end_day_type1[]" style="display: none" value="{{$vo['end_day_type1']}}"></th>
-
-{{--                                        <th>{{$vo['sfpercent']}}</th>--}}
+                                        <th><span>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}天</span><input name="followup_end_day[]" style="display: none" value="{{$vo['end_day']}}"><input name="followup_end_day_type[]" style="display: none" value="{{$vo['end_day_type']}}"><input name="followup_end_day_type1[]" style="display: none" value="{{$vo['end_day_type1']}}"><input name="is_canyu[]" style="display: none" value="{{$vo['is_canyu']}}"></th>
                                         <th>
                                             <a class="btn edit_template" data-type="1" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-edit"></i> 编 辑</a>
                                             <a class="btn btn-danger del_followup" data-template-id="{{$vo['info']['id']}}"><i class="fa fa-trash-o"></i> 删 除</a>
@@ -306,9 +304,7 @@
 
                                 '<th><span>'+ data['start_day_type_text'] + data['start_day']+ data['start_day_type1_text'] + '</span><input name="followup_start_day[]" style="display: none" value="' + data['start_day'] + '"><input name="followup_start_day_type[]" style="display: none" value="' + data['start_day_type'] + '"><input name="followup_start_day_type1[]" style="display: none" value="' + data['start_day_type1_text'] + '">'+ '</th>\n' +
 
-                                '<th><span>'+ data['end_day_type_text'] + data['end_day']+ data['end_day_type1_text'] + '</span><input name="followup_end_day[]" style="display: none" value="' + data['end_day'] + '"><input name="followup_end_day_type[]" style="display: none" value="' + data['end_day_type'] + '"><input name="followup_end_day_type1[]" style="display: none" value="' + data['end_day_type1_text'] + '">' + '</th>' +
-
-                                // '<th>'+ data['sfpercent'] + '<input name="sfpercent[]" style="display: none" value="' + data['sfpercent'] + '">' + '</th>\n' +
+                                '<th><span>'+ data['end_day_type_text'] + data['end_day']+ data['end_day_type1_text'] + '</span><input name="followup_end_day[]" style="display: none" value="' + data['end_day'] + '"><input name="followup_end_day_type[]" style="display: none" value="' + data['end_day_type'] + '"><input name="followup_end_day_type1[]" style="display: none" value="' + data['end_day_type1_text'] + '">' + '<input name="is_canyu[]" style="display: none" value="' + data['is_canyu'] + '">' + '</th>' +
 
                                 '<th>\n' +
                                 '<a class="btn edit_template" data-type="1" data-template-id="'+ data['template_id'] +'"><i class="fa fa-edit"></i> 编 辑</a>\n'+
@@ -370,7 +366,7 @@
                 var end_day_type = $(this).parent().parent().find("input[name='followup_end_day_type[]']").val();
                 var start_day_type1 = $(this).parent().parent().find("input[name='followup_start_day_type1[]']").val();
                 var end_day_type1 = $(this).parent().parent().find("input[name='followup_end_day_type1[]']").val();
-                // var sfpercent = $(this).parent().parent().find("input[name='sfpercent[]']").val();
+                var is_canyu = $(this).parent().parent().find("input[name='is_canyu[]']").val();
             }else if (type == 2){
                 var start_day = $(this).parent().parent().find("input[name='mission_start_day[]']").val();
                 var start_day_type = $(this).parent().parent().find("input[name='mission_start_day_type[]']").val();
@@ -386,7 +382,7 @@
                 area: ['60%', '60%'],
                 btn: ['确定', '关闭'],
                 content: '/followup/plan/edit_template?type='+type+'&template_id='+template_id+ '&hospital_id='+hospital_id
-                +'&start_day='+start_day+'&start_day_type='+start_day_type+'&end_day='+end_day+'&end_day_type='+end_day_type+'&start_day_type1='+start_day_type1+'&end_day_type1='+end_day_type1,
+                +'&start_day='+start_day+'&start_day_type='+start_day_type+'&end_day='+end_day+'&end_day_type='+end_day_type+'&start_day_type1='+start_day_type1+'&end_day_type1='+end_day_type1+'&is_canyu='+is_canyu,
                 yes: function (index, layero) {
                     var iframeWin = window[layero.find('iframe')[0]['name']];
                     var data = iframeWin.getData();
@@ -423,7 +419,7 @@
                         item.find("input[name='followup_end_day[]']").parent().find('span').html(data['end_day_type_text']+data['end_day']+data['end_day_type1_text']);
                         item.find("input[name='followup_end_day_type1[]']").attr('value',data['end_day_type1_text']);
 
-                        // item.find("input[name='sfpercent']").parent().html(data['sfpercent']);
+                        item.find("input[name='is_canyu[]']").attr('value',data['is_canyu']);
 
                     }else if (type == 2){
                         item.find("input[name='mission_start_day[]']").attr('value',data['start_day']);

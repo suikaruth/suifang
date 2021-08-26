@@ -229,7 +229,7 @@ class PlanController extends BackendController
             $followup_end_day_type_array = $post['followup_end_day_type'];
             $followup_start_day_type1_array = $post['followup_start_day_type1'];
             $followup_end_day_type1_array = $post['followup_end_day_type1'];
-//            $sfpercent_array = $post['sfpercent'];
+            $is_canyu = $post['is_canyu'];
             $plan_task_followup['type'] = 1;
 
             DB::beginTransaction();
@@ -257,7 +257,7 @@ class PlanController extends BackendController
                     $plan_task_followup['start_day_type1'] = $followup_start_day_type1_array[$key];
                     $plan_task_followup['end_day_type1'] = $followup_end_day_type1_array[$key];
                     $plan_task_followup['created_at'] = date('Y-m-d H:i:s',time());
-//                    $plan_task_followup['sfpercent'] = $sfpercent_array[$key];
+                    $plan_task_followup['is_canyu'] = $is_canyu[$key];
                     $id = $this->planTaskModel->insertGetId($plan_task_followup);
                     if ($id <= 0){
                         $msg = ['msg' => '保存失败'];
@@ -342,6 +342,7 @@ class PlanController extends BackendController
         $this->assign('type',$type);
         $this->assign('list',$list);
         $this->assign('day_unit_type',$this->day_unit_type);
+        $this->assign('mp_is_canyu',$this->planTaskModel->mp_is_canyu);
         return admin_view('plan.plan_add_template');
     }
 
@@ -410,10 +411,11 @@ class PlanController extends BackendController
         $this->assign('start_day_type',$post['start_day_type']);
         $this->assign('end_day',$post['end_day']);
         $this->assign('end_day_type',$post['end_day_type']);
-//        $this->assign('sfpercent',$post['sfpercent']);
+        $this->assign('mp_is_canyu',$this->planTaskModel->mp_is_canyu);
         $this->assign('start_day_type1',$post['start_day_type1']);
         $this->assign('end_day_type1',$post['end_day_type1']);
         $this->assign('day_unit_type',$this->day_unit_type);
+        $this->assign('is_canyu',$post['is_canyu']??2);
 
         return admin_view('plan.plan_edit_template');
     }
