@@ -32,7 +32,7 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2">随访结果备注</label>
                     <div class="col-sm-6">
-                        <textarea type="text" class="form-control" rows="5" name="remark" data-rule="required" style="resize:none;">{{$patient_plan->remark}}</textarea>
+                        <textarea type="text" class="form-control" rows="5" name="remark" style="resize:none;">{{$patient_plan->remark}}</textarea>
                     </div>
                 </div>
                 <div class="form-group clearfix">

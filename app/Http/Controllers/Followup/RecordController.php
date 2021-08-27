@@ -32,10 +32,10 @@ class RecordController extends BackendController
     public function statisticslist(PatientPlan $patientPlan,Request $request)
     {
         $depart = self::getUserDepartMentData($this->hosDepSfz);
-        $where  = self::setWhereCondition($request, '', $depart['depart_ids']);
+        $where  = self::setWhereConditionToday($request, $depart['depart_ids']);
         //echo "<pre>";print_r($where);die();
         //DB::connection()->enableQueryLog();
-        $list   = $this->PatientPlanLogic->getRecordStatisticslist($where['where'], true, $where['departCondition']);
+        $list   = $this->PatientPlanLogic->getRecordStatisticslistForToday($where['where'], $where['departCondition'],$request);
         //echo "<pre>";print_r(DB::getQueryLog());die();
         $this->assign('statusMap',$patientPlan::$statusMap);
         $this->assign('list',$list);
@@ -324,6 +324,82 @@ class RecordController extends BackendController
         }
         return $data;
     }
+
+    /**
+     * Notes:组装条件where
+     * User: logic
+     * DateTime: 2021/7/22 下午3:28
+     * @param $request
+     * @return mixed
+     */
+    protected function setWhereConditionToday($request, $depart_ids = [])
+    {
+        $start_time         = $request->input('start_time')?: now()->toDateString().' - '.now()->toDateString();    // 时间
+        $hospital           = $request->input('hospital');      // 医院id
+        $department         = $request->input('department');    // 科室id
+        $group_id           = $request->input('group_id');      // 随访组id
+        $username           = $request->input('username');      // 患者姓名
+        $status             = $request->input('status');        // 状态
+        $followup_mode      = $request->input('followup_mode'); // 随访方式
+
+        // 分页条件句集合
+        $pageCondition = [];
+
+        // 科室集合
+        $departCondition = [];
+
+        $where['a'] = [
+            ["a.is_del", "=", "0"]
+        ];
+        $where['b'] = [];
+        $where['c'] = [
+            ["c.is_del", "=", "0"]
+        ];
+
+        // 组装筛选条件句集合
+        if($start_time) {
+            list($startTime,$endTime) = explode(' - ',$start_time);
+            array_push($where['a'],["a.end_time", ">=", "".$startTime.""]);
+            array_push($where['a'],["a.start_time", "<=",  "".$endTime.' 23:59:59'.""]);
+            $pageCondition['start_time'] = $start_time;
+        }
+
+        if($status) {
+            array_push($where['a'],["a.status", "=", $status]);
+            $pageCondition['status'] = $status;
+        }
+
+        if($followup_mode) {
+            array_push($where['a'],["a.followup_mode", "=", "".$followup_mode.""]);
+            $pageCondition['followup_mode'] = $followup_mode;
+        }
+
+        if($username) {
+            array_push($where['b'],["b.name", "like", "%".$username."%"]);
+            array_push($where['b'],["b.is_del", "=", "0"]);
+            $pageCondition['followup_mode'] = $followup_mode;
+        }
+
+        if($hospital) {
+            array_push($where['c'],["c.hospital_id", "=", "".$hospital.""]);
+            $pageCondition['hospital'] = $hospital;
+        }
+
+        if($department) {
+            array_push($where['c'],["c.department_id", "=", "".$department.""]);
+            $pageCondition['department'] = $department;
+        } elseif ($depart_ids) {
+            $departCondition = $depart_ids;
+        }
+
+        if($group_id) {
+            array_push($where['c'],["c.id", "=", "".$group_id.""]);
+            $pageCondition['group_id'] = $group_id;
+        }
+
+        return ['where' => $where, 'pageWhere' => $pageCondition, 'departCondition' => $departCondition];
+    }
+
 
     /**
      * Notes:组装条件where

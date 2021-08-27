@@ -41,6 +41,7 @@ class PatientPlan extends Base
         'status',
         'followup_mode',
         'result',
+        'resulted_at',
         'remark',
         'updated_by',
         'message',

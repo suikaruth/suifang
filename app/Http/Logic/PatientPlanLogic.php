@@ -129,6 +129,58 @@ class PatientPlanLogic extends Base
     }
 
     /**
+     * Notes:随访记录列表
+     * User: logic
+     * DateTime: 2021/7/19 下午3:58
+     * @param $where
+     * @return mixed
+     */
+    public function getRecordStatisticslistForToday($where, $departCondition = [], $request)
+    {
+        $start_time = $request->input('start_time') ?: now()->toDateString() . ' - ' . now()->toDateString();
+
+        $list = DB::table('zpd_patient_plan as a')
+            ->leftJoin('zpd_patient as b', 'b.patientid', '=', 'a.patient_id')
+            ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
+            ->leftJoin('zpd_followup_group as c', 'c.id', '=', 'g.followup_group_id')
+            ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'c.hospital_id')
+            ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'c.department_id')
+            ->leftJoin('zpd_plan as f', 'f.id', '=', 'a.plan_id')
+            ->where(function ($query) use ($where, $departCondition) {
+                if ($where['b']) {
+                    $query->where($where['b']);
+                }
+                if ($where['c']) {
+                    $query->where($where['c']);
+                }
+                if ($where['a']) {
+                    $query->where($where['a']);
+                }
+                if ($departCondition) {
+                    $query->whereIn('c.department_id', $departCondition);
+                }
+            })
+            //modify by Hex@20210826 for 已完成状态 过滤结果记录时间字段在时间区间内的数据
+            ->when($start_time, function ($query) use ($start_time) {
+                list($startTime, $endTime) = explode(' - ', $start_time);
+
+                $query->whereRaw("IF(a.status = 5,date(a.resulted_at) >= '" . $startTime . "' and date(a.resulted_at) <= '" . $endTime . "',1=1)");
+            })
+            ->select([
+                'a.id', 'a.status', 'a.type', 'a.followup_mode', 'a.result', 'a.start_time', 'a.end_time', 'a.finish_time', 'a.resulted_at',
+                'b.patientid', 'b.name as username', 'b.sex', 'b.age',
+                'c.name as followup_name', 'c.id as followup_group_id',
+                'd.hospital_name',
+                'e.name as department_name',
+                'f.name as plan_name', 'f.created_at',
+                'g.name as fromname'
+            ])->paginate(10);
+
+        return $list;
+    }
+
+
+    /**
      * Notes:随访记录统计列表
      * User: logic
      * DateTime: 2021/7/21 下午3:59

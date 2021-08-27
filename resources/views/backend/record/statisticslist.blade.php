@@ -19,7 +19,7 @@
                 <form class="searchParam" action="{{url('/followup/record/statisticslist')}}" style="display:inline;">
                     <div class="input-group">
                         <span class="add-on input-group-addon"><i class="glyphicon glyphicon-calendar fa fa-calendar"></i></span>
-                        <input type="text" style="width: 200px" readonly name="start_time" id="start_time" class="form-control" value="{{$get['start_time']}}" autocomplete="off" />
+                        <input type="text" style="width: 200px" readonly name="start_time" id="start_time" class="form-control" value="{{$get['start_time']??now()->toDateString().' - '.now()->toDateString()}}" autocomplete="off" />
                     </div>
                     <div class="input-group">
                         <select name="hospital" id="hospital" class="form-control select2" onchange="getChangeData('hospital',$(this));" data-msg="请选择医院">
@@ -83,7 +83,8 @@
                     <th>随访方式</th>
                     <th>预计开始时间</th>
                     <th>预计结束时间</th>
-                    <th>实际完成时间</th>
+                    <th>反馈时间</th>
+                    <th>完成时间</th>
                     <th>随访结果</th>
                     <th>操作</th>
                 </tr>
@@ -107,6 +108,7 @@
                             <td>{{$val->start_time > 0 ? $val->start_time : ''}}</td>
                             <td>{{$val->end_time > 0 ? $val->end_time : ''}}</td>
                             <td>{{$val->finish_time > 0 ? $val->finish_time : ''}}</td>
+                            <td>{{$val->resulted_at > 0?$val->resulted_at :''}}</td>
                             <td>{{$val->result}}</td>
                             <td>
                                 <button class="btn btn-default" onclick="checkDetail({{$val->id}});"><i class="fa fa-edit"></i> 查看详情</button>

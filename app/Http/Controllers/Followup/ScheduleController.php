@@ -181,6 +181,11 @@ class ScheduleController extends BackendController
                 $url = $this->wx['url'] . '?type=6&patient_plan_id=' . $patient_plan->id;
                 curlGet($url);
             }
+            //记录第一次更新result字段的时间
+            if($patient_plan->resulted_at == '0000-00-00 00:00:00'){
+                $update['resulted_at'] = now();
+            }
+
             $patient_plan->update($update);
 
             //死亡中止的患者 待反馈&&已反馈的计划数据状态更新为死亡中止，患者数据更新为已死亡
