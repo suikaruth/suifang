@@ -54,7 +54,9 @@
         <td>放疗时间</td>
         <td>{{$patient->diagnosis->fangliao_time}}</td>
         <td>化疗时间</td>
-        <td colspan="3">{{$patient->diagnosis->hualiao_time}}</td>
+        <td>{{$patient->diagnosis->hualiao_time}}</td>
+        <td>主管医生</td>
+        <td>{{$patient->diagnosis->doctor}}</td>
     </tr>
 </table>
 <div class="title">

@@ -104,7 +104,9 @@
                 <td>放疗时间</td>
                 <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
                 <td>化疗时间</td>
-                <td colspan="3">{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+                <td>{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+                <td>主管医生</td>
+                <td>{{$patient_plan->patient->diagnosis->doctor}}</td>
             </tr>
         </table>
         <div class="title">
@@ -209,7 +211,9 @@
                     <td>放疗时间</td>
                     <td>{{$patient_plan->patient->diagnosis->fangliao_time}}</td>
                     <td>化疗时间</td>
-                    <td colspan="3">{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+                    <td>{{$patient_plan->patient->diagnosis->hualiao_time}}</td>
+                    <td>主管医生</td>
+                    <td>{{$patient_plan->patient->diagnosis->doctor}}</td>
                 </tr>
             </table>
             <div class="title">
