@@ -61,6 +61,9 @@
 
         <div class="title">
             <span>{{$patient_plan->patient->name}}基本信息</span>
+            <span class="btn btn-sm ajax-dialog" data-width="70%" data-height="85%" data-title="随访结果"
+                  data-url="{{route('schedule.result', ['patient_plan' => $patient_plan->id])}}">
+                @if($patient_plan->result) 结果查看 @else 结果处理 @endif</span>
         </div>
         <table class="table table-bordered">
             <tr>

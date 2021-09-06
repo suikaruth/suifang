@@ -62,12 +62,12 @@ EOF;
             }
         }
 
-        $html .= <<<EOF
-                       <div data-width="70%" data-height="80%"
-                                               data-title="随访结果"
-                                               data-url="{$actArr['随访结果']}"
-                                               class="ajax-dialog">随访结果</div>         
-EOF;
+//        $html .= <<<EOF
+//                       <div data-width="70%" data-height="80%"
+//                                               data-title="随访结果"
+//                                               data-url="{$actArr['随访结果']}"
+//                                               class="ajax-dialog">随访结果</div>
+//EOF;
         $class = $this->isPending($patient_plan)?'ajax-dialog':'ajax-disable';
         if ($this->isTel($patient_plan)) {
             $html .= <<<EOF
