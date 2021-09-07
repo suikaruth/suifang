@@ -32,7 +32,7 @@ class ScheduleResultController extends BackendController
 
         $headerPlan = $planFollowupArr = [];
         foreach ($planFollowups as $planFollowup) {
-            if ($planFollowup->followup) {
+            if ($planFollowup->followup && $planFollowup->plan) {
                 if (!$headerPlan[$planFollowup->plan->id]) {
                     $headerPlan[$planFollowup->plan->id]= [
                         'plan_name' => $planFollowup->plan->name,
@@ -61,7 +61,7 @@ class ScheduleResultController extends BackendController
         foreach ($originalDatas as $original) {
 
             //过滤记录过答案且表单数据正常的随访数据
-            if ($original->followup && $original->answer->isNotEmpty()) {
+            if ($original->plan && $original->followup && $original->answer->isNotEmpty()) {
                 if (!$patients[$original->patient_id]) {
                     $patients[$original->patient_id]['patient'] = $original->patient->toArray();
                     $patients[$original->patient_id]['rowspan'] = 1;
