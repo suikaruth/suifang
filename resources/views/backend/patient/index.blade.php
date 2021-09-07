@@ -6,8 +6,8 @@
             overflow-x: auto;
         }
         .table{
-            width: 110%;
-            max-width: 110%;
+            width: 100%;
+            max-width: 100%;
         }
         .table th:last-child,  .table tr td:last-child {
             position: sticky;
@@ -110,7 +110,7 @@
         </div>
         <!-- /.box-header -->
         <div class="box-body">
-            <table class="table table-bordered table-hover">
+            <table class="table table-bordered table-hover text-nowrap">
                 <thead>
                     <tr>
                         <th><input type="checkbox" class="selectAll" data-select="0"/></th>
@@ -118,7 +118,7 @@
                         @if($admin_id == 1)
                             <th>所属医院</th>
                         @endif
-                        <th>住院号</th>
+{{--                        <th>住院号</th>--}}
                         <th>病案号</th>
                         <th>性别</th>
                         <th>年龄</th>
@@ -138,14 +138,14 @@
                             @if($admin_id == 1)
                                 <td>{{ $item->hospital->hospital_name }}</td>
                             @endif
-                            <td>{{ $item->diagnosis->zhuyuan_num }}</td>
+{{--                            <td>{{ $item->diagnosis->zhuyuan_num }}</td>--}}
                             <td>{{ $item->bingan_hao }}</td>
                             <td>{{ $item->format_sex }}</td>
                             <td>{{ $item->age }}</td>
                             <td>{{ $item->department->name }}</td>
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->diagnosis->ruyuan_zhengduan }}</td>
-                            <td>{{ $item->diagnosis->ruyuan_time ??''}}</td>
-                            <td>{{ $item->diagnosis->chuyuan_time ??'' }}</td>
+                            <td>{{ formatDate($item->diagnosis->ruyuan_time ??'')}}</td>
+                            <td>{{ formatDate($item->diagnosis->chuyuan_time ??'') }}</td>
                             <td>
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/medical/edit',['patient'=>$item->patientid])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑
