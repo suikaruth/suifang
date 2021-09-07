@@ -51,10 +51,12 @@
                     @endif
                     <div class="input-group">
                         <select name="department_id" id="department_id" class="form-control">
-                            <option value="">请选择科室</option>
+                            @if($admin_id == 1)
+                                <option value="">请选择科室</option>
+                            @endif
                             @foreach($deps as $dep)
                                 <option value="{{$dep['depart_id']}}"
-                                        @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                        @if($get['department_id'] == $dep['depart_id'] || $department_id == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                             @endforeach
                         </select>
                     </div>
