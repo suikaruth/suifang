@@ -84,7 +84,7 @@
                             @endif
                             <th>{{$vo['department']['name']}}</th>
                             <th>
-                                <a class="btn detail" data-id="{{$vo['id']}}"><img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 查 看</a>
+                                <a class="btn" href="{{url('/followup/question/detail', array('id' => $vo['id']))}}"><img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 查 看</a>
                                 <a class="btn" href="{{url('/followup/question/edit', array('id' => $vo['id']))}}"><i class="fa fa-edit"></i> 编 辑</a>
                                 <a class="btn btn-danger confirm ajax-get"  href="{{url('/followup/question/drop', array('id' => $vo['id']))}}"><i class="fa fa-trash-o"></i> 删 除</a>
                             </th>
@@ -104,17 +104,19 @@
 
     </div>
     <script>
-        $('.detail').click(function () {
-            var id = $(this).attr('data-id');
-            layer.open({
-                type: 2,
-                title: '查看内容',
-                shadeClose: false,
-                shade: 0.3,
-                area: ['40%', '40%'],
-                btn:['关闭'],
-                content: '/followup/question/detail?id='+id,
-            })
-        });
+
+        // $('.detail').click(function () {
+        //     var id = $(this).attr('data-id');
+        //     layer.open({
+        //         type: 2,
+        //         title: '查看内容',
+        //         shadeClose: false,
+        //         shade: 0.3,
+        //         area: ['40%', '40%'],
+        //         btn:['关闭'],
+        //         content: '/followup/question/detail?id='+id,
+        //     })
+        // });
+        
     </script>
 @endsection

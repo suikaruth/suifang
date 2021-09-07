@@ -116,12 +116,28 @@ class QuestionController extends BackendController
             }
             unset($post['question1']);
             $post['disease_id'] = $post['disease_id']?implode(',',$post['disease_id']):'';
+
+            foreach($post as $key => &$p){
+
+                if(strstr($key ,"is_xuanjiao_")){
+                    unset($post[$key]);
+                }
+            }
+
             $msg = $this->logic->edit($post);
             $msg['url'] = '/followup/question/index';
             return $this->ajaxReturnWithQuery($msg);
         }
+
         $info = $this->logic->getInfo($id);
+
+        if($info['xuanjiao']){
+
+            $info['xuanjiao'] = json_decode($info['xuanjiao'] , true);
+        }
+
         $info['value'] = explode(',',$info['value']);
+
         $this->assign('info', $info);
         $type_array = $this->model->mp_type;
         $this->assign('type_array',$type_array);
@@ -137,11 +153,30 @@ class QuestionController extends BackendController
         return view('backend.question.question_edit');
     }
 
-    public function detail(Request $request){
-        $id = $request->input('id');
+    public function detail(Request $request , $id = 0){
+        
+        //$id = $request->input('id');
         $info = $this->logic->getInfo($id);
+        
+        if($info['xuanjiao']){
+
+            $info['xuanjiao'] = json_decode($info['xuanjiao'] , true);
+        }
+        
         $info['value'] = explode(',',$info['value']);
+        
         $this->assign('info', $info);
+        $type_array = $this->model->mp_type;
+        $this->assign('type_array',$type_array);
+        if (!empty($info)){
+            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1,$info['department_id']);
+        }else{
+            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$info['department_id']);
+        }
+        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+
+        $this->assign('disease_list',$disease_list);
+        $this->getDeps();
         return view('backend.question.question_detail');
     }
 

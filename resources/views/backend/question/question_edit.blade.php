@@ -5,6 +5,22 @@
             padding-left: 0px;
             margin-top: 10px;
         }
+
+        .xuanjiao-box{
+            margin-top:20px;
+            margin-left:20px;   
+        }
+
+        .xuanjiao-box .form-group{
+            display: flex;
+        }
+        .xuanjiao-box .form-group label{
+            width:110px;
+        }
+        
+        .xuanjiao-box .form-group textarea{
+            width:100%;
+        }
     </style>
 @endsection
 @section('js')
@@ -80,6 +96,22 @@
                             <textarea name="question1" class="form-control @if($info['type'] != 4) hidden @endif" rows="3">{{ $info['question'] }}</textarea>
                         </div>
                     </div>
+                    
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>是否必填：</label>
+                            
+                            @if($info['is_bitian'] == 1)
+                                <input type="radio" name="is_bitian" value="1" checked="checked"> 是
+                                &nbsp;&nbsp;&nbsp;&nbsp;
+                                <input type="radio" name="is_bitian" value="0"> 否
+                            @else
+                                <input type="radio" name="is_bitian" value="1"> 是
+                                &nbsp;&nbsp;&nbsp;&nbsp;
+                                <input type="radio" name="is_bitian" value="0" checked="checked"> 否
+                            @endif                                
+                        </div>
+                    </div>
 
                     <div class="col-md-10 value" @if(in_array($info['type'],[3,4])) hidden @endif>
                         <div class="form-group">
@@ -87,10 +119,40 @@
                             <a class="btn btn-sm add" style="float:right;"><i class="fa fa-plus"></i> 新 增</a>
                         </div>
                         @if(count($info['value']) > 0)
-                            @foreach($info['value'] as $val)
+                            @foreach($info['value'] as $key => $val)
                                 <div class="value-item">
                                     <div class="col-md-11" style="padding-left: 0px;">
-                                        <input class="form-control" name="value[]" placeholder="请输入选项" value="{{$val}}" type="text">
+
+                                        <input class="form-control xuanxiang" name="value[]" placeholder="请输入选项" value="{{$val}}" type="text">
+                                        
+                                        <div class="xuanjiao-box">
+                                            <div class="form-group">
+                                                <label>是否进行宣教:</label>
+                                                @if($info['xuanjiao'][$key]['is_xuanjiao'] == 1)
+                                                    <input type="radio" value="1" name='is_xuanjiao_{{$key}}' class="is_xuanjiao" checked="checked"> 是 
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;
+                                                    <input type="radio" value="0" name='is_xuanjiao_{{$key}}' class="is_xuanjiao"> 否  
+                                                @else
+                                                    <input type="radio" value="1" name='is_xuanjiao_{{$key}}' class="is_xuanjiao"> 是 
+                                                    &nbsp;&nbsp;&nbsp;&nbsp;
+                                                    <input type="radio" value="0" name='is_xuanjiao_{{$key}}' class="is_xuanjiao"  checked="checked"> 否  
+                                                @endif
+                                            </div>
+                                            
+                                            @if($info['xuanjiao'][$key]['is_xuanjiao'] == 1)
+                                                <div class="form-group xuanjiao-con">
+                                                    <label>宣教内容:</label>
+                                                    <textarea  rows="3" class="xuanjiao_con"> {{$info['xuanjiao'][$key]['content']}} </textarea>
+                                                </div>
+                                            @else
+                                                <div class="form-group xuanjiao-con" style="display:none;">
+                                                    <label>宣教内容:</label>
+                                                    <textarea  rows="3" class="xuanjiao_con"> {{$info['xuanjiao'][$key]['content']}} </textarea>
+                                                </div>
+                                            @endif
+                                                
+                                        </div>
+
                                     </div>
                                     <div class="col-md-1">
                                         <a class="btn del"><i class="fa fa-trash-o"></i> 删 除</a>
@@ -104,16 +166,64 @@
             <div class="box-footer">
                 <input type="hidden" name="id" value="{{$info['id']}}"/>
                 <input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
-                <button  type="submit" class="btn ladda-button ajax-post" data-style="slide-up" target-form="form_single">
+                <button  type="submit" class="btn ladda-button ajax-post" data-style="slide-up" target-form="form_single" onclick="checkform();" id="submit-button">
                     <span class="ladda-label">确 定</span>
                 </button>
-
+                <input type="hidden" name="xuanjiao" value="[]" id="xuanjiao-value">
                 <a class="btn" onclick="javascript:history.back(-1);return false;"> 返 回</a>
             </div>
         </div>
     </form>
 
-    <script>
+    <script type="text/javascript">
+        
+        function checkform(){
+
+            var xuanjiao_con = [] ;
+
+            var check = true;
+
+            $(".value-item").each(function(){
+
+                var xuanxiang = $(this).find(".xuanxiang").val();
+
+                if(xuanxiang){
+
+                    var is_xuanjiao = $(this).find("input[type='radio']:checked").val();
+                    var content = $(this).find(".xuanjiao_con").val();
+
+                    if(is_xuanjiao == 0){
+                        content = "" ;
+                    }
+
+                    if(is_xuanjiao == 1 && !content.trim()){
+
+                        check = false;
+                    }
+
+                    var data = {
+                        is_xuanjiao:is_xuanjiao,
+                        content:content
+                    }
+
+                    xuanjiao_con.push(data);
+                }
+            });
+
+            if(!check){
+
+                parent.layer.msg("填写宣教内容");
+                $("#submit-button").removeAttr("target-form");
+                return false;
+            }else{
+
+                $("#submit-button").attr("target-form","form_single");
+            }
+
+            var xuanjiao_con = JSON.stringify( xuanjiao_con );
+            $("#xuanjiao-value").val(xuanjiao_con);
+        }
+
         $("#hospital_id").change(function() {
             var hospital_id = $("#hospital_id").val();
             if (hospital_id=='' || hospital_id == undefined){
@@ -171,8 +281,23 @@
             $(this).parent().parent().remove();
         });
         $('.add').click(function () {
+
+            var key = $(".xuanjiao-box").length;
+
             var html = '<div class="value-item"><div class="col-md-11" style="padding-left: 0px;">\n' +
-                '<input class="form-control" name="value[]" placeholder="请输入选项" value="" type="text">\n' +
+                '<input class="form-control xuanxiang" name="value[]" placeholder="请输入选项" value="" type="text">\n' +
+                '<div class="xuanjiao-box"> ' +
+                '    <div class="form-group"> ' +
+                '        <label>是否进行宣教:</label> ' +
+                '        <input type="radio" class="is_xuanjiao" name="is_xuanjiao_' + key + '" value="1"> 是  ' +
+                '        &nbsp;&nbsp;&nbsp;&nbsp; ' +
+                '        <input type="radio" class="is_xuanjiao" checked="checked"  name="is_xuanjiao_' + key + '" value="0"> 否  ' +
+                '    </div>   ' +
+                '    <div class="form-group xuanjiao-con" style="display:none;"> ' +
+                '        <label>宣教内容:</label> ' +
+                '        <textarea class="xuanjiao_con" rows="3">  </textarea> ' +
+                '    </div> ' +
+                '</div> ' +
                 '</div>\n' +
                 '<div class="col-md-1">\n' +
                 '<a class="btn del"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
@@ -199,7 +324,22 @@
                     $('.value-item').remove();
                 }
             });
+
+            $(".value").on("change" , ".value-item .is_xuanjiao" ,function(){
+
+                var value = $(this).val();
+
+                if(value == 1){
+
+                    $(this).parent(".form-group").parent(".xuanjiao-box").find(".xuanjiao-con").css("display","block");
+                }else{
+
+                    $(this).parent(".form-group").parent(".xuanjiao-box").find(".xuanjiao-con").css("display","none");
+                }
+            });
+
         });
+
     </script>
 
 @endsection
