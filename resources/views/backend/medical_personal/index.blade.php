@@ -215,6 +215,9 @@
                     '&hospital_id='+hospital_id+'&department_id='+department_id+'&followup_group_id='+followup_group_id+
                     '&patient_group_id='+patient_group_id+'&status='+status;
             });
+
+            var height = $(window).height() - 180;
+            $('.page-sidebar,.page-content').css({'height': height});
         });
     </script>
 @endsection
