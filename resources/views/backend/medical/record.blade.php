@@ -84,6 +84,9 @@
                     status = $('#status').val();
                 window.location.href = '/followup/medical/record?start_time='+time+'&mode='+mode+'&status='+status+'&name='+name+'&patient_id='+patient_id;
             });
+
+            var height = $(window).height() - 180;
+            $('.page-sidebar,.page-content').css({'height': height});
         });
     </script>
 @endsection

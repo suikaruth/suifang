@@ -10,6 +10,7 @@ use App\Http\Models\Patient;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientGroupRelation;
+use App\Http\Models\Question;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -246,6 +247,15 @@ class ScheduleController extends BackendController
     public function answer(PatientPlan $patient_plan, Request $request)
     {
         if ($this->isPost()) {
+            //获取单选和多选对应的宣教内容
+            $followup = $patient_plan->followup;
+            $original_questions = $followup->question->where('is_del', 0)
+                ->whereIn('type',[Question::TYPE_SELECT,Question::TYPE_CHECKBOX])
+                ->sortBy('id')->toArray();
+
+            $questions_vals = array_pluck($original_questions,'value','id');
+            $questions_xuanjiao = array_pluck($original_questions,'xuanjiao','id');
+            $message = '';
 
             foreach ($request->input() as $k => $v) {
                 if ($v) {
@@ -256,16 +266,29 @@ class ScheduleController extends BackendController
                         'followup_question_id' => $k,
                         'answer' => is_array($v) ? implode(',', $v) : $v
                     ];
+
+                    //获取选项对应的宣教内容
+                    if (array_key_exists($k, $questions_vals)) {
+                        $checked_vals = is_array($v) ? $v : explode(',', $v);
+                        foreach ($checked_vals as $checked_val) {
+                            $xuanjiao_k = array_search($checked_val, explode(',', $questions_vals[$k]));
+                            $xuanjiao = json_decode($questions_xuanjiao[$k],true);
+                            if ($xuanjiao && $xuanjiao_k !== false && $xuanjiao[$xuanjiao_k]['is_xuanjiao']) {
+                                $message .= trim($xuanjiao[$xuanjiao_k]['content']);
+                            }
+                        }
+                    }
+
                 }
             }
 
-            DB::transaction(function () use ($insert, $patient_plan) {
+            DB::transaction(function () use ($insert, $patient_plan,$message) {
                 FollowupAnswer::insert($insert);
-
                 $patient_plan->update([
                     'finish_time' => now(),
                     'status' => PatientPlan::STATUS_RECEIVED,
                     'updated_by' => $this->admin_id,
+                    'message' => $message,
                 ]);
             });
 

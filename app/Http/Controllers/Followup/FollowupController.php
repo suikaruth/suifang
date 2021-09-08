@@ -181,7 +181,7 @@ class FollowupController extends BackendController
         $hospital_id = $request->input('hospital_id');
         $this->assign('hospital_id',$hospital_id);
         $where['hospital_id'] = $hospital_id;
-        $list = $this->questionLogic->getList($str,$where,$whereNotIn);
+        $list = $this->questionLogic->getList($str,$where,$whereNotIn,[],['id','question','value','type']);
 
         $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$this->department_id);
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
