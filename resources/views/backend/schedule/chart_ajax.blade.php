@@ -37,7 +37,6 @@
             </tr>
             <tr>
                 @foreach($headerPlan as $plan)
-                    <th rowspan="2" colspan="1">分派时间</th>
                     @foreach($plan['followup'] as $followup)
                         <th rowspan="{{$followup['rowspan']}}"
                             colspan="{{$followup['colspan']}}">{{$followup['title']}}</th>
@@ -61,6 +60,7 @@
                 <th>C反应蛋白</th>
                 <th>血红蛋白</th>
                 @foreach($planFollowupArr as $followup)
+                    <th>患者反馈时间</th>
                     <th>预计开始时间</th>
                     <th>预计结束时间</th>
                     @foreach($followup['question_title'] as $question)
@@ -113,8 +113,8 @@
                     <td rowspan="{{$patient['rowspan']}}">{{$patient['patient']['diagnosis']['chuyuan_time']}}</td>
 
                     @foreach($patient['plan'][1] as $patient_plan_item)
-                        <td>{{$patient_plan_item['fenpai_time']}}</td>
                         @foreach($patient_plan_item['followup'] as $patient_plan)
+                            <td>{{$patient_plan['finish_time']}}</td>
                             <td>{{$patient_plan['start_time']}}</td>
                             <td>{{$patient_plan['end_time']}}</td>
                             @foreach($patient_plan['answer'] as $answer)
@@ -128,8 +128,8 @@
                     @for ($i = 2; $i <= $patient['rowspan']; $i++)
                         <tr>
                             @foreach($patient['plan'][$i] as $patient_plan_item)
-                                <td>{{$patient_plan_item['fenpai_time']}}</td>
                                 @foreach($patient_plan_item['followup'] as $patient_plan)
+                                    <td>{{$patient_plan['finish_time']}}</td>
                                     <td>{{$patient_plan['start_time']}}</td>
                                     <td>{{$patient_plan['end_time']}}</td>
                                     @foreach($patient_plan['answer'] as $answer)
