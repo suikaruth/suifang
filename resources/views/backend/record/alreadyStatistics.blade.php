@@ -102,7 +102,7 @@
         var myDate = '', YEARS = '', MONTHS = '', DAYS = '', HOURS = '', MINUTES = '';
 
         //住院、科室、随访组
-        var hospital_id = "{{$get['hospital']}}", department_id = "{{$get['department']}}";
+        var hospital_id = "{{$hospital_id}}", department_id = "{{$get['department']}}";
 
         //数据集合
         var setHosDepSfzData = {};
