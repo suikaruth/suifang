@@ -54,7 +54,7 @@
                             <select name="department_id" id="department_id" class="form-control" data-rule="required">
                                 <option value="">请选择科室</option>
                                 @foreach($deps as $dep)
-                                    <option value="{{$dep['depart_id']}}" @if($info['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                    <option value="{{$dep['depart_id']}}" @if($info['department_id'] == $dep['depart_id'] || $department_id == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                                 @endforeach
                             </select>
                         </div>
