@@ -274,7 +274,7 @@ class PlanController extends BackendController
 
         $info = $this->logic->getInfo($id);
         $followup_list = $mission_list =[];
-        $followup_ids = $mission_ids = '';
+        $followup_ids = $mission_ids = [];
         if ($info['plan_task']){
             foreach ($info['plan_task'] as $key => $val){
                 if ($val['type'] == 1){

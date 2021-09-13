@@ -70,11 +70,10 @@
                         <div class="form-group">
                             <span style="font-size: 16px">所属随访组：</span>
                             <select name="followup_group_id[]" id="followup_group_id" class="form-control" data-rule="required" multiple="multiple">
-                                @if($info['followup_group_id'])
-                                    @foreach($groups as $key => $val)
-                                        <option value="{{$val['id']}}" @if(in_array($val['id'],explode(',',$info['followup_group_id']))) selected @endif>{{$val['name']}}</option>
-                                    @endforeach
-                                @endif
+                                @foreach($groups as $key => $val)
+                                    <option value="{{$val['id']}}"
+                                            @if($info['followup_group_id'] && in_array($val['id'],explode(',',$info['followup_group_id']))) selected @endif>{{$val['name']}}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
