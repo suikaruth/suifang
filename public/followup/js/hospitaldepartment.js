@@ -1,6 +1,7 @@
 $("#hospital_id").select2();
 $("#department_id").select2();
 $("#followup_group_id").select2();
+$("#patient_group_id").select2();
 $("#hospital_id").change(function () {
     var dataList = [];
     $.ajax({
@@ -42,6 +43,11 @@ $("#hospital_id").change(function () {
     })
 });
 $("#department_id").change(function () {
+    if(!$("#department_id").val()) {
+        $("#followup_group_id").empty();
+        $("#patient_group_id").empty();
+        return
+    }
     $.ajax({
         type:"get",
         url:"/followup/ajax/getFollowupGroup",

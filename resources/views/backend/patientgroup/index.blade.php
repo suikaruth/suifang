@@ -24,17 +24,21 @@
                     <div class="input-group">
                         <select name="department_id" id="department_id" class="form-control">
                             <option value="">请选择科室</option>
-                            @foreach($deps as $dp)
-                                <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
-                            @endforeach
+                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
+                                @foreach($deps as $dp)
+                                    <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
-                            @foreach($groups as $gp)
-                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                            @endforeach
+                            @if(!empty($get['followup_group_id']) || !empty($get['department_id']))
+                                @foreach($groups as $gp)
+                                    <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="input-group">

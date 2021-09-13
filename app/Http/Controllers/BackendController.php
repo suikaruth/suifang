@@ -26,6 +26,7 @@ class BackendController extends Controller
      */
     protected $hospital_id;
     protected $department_id;
+    protected $followup_group_id;
     protected $pageSize;
     /**
      * 当前登录用户
@@ -52,6 +53,18 @@ class BackendController extends Controller
             $this->pageSize = 20;
             return $next($request);
         });
+
+        if($_REQUEST['hospital_id'] && $_REQUEST['hospital_id'] != '' ){
+            $this->hospital_id = $_REQUEST['hospital_id'];
+        }
+
+        if($_REQUEST['department_id'] && $_REQUEST['department_id'] != '' ){
+            $this->department_id = $_REQUEST['department_id'];
+        }
+
+        if($_REQUEST['followup_group_id'] && $_REQUEST['followup_group_id'] != '' ){
+            $this->followup_group_id = $_REQUEST['followup_group_id'];
+        }
     }
 
     /**
@@ -65,7 +78,7 @@ class BackendController extends Controller
             $where['hospital_id'] = $hospital_id;
         }
 
-        if($this->department_id)
+        if($this->department_id && $this->admin_id != 1)
             $where['depart_id'] = $this->department_id;
         $where['is_del'] = 0;
         $depModel = new Department();
@@ -168,6 +181,10 @@ class BackendController extends Controller
             if($this->department_id)
                 $where['department_id'] = $this->department_id;
         }
+
+        if($this->followup_group_id)
+            $where['followup_group_id'] = $this->followup_group_id;
+
         //获取所属患者组成员
         $patientgroupModel = new PatientGroup();
         $groups = $patientgroupModel->selectData($where);
