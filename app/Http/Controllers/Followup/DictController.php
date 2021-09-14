@@ -42,7 +42,8 @@ class DictController extends BackendController
             $where['depart_id'] = $this->department_id;
 
         $list = $this->logic->getList($where);
-
+        //获取科室列表
+        $this->getDeps();
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
         return admin_view('dict.index',compact('list'));
     }
