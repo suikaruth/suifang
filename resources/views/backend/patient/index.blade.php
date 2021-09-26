@@ -130,6 +130,7 @@
                         <th>入院诊断</th>
                         <th>入院日期</th>
                         <th>出院日期</th>
+                        <th>随访组</th>
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -150,6 +151,14 @@
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->diagnosis->ruyuan_zhengduan }}</td>
                             <td>{{ formatDate($item->diagnosis->ruyuan_time ??'')}}</td>
                             <td>{{ formatDate($item->diagnosis->chuyuan_time ??'') }}</td>
+                            <td>
+                                @if($item->followupgroup->isNotEmpty())
+                                    @foreach($item->followupgroup as $followupgroup)
+                                       <div>{{$followupgroup->name}}</div>
+                                    @endforeach
+                                @endif
+{{--                                {{ $item->followupgroup?implode('<br/>',array_pluck($item->followupgroup,'name')):'' }}--}}
+                            </td>
                             <td>
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/medical/edit',['patient'=>$item->patientid])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑

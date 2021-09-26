@@ -9,7 +9,7 @@
                     </div>
                     <div class="middle">
                         <p>{{$vo['name']}}</p>
-                        <p>{{implode(',',array_pluck($vo['followupgroup'],'name'))}}</p>
+                        <p>{{$vo['patientgroup']?implode(',',array_pluck($vo['patientgroup'],'name')):''}}</p>
                     </div>
                     <div class="right">
                         <span data-title="变更患者分组" data-width="60%" data-height="70%"

@@ -56,7 +56,8 @@ class PatientLogic extends BaseLogic
         }
         if ($simplepaginate) {
 
-            return $this->model->from('zpd_patient as p1')
+            return $this->model->with(['followupgroup'])
+                ->from('zpd_patient as p1')
                 ->select('p1.*')
                 ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
                 ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
@@ -77,7 +78,8 @@ class PatientLogic extends BaseLogic
                 ->where('p1.is_del', 0)
                 ->simplepaginate($limit);
         } else {
-            return $this->model->from('zpd_patient as p1')
+            return $this->model->with(['followupgroup'])
+                ->from('zpd_patient as p1')
                 ->select('p1.*')
                 ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
                 ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
@@ -138,7 +140,7 @@ class PatientLogic extends BaseLogic
                 break;
         }
 
-        $list = $this->model->with(['followupgroup'])
+        $list = $this->model->with(['patientgroup'])
             ->from('zpd_patient as p')
             ->leftJoin('zpd_patient_plan as pp', 'p.patientid', '=', 'pp.patient_id')
             ->leftJoin('zpd_followup_group_patient as fgr', 'p.patientid', '=', 'fgr.patient_id')
@@ -186,7 +188,7 @@ class PatientLogic extends BaseLogic
         $name = $request->input('name');
 
         //获取符合条件的随访计划数据
-        $list = $this->model->with(['followupgroup'])
+        $list = $this->model->with(['patientgroup'])
             ->from('zpd_patient as p')
             ->leftJoin('zpd_patient_plan as pp', 'pp.patient_id', '=', 'p.patientid')
             ->when($status, function ($query) use ($status) {
@@ -219,7 +221,7 @@ class PatientLogic extends BaseLogic
         $total = $list->count();
 
         //mydify by Hex@20210729 for 随访方式维度按照人次统计
-        $wx = $this->model
+        $query = $this->model
             ->from('zpd_patient as p')
             ->leftJoin('zpd_patient_plan as pp', 'pp.patient_id', '=', 'p.patientid')
             ->when($status, function ($query) use ($status) {
@@ -239,35 +241,17 @@ class PatientLogic extends BaseLogic
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
             ->where('p.is_del', 0)
-            ->where('pp.is_del', 0)
-            ->where('pp.followup_mode', PatientPlan::MODE_WX)
+            ->where('pp.is_del', 0);
+
+        $query1 = clone $query;
+
+        $wx = $query->where('pp.followup_mode', PatientPlan::MODE_WX)
             ->select('p.*', 'pp.followup_mode')
             ->groupBy('p.patientid')
             ->get()
             ->count();
 
-        $tel = $this->model->with(['followupgroup'])
-            ->from('zpd_patient as p')
-            ->leftJoin('zpd_patient_plan as pp', 'pp.patient_id', '=', 'p.patientid')
-            ->when($status, function ($query) use ($status) {
-                return $query->where('pp.status', $status);
-            })
-            ->when($start_time, function ($query) use ($start_time) {
-                return $query->whereDate('pp.start_time', '<=', $start_time)
-                    ->whereDate('pp.end_time', '>=', $start_time);
-            })
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('p.hospital_id', $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->where('p.department_id', $department_id);
-            })
-            ->when($name, function ($query) use ($name) {
-                return $query->where('p.name', 'like', '%' . $name . '%');
-            })
-            ->where('p.is_del', 0)
-            ->where('pp.is_del', 0)
-            ->where('pp.followup_mode', PatientPlan::MODE_TEL)
+        $tel = $query1->where('pp.followup_mode', PatientPlan::MODE_TEL)
             ->select('p.*', 'pp.followup_mode')
             ->groupBy('p.patientid')
             ->get()

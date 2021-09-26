@@ -65,7 +65,7 @@
                     <th>科室</th>
                     <th>随访组</th>
                     <th>分组名称</th>
-                    <th>分组成员</th>
+                    <th>分组患者</th>
                     <th>操作</th>
                 </tr>
                 </thead>
@@ -86,7 +86,7 @@
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
                                 <a href="javascript:void(0)" data-title="增加分组成员" data-width="80%" data-height="80%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/addpatient?id='.$item->id)}}" class="btn ajax-dialog">
-                                    <i class="fa fa-plus"></i> 增加分组成员
+                                    <i class="fa fa-plus"></i> 增加患者
                                 </a>
                             </td>
                         </tr>

@@ -71,7 +71,7 @@
                             <td>{{ $item->created_at }}</td>
                             <td>
                                 <a href="javascript:void(0)" data-title="增加随访组成员" data-width="100%" data-height="90%" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/addadmin',['id'=>$item->id])}}" class="btn ajax-dialog">
-                                    <i class="fa fa-edit"></i> 增加随访组成员
+                                    <i class="fa fa-edit"></i> 增加护士/医生
                                 </a>
                                 <a href="javascript:void(0)" data-id="{{$item->id}}" data-url="{{url('/followup/'.$CONTROLLER_NAME.'/drop',['id'=>$item->id])}}" class="btn btn-danger delete">
                                     <i class="fa fa-trash-o"></i> 删 除
