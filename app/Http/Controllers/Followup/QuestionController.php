@@ -39,17 +39,17 @@ class QuestionController extends BackendController
         if ($type){
             $where['type'] = $type;
         }
-        $department_id = $request->input('department_id');
+        /*$department_id = $request->input('department_id');//去除科室和医院查询 modify by xjl @20211012
         if($department_id){
             $where['department_id'] = $department_id;
         }else {
             if ($this->department_id)
                 $where['department_id'] = $this->department_id;
-        }
+        }*/
 
         $type_array = $this->model->mp_type;
         $this->assign('type_array',$type_array);
-        $hospital_id = $request->input('hospital_id');
+        /*$hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $where['hospital_id'] = $hospital_id;
@@ -59,9 +59,9 @@ class QuestionController extends BackendController
             $list = $this->logic->getList('',$where,'',$whereIn);
         }else{
             $list = $this->logic->getList('',$where);
-        }
-
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+        }*/
+        $list = $this->logic->getList('',$where);
+        $disease_list = $this->dictLogic->getListByType('',1);//去除医院查询 modify by xjl @20211012
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $this->assign('disease_list',$disease_list);
 

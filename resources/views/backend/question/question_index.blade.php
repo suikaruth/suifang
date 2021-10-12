@@ -21,7 +21,7 @@
                             @endforeach
                         </select>
                     </div>
-                    @if($admin_id == 1)
+                    <!--@if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control">
@@ -40,7 +40,7 @@
                                 <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
                             @endforeach
                         </select>
-                    </div>
+                    </div>-->
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
