@@ -37,22 +37,22 @@ class FollowupController extends BackendController
     public function index(Request $request){
         $followup_id = $request->input('followup_id');
         $followup_group_id = $request->input('followup_group_id');
-        $department_id = $request->input('department_id');
+        //$department_id = $request->input('department_id');
         $name = $request->input('name');
         $this->assign('name',$name);
 
         $where = [];
         if ($name)
             $where[] = ['name','like','%'.$name.'%'];
-        if($department_id){
+        /*if($department_id){//去除科室和医院查询 modify by xjl @20211012
             $where['department_id'] = $department_id;
         }else {
             if ($this->department_id)
                 $where['department_id'] = $this->department_id;
-        }
+        }*/
         if($followup_group_id)
             $where['followup_group_id'] = $followup_group_id;
-        $hospital_id = $request->input('hospital_id');
+        /*$hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
             $where['hospital_id'] = $hospital_id;
@@ -60,9 +60,9 @@ class FollowupController extends BackendController
         }elseif ($this->hospital_id){
             $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
             $list = $this->logic->getList($where,$whereIn);
-        }else{
+        }else{*/
             $list = $this->logic->getList($where);
-        }
+        //}
         foreach ($list as $key => $val){
             if ($key == 0){
                 $followup_id_temp = $val['id'];
