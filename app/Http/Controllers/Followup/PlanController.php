@@ -62,7 +62,7 @@ class PlanController extends BackendController
                 $str.= ' and ';
             $str.= "(find_in_set(".$patient_group_id.",patient_group_id))";
         }
-        $department_id = $request->input('department_id');
+        /*$department_id = $request->input('department_id');//去除科室和病区查询 delete by xjl @20211012
         if($department_id){
             $where['department_id'] = $department_id;
             $statusWhere['department_id'] = $department_id;
@@ -105,7 +105,15 @@ class PlanController extends BackendController
             $StartCount = $this->logic->getCount($statusWhere,[],$str);
             $statusWhere['status'] = 1;
             $StopCount = $this->logic->getCount($statusWhere,[],$str);
-        }
+        }*/
+        $list = $this->logic->getList($where,[],['*'],10,[],$str);
+
+        unset($where['status']);
+        $allCount = $this->logic->getCount($where,[],$str);
+        $statusWhere['status'] = 0;
+        $StartCount = $this->logic->getCount($statusWhere,[],$str);
+        $statusWhere['status'] = 1;
+        $StopCount = $this->logic->getCount($statusWhere,[],$str);
 
         $followup_group_list = FollowupGroup::get();
         $followup_group_list = array_column(json_decode(json_encode($followup_group_list),true), NULL, 'id');
@@ -157,7 +165,7 @@ class PlanController extends BackendController
             }
         }
 
-        $day_type_list = $this->dictLogic->getListByType($info['hospital_id'],2);
+        $day_type_list = $this->dictLogic->getListByType('',2);//modify by xjl 去除医院关联关系 @20211012
         $day_type_list = array_column(json_decode(json_encode($day_type_list),true), NULL, 'dict_id');
 
         $this->getDeps();
