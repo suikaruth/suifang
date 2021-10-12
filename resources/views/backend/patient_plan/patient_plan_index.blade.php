@@ -104,7 +104,7 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
                     </div>
-                    @if($admin_id == 1)
+                    <!--@if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
@@ -124,7 +124,7 @@
                                 @endforeach
                             @endif
                         </select>
-                    </div>
+                    </div>-->
                     <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
@@ -161,10 +161,10 @@
                                 <li>
                                     <a href="?plan_id={{$vo['id']}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
                                         <p>{{$vo['name']}}</p>
-                                        @if($admin_id == 1)
+                                        <!--@if($admin_id == 1)
                                             <p>{{$vo['hospital']['hospital_name']}}</p>
                                         @endif
-                                        <p>{{$vo['department']['name']}}</p>
+                                        <p>{{$vo['department']['name']}}</p>-->
                                     </a>
                                 </li>
                             @endforeach
@@ -185,14 +185,15 @@
     <script>
         $('.edit').click(function () {
             var id = $(this).attr('data-id');
-            var hospital_id = '{{$info['hospital_id']}}';
+            //var hospital_id = '{{$info['hospital_id']}}';
             layer.open({
                 type: 2,
                 title: '计划分派',
                 shadeClose: false,
                 shade: 0.3,
                 area: ['60%', '65%'],
-                content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id,
+                //content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id,
+                content: '/followup/patient_plan/edit?id='+id,
                 btn: ['确定','关闭'],
                 yes: function (index, layero) {
                     var iframeWin = window[layero.find('iframe')[0]['name']];

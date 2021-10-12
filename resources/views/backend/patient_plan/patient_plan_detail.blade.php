@@ -80,11 +80,11 @@
                 <li class="col-md-6">
                     <label >状态：<span style="color: #303133">@if($plan_id){{$status_array[$info['status']]}}@endif</span></label>
                 </li>
-                @if($admin_id == 1)
+                <!--@if($admin_id == 1)
                     <li class="col-md-6">
                         <label>所属医院：<span style="color: #303133">@if($plan_id){{$info['hospital']['hospital_name']}}@endif</span></label>
                     </li>
-                @endif
+                @endif-->
                 <li class="col-md-6">
                     <label>所属随访组：<span style="color: #303133">@if($plan_id){{$info['followup_group']}}@endif</span></label>
                 </li>
@@ -105,7 +105,7 @@
                     <th>住院号</th>
                     <th>性别</th>
                     <th>年龄</th>
-                    <th>科室</th>
+                    <!--<th>科室</th>-->
                     <th>入院诊断</th>
                     <th>入院日期</th>
                     <th>出院日期</th>
@@ -121,7 +121,7 @@
                     <th>{{$vo['diagnosis']['zhuyuan_num']}}</th>
                     <th>@if ($vo['patient']['sex'] ==1 ) 男 @elseif ($vo['patient']['sex'] == 2) 女 @endif</th>
                     <th>{{$vo['patient']['age']}}</th>
-                    <th>{{$vo['patient']['department_name']}}</th>
+                    <!--<th>{{$vo['patient']['department_name']}}</th>-->
                     <th>{{$vo['diagnosis']['ruyuan_zhengduan']}}</th>
                     <th>{{$vo['diagnosis']['ruyuan_time']}}</th>
                     <th>{{$vo['diagnosis']['chuyuan_time']}}</th>
@@ -141,15 +141,16 @@
         <script>
             $('.edit').click(function () {
                 var id = $(this).attr('data-id');
-                var hospital_id = '{{$info['hospital_id']}}';
-                var department_id = '{{$info['department_id']}}';
+                //var hospital_id = '{{$info['hospital_id']}}';
+                //var department_id = '{{$info['department_id']}}';
                 layer.open({
                     type: 2,
                     title: '计划分派',
                     shadeClose: false,
                     shade: 0.3,
                     area: ['80%', '80%'],
-                    content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id+'&department_id='+department_id,
+                    //content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id+'&department_id='+department_id,
+                    content: '/followup/patient_plan/edit?id='+id,
                     btn: ['确定','关闭'],
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];

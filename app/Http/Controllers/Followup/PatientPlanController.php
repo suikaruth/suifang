@@ -70,7 +70,7 @@ class PatientPlanController extends BackendController
                 $str.= ' and ';
             $str.= "(find_in_set(".$patient_group_id.",patient_group_id))";
         }
-        $department_id = $request->input('department_id');
+        /*$department_id = $request->input('department_id');//去除医院、科室和计划分派关系 delete by xjl @20211012
         if($department_id){
             $where['department_id'] = $department_id;
         }else {
@@ -86,8 +86,8 @@ class PatientPlanController extends BackendController
             $list = $this->planLogic->getList($where,$whereIn,['*'],10,[],$str);
         }else{
             $list = $this->planLogic->getList($where,[],['*'],10,[],$str);
-        }
-
+        }*/
+        $list = $this->planLogic->getList($where,[],['*'],10,[],$str);
         foreach ($list as $key => $val){
             if ($key == 0){
                 $plan_id_temp = $val['id'];
