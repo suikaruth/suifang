@@ -51,8 +51,8 @@
             </div>
             <script type="text/javascript">
                 $("#type").select2();
-                $("#hospital_id").select2();
-                $("#department_id").select2();
+                //$("#hospital_id").select2();
+                //$("#department_id").select2();
             </script>
         </div>
         <!-- /.box-header -->
@@ -64,10 +64,10 @@
                     <th>题目</th>
                     <th>诊断</th>
                     <th>题型分类</th>
-                    @if($admin_id == 1)
+                   <!-- @if($admin_id == 1)
                         <th>所属医院</th>
                     @endif
-                    <th>科室</th>
+                    <th>科室</th>-->
                     <th>操作</th>
                 </tr>
                 </thead>
@@ -79,10 +79,10 @@
                             <th>{{$vo['question']}}</th>
                             <th>{{$vo['disease']}}</th>
                             <th>{{$vo['type']}}</th>
-                            @if($admin_id == 1)
+                            <!--@if($admin_id == 1)
                                 <th>{{$vo['hospital']['hospital_name']}}</th>
                             @endif
-                            <th>{{$vo['department']['name']}}</th>
+                            <th>{{$vo['department']['name']}}</th>-->
                             <th>
                                 <a class="btn" href="{{url('/followup/question/detail', array('id' => $vo['id']))}}"><img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 查 看</a>
                                 <a class="btn" href="{{url('/followup/question/edit', array('id' => $vo['id']))}}"><i class="fa fa-edit"></i> 编 辑</a>
