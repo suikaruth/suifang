@@ -9,37 +9,13 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    @if($admin_id == 1)
-                        <div class="input-group">
-                            <select name="hospital_id" id="hospital_id" class="form-control">
-                                <option value="">请选择医院</option>
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}"
-                                            @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
-                    <div class="input-group">
-                        <select name="department_id" id="department_id" class="form-control">
-                            <option value="">请选择科室</option>
-                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
-                                @foreach($deps as $dep)
-                                    <option value="{{$dep['depart_id']}}"
-                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
                     <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
-                            @if(!empty($get['followup_group_id']) || !empty($get['department_id']))
-                                @foreach($groups as $group)
-                                    <option value="{{$group['id']}}"
-                                            @if($get['followup_group_id'] == $group['id']  ) selected @endif>{{$group['name']}}</option>
-                                @endforeach
-                            @endif
+                            @foreach($select_group_admin as $group)
+                                <option value="{{$group['id']}}"
+                                        @if($get['followup_group_id'] == $group['id']  ) selected @endif>{{$group['name']}}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="input-group">
@@ -49,6 +25,28 @@
                                 @foreach($patientgroups as $patientgroup)
                                     <option value="{{$patientgroup['id']}}"
                                             @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @if(!empty($get['hospital_id']) || !empty($get['followup_group_id']))
+                                @foreach($hospitals as $hospital)
+                                    <option value="{{$hospital['id']}}"
+                                            @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
+                                @foreach($deps as $dep)
+                                    <option value="{{$dep['depart_id']}}"
+                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                                 @endforeach
                             @endif
                         </select>
@@ -97,34 +95,6 @@
     <script type="text/javascript">
         $(function () {
             $("#status").select2();
-            $("#followup_group_id").change(function () {
-                var dataList = [];
-                $.ajax({
-                    type: "get",
-                    url: "/followup/patient/medicalrecord",
-                    data: {
-                        op_type: 1,
-                        followup_group_id: $("#followup_group_id").val(),
-                    },
-                    dataType: "json",
-                    async: false,
-                    contentType: "application/json",
-                    success: function (data) {
-                        dataList = data;
-                    },
-                    error: function (data) {
-
-                    }
-                });
-                $("#patient_group_id").empty();
-                $("#patient_group_id").select2({
-                    data: dataList,
-                    placeholder: '请选择',//默认文字提示
-                    language: "zh-CN",//汉化
-                    allowClear: false//允许清空
-                })
-            });
-
 
             $(document).on("click", ".patient-item", function () {
                 var name = $("input[name='name']").val(),
@@ -135,9 +105,9 @@
                     status = $("input[name='status']").val(),
                     patient_id = $(this).data('patientid');
 
-                window.location.href = '/followup/patient/medicalrecord?name='+name+'&patient_id='+patient_id+
-                    '&hospital_id='+hospital_id+'&department_id='+department_id+'&followup_group_id='+followup_group_id+
-                    '&patient_group_id='+patient_group_id+'&status='+status;
+                window.location.href = '/followup/patient/medicalrecord?name=' + name + '&patient_id=' + patient_id +
+                    '&hospital_id=' + hospital_id + '&department_id=' + department_id + '&followup_group_id=' + followup_group_id +
+                    '&patient_group_id=' + patient_group_id + '&status=' + status;
             });
 
             var height = $(window).height() - 180;

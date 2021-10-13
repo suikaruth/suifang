@@ -6,8 +6,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use App\Services\Group as GroupService;
-use App\Repositories\AccountRepository;
-use App\Models\Account as AccountModel;
 
 class AppServiceProvider extends ServiceProvider
 {

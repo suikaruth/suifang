@@ -5,6 +5,6 @@
 <script src="{{ URL::asset('/followup/ext/btnloading/dist/ladda.min.js') }}"></script>
 <script src="{{ URL::asset('/followup/ext/remodal/remodal.min.js') }}"></script>
 <script src="{{ URL::asset('/followup/js/backend.js') }}"></script>
-<link rel="stylesheet" href="{{ URL::asset('/followup/css/backend_skin') }}.css">
+<link rel="stylesheet" href="{{ URL::asset('/followup/css/backend_skin.css') }}">
 </body>
 </html>

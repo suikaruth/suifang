@@ -30,11 +30,6 @@ class MedicalPersonalController extends BackendController
      */
     public function index(Request $request)
     {
-        //搜索联动
-        $op_type = $request->input('op_type');
-        if ($op_type > 0) {
-            return $this->ajaxData($op_type, $request);
-        }
 
         $patient_id = $request->input('patient_id');
         $list = $this->logic->getMedicalList($request, $this->admin_id, $this->hospital_id,$this->department_id);
@@ -83,32 +78,4 @@ class MedicalPersonalController extends BackendController
         return $this->ajaxReturn(['code' => 200, 'data' => $bodysigndics]);
     }
 
-    /**
-     * 搜索联动
-     * @param $op_type
-     * @param $request
-     * @return mixed
-     */
-    private function ajaxData($op_type, $request)
-    {
-        if ($op_type == 1) {
-            $followup_group_id = $request->input('followup_group_id');
-            $data = [];
-            $patientgroupModel = new PatientGroup();
-            $patientgroups = $patientgroupModel->selectData(['followup_group_id' => $followup_group_id]);
-            array_push($data, [
-                'id' => '',
-                'text' => '',
-            ]);
-            if (!empty($patientgroups)) {
-                foreach ($patientgroups as $patientgroup) {
-                    array_push($data, [
-                        'id' => $patientgroup['id'],
-                        'text' => $patientgroup['name'],
-                    ]);
-                }
-            }
-            return $this->ajaxReturn($data);
-        }
-    }
 }

@@ -7,6 +7,7 @@ use App\Http\Logic\FileLogic;
 use App\Http\Models\Admin;
 use App\Http\Models\Department;
 use App\Http\Models\FollowupGroup;
+use App\Http\Models\Hospital;
 use App\Http\Models\PatientGroup;
 use App\Http\Models\Plan;
 use Illuminate\Http\Request;
@@ -61,58 +62,80 @@ class AjaxController extends Controller
     }
 
     /**
-     * 获取科室
+     * 获取随访组下医院和患者分组数据
      * @param Request $request
      */
-    public function getDepartment(Request $request){
-        $hospital_id = $request->input('hospital_id');
+    public function getHospitalWithPatient(Request $request)
+    {
+        $followup_group_id = $request->input('followup_group_id');
 
-        $data = [];
-        $departmentModel = new Department();
-        $deps = $departmentModel->selectData(['hospital_id'=>$hospital_id],['sort'=>'asc','created_at'=>'desc']);
-        array_push($data, [
+        $hospitalList = $patientGroupList = [];
+
+        $group = FollowupGroup::query()->with(['departments.hospital','patientGroup'])->where('id',$followup_group_id)->first();
+
+        array_push($hospitalList, [
             'id' => '',
             'text' => '',
         ]);
-        if (!empty($deps)) {
-            foreach ($deps as $dep) {
-                array_push($data, [
-                    'id' => $dep['depart_id'],
-                    'text' => $dep['name'],
+        array_push($patientGroupList, [
+            'id' => '',
+            'text' => '',
+        ]);
+        if($group->departments->isNotEmpty()){
+            foreach ($group->departments as $department) {
+                array_push($hospitalList, [
+                    'id' => $department['hospital']['id'],
+                    'text' => $department['hospital']['hospital_name'],
                 ]);
             }
         }
-        return $this->ajaxReturn($data);
+        if($group->patientGroup->isNotEmpty()){
+            foreach ($group->patientGroup as $patientGroup) {
+                array_push($patientGroupList, [
+                    'id' => $patientGroup['id'],
+                    'text' => $patientGroup['name'],
+                ]);
+            }
+        }
+
+        $hospitalList = array_unique($hospitalList,SORT_REGULAR);
+        $patientGroupList = array_unique($patientGroupList,SORT_REGULAR);
+
+        return $this->ajaxReturn(compact('hospitalList','patientGroupList'));
     }
 
     /**
-     * 获取随访组
+     * 获取随访组下的科室
      * @param Request $request
      */
-    public function getFollowupGroup(Request $request){
+    public function getDepartment(Request $request)
+    {
         $hospital_id = $request->input('hospital_id');
-        $department_id = $request->input('department_id');
+        $followup_group_id = $request->input('followup_group_id');
 
         $data = [];
-        $groupsModel = new FollowupGroup();
-        $where = [];
-        if($hospital_id)
-            $where['hospital_id'] = $hospital_id;
-        if($department_id)
-            $where['department_id'] = $department_id;
-        $groups = $groupsModel->selectData($where,['created_at'=>'desc']);
+
+        $group = FollowupGroup::query()->with(['departments' => function ($query) use ($hospital_id) {
+                $query->when($hospital_id, function ($query) use ($hospital_id) {
+                    return $query->where('hospital_id', $hospital_id);
+                });
+            }])
+            ->where('id', $followup_group_id)
+            ->first();
+
         array_push($data, [
             'id' => '',
             'text' => '',
         ]);
-        if (!empty($groups)) {
-            foreach ($groups as $group) {
+        if($group->departments->isNotEmpty()){
+            foreach ($group->departments as $department) {
                 array_push($data, [
-                    'id' => $group['id'],
-                    'text' => $group['name'],
+                    'id' => $department['depart_id'],
+                    'text' => $department['name'],
                 ]);
             }
         }
+        $data = array_unique($data,SORT_REGULAR);
         return $this->ajaxReturn($data);
     }
 
@@ -120,12 +143,13 @@ class AjaxController extends Controller
      * 获取admins
      * @param Request $request
      */
-    public function getAdmin(Request $request){
+    public function getAdmin(Request $request)
+    {
         $hospital_id = $request->input('hospital_id');
 
         $data = [];
         $adminModel = new Admin();
-        $admins = $adminModel->selectData(['hospital_id'=>$hospital_id],['created_at'=>'desc']);
+        $admins = $adminModel->selectData(['hospital_id' => $hospital_id], ['created_at' => 'desc']);
         array_push($data, [
             'id' => '',
             'text' => '',
@@ -145,12 +169,13 @@ class AjaxController extends Controller
      * 获取患者分组
      * @param Request $request
      */
-    public function getPatientGroup(Request $request){
+    public function getPatientGroup(Request $request)
+    {
         $followup_group_id = $request->input('followup_group_id');
 
         $data = [];
         $groupsModel = new PatientGroup();
-        $groups = $groupsModel->where('is_del',0)->whereIn('followup_group_id',$followup_group_id)->orderBy('created_at','desc')->get();
+        $groups = $groupsModel->where('is_del', 0)->whereIn('followup_group_id', $followup_group_id)->orderBy('created_at', 'desc')->get();
         array_push($data, [
             'id' => '',
             'text' => '',
@@ -168,56 +193,53 @@ class AjaxController extends Controller
 
     public function newsRead(Request $request)
     {
-        if($this->isPost())
-        {
+        if ($this->isPost()) {
             $post = $request->all();
             $ids = $post['ids'];
 
-            $re = DB::table('zpd_message')->whereIn('id', $ids)->update(['remind_flag' => 1,'updated_at'=>date('Y-m-d H:i:s')]);
-            
-            if($re){
-                return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','readIds'=>$ids]);
-            }else{
-                return $this->ajaxReturn(['code'=>100,'msg'=>'操作失败']);
+            $re = DB::table('zpd_message')->whereIn('id', $ids)->update(['remind_flag' => 1, 'updated_at' => date('Y-m-d H:i:s')]);
+
+            if ($re) {
+                return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功', 'readIds' => $ids]);
+            } else {
+                return $this->ajaxReturn(['code' => 100, 'msg' => '操作失败']);
             }
-            
-        }else{
-            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+
+        } else {
+            return $this->ajaxReturn(['code' => 100, 'msg' => '非法操作']);
         }
     }
 
     public function newsReadAgin(Request $request)
     {
-        if($this->isPost())
-        {
+        if ($this->isPost()) {
             $post = $request->all();
             $id = intval($post['id']);
             $type = intval($post['type']);
 
-            if($type == 1){
-                $data = ['remind_flag' => 0,'updated_at'=>date('Y-m-d H:i:s')];
-            }else{
-                $data = ['remind_flag' => 1,'updated_at'=>date('Y-m-d H:i:s')];
+            if ($type == 1) {
+                $data = ['remind_flag' => 0, 'updated_at' => date('Y-m-d H:i:s')];
+            } else {
+                $data = ['remind_flag' => 1, 'updated_at' => date('Y-m-d H:i:s')];
             }
 
-            $re = DB::table('zpd_message')->where('id','=', $id)->update($data);
-            
-            if($re){
-                return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','id'=>$id]);
-            }else{
-                return $this->ajaxReturn(['code'=>100,'msg'=>'操作失败']);
+            $re = DB::table('zpd_message')->where('id', '=', $id)->update($data);
+
+            if ($re) {
+                return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功', 'id' => $id]);
+            } else {
+                return $this->ajaxReturn(['code' => 100, 'msg' => '操作失败']);
             }
-            
-        }else{
-            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+
+        } else {
+            return $this->ajaxReturn(['code' => 100, 'msg' => '非法操作']);
         }
     }
 
     //实时获取消息
     public function getNews(Request $request)
     {
-        if($this->isPost())
-        {
+        if ($this->isPost()) {
             $this->admin_user = Auth::guard('admin')->user();
             $this->hospital_id = $this->admin_user->hospital_id;
             $this->department_id = $this->admin_user->department_id;
@@ -228,20 +250,20 @@ class AjaxController extends Controller
             $where['is_del'] = 0;
             $where['remind_flag'] = 0;
 
-            if ($this->admin_id != 1){
+            if ($this->admin_id != 1) {
                 $where['hospital_id'] = $this->hospital_id;
             }
 
-            if(!empty($this->department_id)){
+            if (!empty($this->department_id)) {
                 $where['department_id'] = $this->department_id;
             }
 
             $num = DB::table('zpd_message')->where($where)->count();
-            
-            return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功','num'=>$num]);
-            
-        }else{
-            return $this->ajaxReturn(['code'=>100,'msg'=>'非法操作']);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功', 'num' => $num]);
+
+        } else {
+            return $this->ajaxReturn(['code' => 100, 'msg' => '非法操作']);
         }
     }
 

@@ -54,20 +54,30 @@ class BackendController extends Controller
             $this->http_domain = env('API_URL');
             $this->pageSize = 20;
 
-            //modify by Hex@20211012 for viewcomposer 引起多次查询 调整至中间件请求
-            $model = new Hospital;
-            $where = [];
-            if(!empty($this->hospital_id))
-                $where['id'] = $this->hospital_id;
-            $hospitals = $model->selectData($where);
-            view()->share('hospitals', $hospitals);
-
-            //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据
-            $select_group_admin = $this->admin_user->group;
+            //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据；管理员返回所有随访组数据
+            if($this->admin_user->id == 1){
+                $select_group_admin = FollowupGroup::query()->where('is_del',0)->get();
+            }else{
+                $select_group_admin = $this->admin_user->group;
+            }
             view()->share('select_group_admin', $select_group_admin);
             
             $this->current_group = currentGroup()->getCurrentGroup();
             view()->share('current_group', $this->current_group);
+
+            //modify by Hex@20211012 for viewcomposer 引起多次查询 调整至中间件请求
+            $group_depars = $this->current_group->departments;
+
+            $hospitals = Hospital::query()
+                //获取随访组下的医院数据，管理员暂定返回所有医院
+                ->when($group_depars && $group_depars->isNotEmpty(), function ($query) use ($group_depars) {
+                    return $query->whereIn('id', $group_depars->pluck('hospital_id')->toArray());
+                })
+                ->when(!$group_depars && $this->admin_user->id !== 1, function ($query){
+                    return $query->whereIn('id', []);
+                })
+                ->get();
+            view()->share('hospitals', $hospitals);
 
             return $next($request);
         });

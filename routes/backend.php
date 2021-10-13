@@ -59,6 +59,7 @@ Route::group(['middleware' => ['web']], function () {
 
     Route::any('/ajax/upload',['uses' => 'AjaxController@upload']);
     Route::any('/ajax/api',['uses' => 'AjaxController@api']);
+    Route::any('/ajax/getHospitalWithPatient',['uses' => 'AjaxController@getHospitalWithPatient']);
     Route::any('/ajax/getDepartment',['uses' => 'AjaxController@getDepartment']);
     Route::any('/ajax/getFollowupGroup',['uses' => 'AjaxController@getFollowupGroup']);
     Route::any('/ajax/getPatientGroup',['uses' => 'AjaxController@getPatientGroup']);

@@ -12,6 +12,11 @@ class Department extends Base {
 
     protected $primarykey = 'id';
 
+    public function getKeyName()
+    {
+        return 'depart_id';
+    }
+
     public function admin(){
         return $this->belongsTo(Admin::class,'admin_id','id')->where('is_del',0);
     }
