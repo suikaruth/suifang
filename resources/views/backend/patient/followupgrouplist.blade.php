@@ -21,20 +21,20 @@
             <td>
                 <input type="text" name="name" class="form-control" value="{{$get['name']}}" placeholder="随访组名称">
             </td>
-            <td>
+            <!--<td>
                 <select name="department_id" id="department_id" class="form-control" >
                     <option value="">请选择科室</option>
                     @foreach($deps as $dep)
                         <option value="{{$dep['depart_id']}}" @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                     @endforeach
                 </select>
-            </td>
+            </td>-->
             <td colspan="2"><input type="submit" class="btn-sm btn-primary" value="搜索" /> </td>
         </tr>
         </form>
         <tr>
             <th width="20%">随访组名称</th>
-            <th width="20%">科室</th>
+            <!--<th width="20%">科室</th>-->
             <th width="20%">组员</th>
             <th width="40%">操作</th>
         </tr>
@@ -42,7 +42,7 @@
             @foreach($list as $item)
                 <tr>
                     <td>{{ $item->name }}</td>
-                    <td>{{ $item->department->name }}</td>
+                    <!--<td>{{ $item->department->name }}</td>-->
                     <td>{{ $item->patients }}</td>
                     <td>
                         <a href="javascript:void(0);" data-id="{{$item->id}}" @if($item->is_add == 1) style="display: none;"  @endif onclick="addfollowupgroup('{{$get['patient_id']}}','{{$item->id}}','{{$item->name}}')" class="btn-sm btn-primary w50 add add-{{ $item->id }}">

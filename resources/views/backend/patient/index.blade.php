@@ -27,16 +27,16 @@
                     <div class="input-group">
                         <input class="form-control" name="name" value="{{$get['name']}}" placeholder="患者名称">
                     </div>
-                    @if($admin_id == 1)
-                        <div class="input-group">
-                            <select name="hospital_id" id="hospital_id" class="form-control" >
-                                <option value="">请选择医院</option>
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
+                   
+                    <div class="input-group">
+                        <select name="hospital_id" id="hospital_id" class="form-control" >
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                   
                     <div class="input-group">
                         <select name="department_id" id="department_id" class="form-control" >
                             <option value="">请选择科室</option>
@@ -119,13 +119,13 @@
                     <tr>
                         <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                         <th>姓名</th>
-                        @if($admin_id == 1)
-                            <th>所属医院</th>
-                        @endif
+                       
+                        <th>所属医院</th>
+                       
 {{--                        <th>住院号</th>--}}
                         <th>病案号</th>
                         <th>性别</th>
-                        <th>年龄</th>
+                        <th>年龄</th>                      
                         <th>科室</th>
                         <th>入院诊断</th>
                         <th>入院日期</th>
@@ -139,10 +139,9 @@
                     @foreach($list as $item)
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
-                            <td>{{ $item->name }}</td>
-                            @if($admin_id == 1)
-                                <td>{{ $item->hospital->hospital_name }}</td>
-                            @endif
+                            <td>{{ $item->name }}</td>                         
+                            <td>{{ $item->hospital->hospital_name }}</td>
+                      
 {{--                            <td>{{ $item->diagnosis->zhuyuan_num }}</td>--}}
                             <td>{{ $item->bingan_hao }}</td>
                             <td>{{ $item->format_sex }}</td>
