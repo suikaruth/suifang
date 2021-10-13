@@ -451,3 +451,15 @@ if (!function_exists('formatDate')) {
         return (strtotime($val)>0)?Carbon::parse($val)->toDateString():'';
     }
 }
+
+/**
+ * 返回当前随访组.
+ *
+ * @return mixed
+ */
+if (!function_exists('currentGroup')) {
+    function currentGroup()
+    {
+        return app('group_service');
+    }
+}

@@ -20,12 +20,50 @@ $(function () {
         var self = $(this);
         $.post(self.attr("action"), self.serialize(), success, "json");
         return false;
+        // function success(data) {
+        //     obalert(data);
+        //     $(".verify").val('');
+        //     $(".captcha_change").click();
+        //     button.stop('.login-submit-button');
+        // }
+
         function success(data) {
-            obalert(data);
+            console.log(data);
+
+            if(data.code == 200){
+                //add by Hex@20211012 for 登录时选择随访组
+               if(data.groups > 1){
+                   layer.open({
+                       type: 2,
+                       title: '提示',
+                       maxmin: false,
+                       area: ['50%', '45%'],
+                       shade: 0.3,
+                       content: '/followup/followupgroup/changeFollowupGroup'
+                   });
+               }else{
+                   setTimeout(function () {
+                       window.location.href = data.url;
+                   }, 10);
+               }
+            }else{
+                toast.error(data.msg);
+            }
             $(".verify").val('');
             $(".captcha_change").click();
             button.stop('.login-submit-button');
         }
+
+    });
+
+    $(document).on('click', '.choose-group', function () {
+        var groupid =  $(this).data('group-id');
+        var fdata = 'id='+groupid;
+        $.post('/followup/followupgroup/changeFollowupGroup', fdata,
+            function (data) {
+                parent.layer.closeAll();
+                parent.window.location.href = data.url;
+            }, 'json');
     });
 
     //ajax get请求
@@ -390,4 +428,4 @@ setInterval (function () {
             }
         }
     },'json');
-}, 1000);
+}, 1000000);

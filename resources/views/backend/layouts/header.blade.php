@@ -19,10 +19,23 @@
                     <li class="dropdown"></li>
                 </ul>
                 <ul class="nav navbar-nav">
+                    @if($select_group_admin->isNotEmpty())
+                    <li class="dropdown user user-menu">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                            <span class="hidden-xs">切换随访组</span>
+                            <span class="fa fa-caret-down"></span>
+                        </a>
+                        <div class="dropdown-menu group-dropdown-menu">
+                            @foreach($select_group_admin as $group)
+                                <a href="javascript:void(0)" class="choose-group @if($group['id'] == $current_group->id) current @endif" data-group-id="{{$group['id']}}">{{$group['name']}}</a>
+                            @endforeach
+                        </div>
+                    </li>
+                    @endif
                     <li id="newicon">
-                    <a href="{{ url('/followup/news/index') }}" style="padding: 0px;margin: 12px 0;background-color: initial;">
-                        <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/xiaoxi.jpg') }}">
-                    </a>
+                        <a href="{{ url('/followup/news/index') }}" style="padding: 0px;margin: 12px 0;background-color: initial;">
+                            <img src="{{ URL::asset('/followup/ext/adminlte/dist/img/xiaoxi.jpg') }}">
+                        </a>
                     </li>
                     <!-- User Account: style can be found in dropdown.less -->
                     <li class="dropdown user user-menu">

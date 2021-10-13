@@ -54,4 +54,12 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
         return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
     }
 
+    /**
+     * 获取所属随访组数据
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function group(){
+        return $this->belongsToMany(FollowupGroup::class,'zpd_followup_group_admin','admin_id','followup_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
+    }
+
 }

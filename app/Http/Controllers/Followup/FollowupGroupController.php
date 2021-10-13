@@ -249,4 +249,23 @@ class FollowupGroupController extends BackendController
         return $this->ajaxReturn($msg);
     }
 
+
+    /**
+     * 切换登录用户的随访组
+     * @param Request $request
+     * @return mixed
+     */
+    public function getChangeFollowupGroup(Request $request)
+    {
+        if ($this->isPost()) {
+            currentGroup()->chose($request->id);
+            $msg['url'] = '/followup/medical/record';
+            return $this->ajaxReturn($msg);
+        }
+
+        return admin_view('followupgroup.change_group');
+
+    }
+
+
 }

@@ -9,6 +9,7 @@ use App\Http\Models\Department;
 use App\Http\Models\Followup;
 use App\Http\Models\Dict;
 use App\Http\Models\FollowupGroup;
+use App\Http\Models\Hospital;
 use App\Http\Models\Mission;
 use App\Http\Models\PatientGroup;
 use App\Http\Models\Role;
@@ -34,6 +35,7 @@ class BackendController extends Controller
     protected $admin_user;
     protected $http_domain;
     protected $admin_id;
+    protected $current_group;
 
     public function __construct()
     {
@@ -51,6 +53,22 @@ class BackendController extends Controller
             view()->share('department_id',$this->department_id);
             $this->http_domain = env('API_URL');
             $this->pageSize = 20;
+
+            //modify by Hex@20211012 for viewcomposer 引起多次查询 调整至中间件请求
+            $model = new Hospital;
+            $where = [];
+            if(!empty($this->hospital_id))
+                $where['id'] = $this->hospital_id;
+            $hospitals = $model->selectData($where);
+            view()->share('hospitals', $hospitals);
+
+            //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据
+            $select_group_admin = $this->admin_user->group;
+            view()->share('select_group_admin', $select_group_admin);
+            
+            $this->current_group = currentGroup()->getCurrentGroup();
+            view()->share('current_group', $this->current_group);
+
             return $next($request);
         });
 

@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
+    protected function guard()
+    {
+        return Auth::guard('admin');
+    }
+
     /**
      * 登录
      */
@@ -25,6 +30,11 @@ class LoginController extends Controller
             $loginLogic = new LoginLogic();
             $msg = $loginLogic->login($username,$password,$verify);
             $msg['url'] = '/followup/medical/record';
+            //add by Hex@20211012 for 获取用户所属随访组数据
+            $groups = count($this->guard()->user()->group->toArray());
+            currentGroup()->chose(($groups > 0)?$groups[0]['id']:0);
+            $msg['groups'] = $groups;
+
             return $this->ajaxReturn($msg);
         }
        return view('backend.basic.login');

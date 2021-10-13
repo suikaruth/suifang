@@ -11,9 +11,9 @@ class ComposerServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        view()->composer(
-            'backend.*', 'App\Http\Composers\BackendComposer'
-        );
+//        view()->composer(
+//            'backend.*', 'App\Http\Composers\BackendComposer'
+//        );
     }
 
     /**

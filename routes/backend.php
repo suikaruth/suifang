@@ -54,6 +54,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/followupgroup/edit/{id?}',['uses' => 'FollowupGroupController@edit']);
     Route::post('/followupgroup/delete',['uses' => 'FollowupGroupController@delete']);
     Route::post('/followupgroup/batchDelete',['uses' => 'FollowupGroupController@batchDelete']);
+    Route::any('/followupgroup/changeFollowupGroup',['uses' => 'FollowupGroupController@getChangeFollowupGroup']);
 
 
     Route::any('/ajax/upload',['uses' => 'AjaxController@upload']);

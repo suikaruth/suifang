@@ -23,6 +23,19 @@
                                value="@if(!empty($user)){{ $user['realname'] }}@endif" data-rule="required"  />
                     </div>
                 </div>
+{{--                <div class="form-group clearfix">--}}
+{{--                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属随访组</label>--}}
+{{--                    <div class="col-sm-6 col-xs-12">--}}
+{{--                        <select name="followup_group_id[]" id="followup_group_id" class="form-control"  multiple="multiple">--}}
+{{--                            <option value="">请选择随访组</option>--}}
+{{--                            @foreach($admin_group as $group)--}}
+{{--                                <option value="{{$group['id']}}" @if($user->group && in_array($group['id'],array_pluck($user->group,'id'))) selected @endif>{{$group['name']}}</option>--}}
+{{--                            @endforeach--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
+{{--                    <div id="hospital_error"></div>--}}
+{{--                </div>--}}
+
                 @if($admin_id == 1)
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属医院</label>
@@ -48,34 +61,6 @@
                         </select>
                     </div>
                 </div>
-                <script type="text/javascript">
-                    $("#hospital_id").change(function () {
-                        var dataList = [];
-                        $.ajax({
-                            type:"get",
-                            url:"/followup/ajax/getDepartment",
-                            data:{
-                                hospital_id:$("#hospital_id").val(),
-                            },
-                            dataType:"json",
-                            async:false,
-                            contentType:"application/json",
-                            success:function(data){
-                                dataList = data;
-                            },
-                            error:function(data){
-
-                            }
-                        });
-                        $("#department_id").empty();
-                        $("#department_id").select2({
-                            data: dataList,
-                            placeholder:'请选择科室',//默认文字提示
-                            language: "zh-CN",//汉化
-                            allowClear: true//允许清空
-                        })
-                    });
-                </script>
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">角色</label>
                     <div class="col-sm-6 col-xs-12">
@@ -110,4 +95,35 @@
             </div>
         </form>
     </div>
+    <script>
+        $("#followup_group_id").select2({
+            placeholder: "请选择随访组"
+        });
+        $("#hospital_id").change(function () {
+            var dataList = [];
+            $.ajax({
+                type:"get",
+                url:"/followup/ajax/getDepartment",
+                data:{
+                    hospital_id:$("#hospital_id").val(),
+                },
+                dataType:"json",
+                async:false,
+                contentType:"application/json",
+                success:function(data){
+                    dataList = data;
+                },
+                error:function(data){
+
+                }
+            });
+            $("#department_id").empty();
+            $("#department_id").select2({
+                data: dataList,
+                placeholder:'请选择科室',//默认文字提示
+                language: "zh-CN",//汉化
+                allowClear: true//允许清空
+            })
+        });
+    </script>
 @endsection

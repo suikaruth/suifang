@@ -5,6 +5,9 @@ namespace App\Providers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
+use App\Services\Group as GroupService;
+use App\Repositories\AccountRepository;
+use App\Models\Account as AccountModel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -45,6 +48,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        $this->registerGroupService();
     }
+
+    /**
+     * 注册随访组单例.
+     * @return GroupService
+     */
+    protected function registerGroupService()
+    {
+        $this->app->singleton('group_service', function () {
+            return new GroupService();
+        });
+    }
+
 }
