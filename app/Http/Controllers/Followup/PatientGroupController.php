@@ -9,7 +9,7 @@ use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientGroupRelation;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-
+use App\Http\Logic\DepartmentLogic;
 
 class PatientGroupController extends BackendController
 {
@@ -22,48 +22,81 @@ class PatientGroupController extends BackendController
         parent::__construct();
         $this->logic = new PatientGroupLogic();
         $this->model = new PatientGroup();
+        $this->Dlogic = new DepartmentLogic();
     }
 
     public function index(Request $request)
     {
-        if ($this->admin_id != 1){
+        /*if ($this->admin_id != 1){
             $where['hospital_id'] = $this->hospital_id;
             if($this->department_id)
                 $where['department_id'] = $this->department_id;
         }elseif($request->input('hospital_id')){
             $where['hospital_id'] = $request->input('hospital_id');
+        }*/
+  
+        $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');       
+        
+        if($this->hospital_id && !$department_id){  
+        
+            $departList = $this->Dlogic->getListByHospital($this->hospital_id);
+            if($departList->isNotEmpty()){
+                foreach($departList as $dk => $dv){
+                    $depart_lists[] = $dv->depart_id;
+                }
+                $where[]  = [
+                    function ($query) use ($depart_lists) {
+                        $query->whereIn('b.depart_id', $depart_lists);
+                    },
+                ];
+            } 
+              
         }
-
         $name = $request->input('name');
-        $followup_group_id = $request->input('followup_group_id');
+        //$followup_group_id = $request->input('followup_group_id');
+        $followup_group_id = $this->current_group->id;//当前登录随访组
         $username = $request->input('username');
         if ($name){
-            $where[] = ['name','like','%'.$name.'%'];
+            $where[] = ['c.name','like','%'.$name.'%'];
         }
         if ($followup_group_id){
-            $where['followup_group_id'] = $followup_group_id;
+            $where['b.followup_group_id'] = $followup_group_id;
         }
-        $department_id = $request->input('department_id');
+        /*$department_id = $request->input('department_id');
         if($department_id){
             $where['department_id'] = $department_id;
         }else {
             if ($this->department_id)
                 $where['department_id'] = $this->department_id;
+        }*/
+
+        
+        if($department_id){
+            $where['b.depart_id'] = $department_id;
         }
+
         $list = $this->logic->getList($where);
-        if ($list){
+        
+        if ($list->isNotEmpty()){
             $patientgrouprelationModel = new PatientGroupRelation();
             foreach ($list as &$item){
-                $patients = $patientgrouprelationModel->getpatientdata($item['id'],$username);
-                $item['patients'] = join(',',array_column($patients,'name'));
+                $patients = $patientgrouprelationModel->getpatientdata($item->id,$username);
+              
+                if(!empty($patients)){
+                  
+                    $item->patients = join(',',array_column($patients,'name'));
+                }
+                
             }
             if(!empty($username)) {
                 $newList = $list->reject(function ($value) {
-                    return empty($value['patients']);
+                    return empty($value->patients);
                 });
                 $list = new LengthAwarePaginator($newList, count($newList), 20);
             }
         }
+        
         $this->getDeps();
         $this->getfollowupgroup();
         $this->assign('customer','当随访组下患者较多时，您可先对患者分组，再分派计划');

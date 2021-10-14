@@ -31,25 +31,26 @@ class PatientLogic extends BaseLogic
         $ruyuan_zhengduan = $request->input('ruyuan_zhengduan');
         $patient_group_id = $request->input('patient_group_id');
         $followup_group_id = $request->input('followup_group_id');
-
         $where = [];
-        if ($admin_id != 1) {
+        /*if ($admin_id != 1) {
             $where['p1.hospital_id'] = $hospital_id;
             if ($depart_id)
                 $where['p1.department_id'] = $depart_id;
         } elseif ($request->input('hospital_id')) {
             $where['hospital_id'] = $request->input('hospital_id');
-        }
-
+        }*/
+        $hospital_id = $request->input('hospital_id');       
+        if(!empty($hospital_id))$where[] = ['in' => ['p1.hospital_id'=>$hospital_id]];
         if ($name) {
             $where[] = ['p1.name', 'like', '%' . $name . '%'];
         }
         if ($status || ($status == 0 && $status != '')) {
             $where[] = ['p1.followup_status', '=', $status];
         }
-        if ($department_id) {
+        /*if ($department_id) {
             $where[] = ['p1.department_id', '=', $department_id];
-        }
+        }*/
+        if(!empty($depart_id))$where[] = ['in' => ['p1.department_id'=>$depart_id]];
         $limit = 20;
         if (!$isPage) {
             $limit = 99999;
@@ -78,6 +79,7 @@ class PatientLogic extends BaseLogic
                 ->where('p1.is_del', 0)
                 ->simplepaginate($limit);
         } else {
+          
             return $this->model->with(['followupgroup'])
                 ->from('zpd_patient as p1')
                 ->select('p1.*')
@@ -98,7 +100,7 @@ class PatientLogic extends BaseLogic
                 ->orderBy('p1.created_at', 'desc')
                 ->orderBy('p1.id', 'desc')
                 ->paginate($limit);
-
+              
         }
 
 

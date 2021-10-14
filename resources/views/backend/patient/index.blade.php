@@ -15,6 +15,9 @@
             z-index: 1;
             background-color: #f5f7fa;
         }
+        .input-group{
+            margin-top: 5px;
+        }
     </style>
 @endsection
 @section('js')
@@ -27,7 +30,15 @@
                     <div class="input-group">
                         <input class="form-control" name="name" value="{{$get['name']}}" placeholder="患者名称">
                     </div>
-                   
+                    <!--<div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control" >
+                            <option value="">请选择随访组</option>                          
+                                @foreach($groups as $gp)
+                                    <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
+                                @endforeach                            
+                        </select>
+                    </div>-->
+                    <input name="followup_group_id" id="followup_group_id" value="{{$current_group->id}}" type="hidden">
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control" >
                             <option value="">请选择医院</option>
@@ -50,16 +61,7 @@
                     <div class="input-group">
                         <input class="form-control" name="ruyuan_zhengduan" value="{{$get['ruyuan_zhengduan']}}" placeholder="入院诊断">
                     </div>
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control" >
-                            <option value="">请选择随访组</option>
-                            @if(!empty($get['followup_group_id']) || !empty($get['department_id']))
-                                @foreach($groups as $gp)
-                                    <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
+                    
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
@@ -130,7 +132,7 @@
                         <th>入院诊断</th>
                         <th>入院日期</th>
                         <th>出院日期</th>
-                        <th>随访组</th>
+                        <!--<th>随访组</th>-->
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -150,14 +152,14 @@
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->diagnosis->ruyuan_zhengduan }}</td>
                             <td>{{ formatDate($item->diagnosis->ruyuan_time ??'')}}</td>
                             <td>{{ formatDate($item->diagnosis->chuyuan_time ??'') }}</td>
-                            <td>
+                            <!--<td>
                                 @if($item->followupgroup->isNotEmpty())
                                     @foreach($item->followupgroup as $followupgroup)
                                        <div>{{$followupgroup->name}}</div>
                                     @endforeach
                                 @endif
 {{--                                {{ $item->followupgroup?implode('<br/>',array_pluck($item->followupgroup,'name')):'' }}--}}
-                            </td>
+                            </td>-->
                             <td>
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/medical/edit',['patient'=>$item->patientid])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑
