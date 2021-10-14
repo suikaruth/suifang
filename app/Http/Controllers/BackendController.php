@@ -75,15 +75,19 @@ class BackendController extends Controller
                 ->get();
             view()->share('hospitals', $hospitals);
 
+            $this->hospital_id = $this->department_id = [];
+
             if($group_depars->isNotEmpty()){
                 $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
                 $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
             }
 
-            $current_hospital_id = $_REQUEST['hospital_id']??'';
-            $current_department_id = $_REQUEST['department_id']??'';
-            $this->hospital_id = $current_hospital_id?[$current_hospital_id]:[];
-            $this->department_id = $current_department_id?[$current_department_id]:[];
+            if($_REQUEST['hospital_id']??''){
+                $this->hospital_id = [$_REQUEST['hospital_id']];
+            }
+            if($_REQUEST['department_id']??''){
+                $this->department_id = [$_REQUEST['department_id']];
+            }
 
             return $next($request);
         });
