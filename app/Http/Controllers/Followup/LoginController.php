@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Followup;
 
 use App\Http\Logic\LoginLogic;
+use App\Http\Models\FollowupGroup;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Gregwar\Captcha\CaptchaBuilder;
@@ -30,9 +31,19 @@ class LoginController extends Controller
             $loginLogic = new LoginLogic();
             $msg = $loginLogic->login($username,$password,$verify);
             $msg['url'] = '/followup/medical/record';
-            //add by Hex@20211012 for 获取用户所属随访组数据
-            $groups = count($this->guard()->user()->group->toArray());
-            currentGroup()->chose(($groups > 0)?$groups[0]['id']:0);
+            //add by Hex@20211012 for 获取用户所属随访组数据 管理员角色不弹出随访组选择框
+            if($this->guard()->user()->id == 1){
+                $original_groups = FollowupGroup::query()->where('is_del',0)->get()->toArray();
+                $original_groups_count = count($original_groups);
+                $groups = 0;
+            }else{
+                $original_groups = $this->guard()->user()->group->toArray();
+                $groups = $original_groups_count = count($original_groups);
+            }
+
+            //管理员或一个随访组数据时  默认选中第一个随访组
+            currentGroup()->chose(($original_groups_count > 0)?$original_groups[0]['id']:0);
+
             $msg['groups'] = $groups;
 
             return $this->ajaxReturn($msg);

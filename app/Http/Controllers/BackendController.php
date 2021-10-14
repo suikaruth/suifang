@@ -45,12 +45,8 @@ class BackendController extends Controller
         $this->assign('get',$_GET);
         $this->middleware(function ($request, $next) {
             $this->admin_user = Auth::guard('admin')->user();
-            $this->hospital_id = $this->admin_user->hospital_id;
-            $this->department_id = $this->admin_user->department_id;
             $this->admin_id = Auth::id();
             view()->share('admin_id',$this->admin_id);
-            view()->share('hospital_id',$this->hospital_id);
-            view()->share('department_id',$this->department_id);
             $this->http_domain = env('API_URL');
             $this->pageSize = 20;
 
@@ -79,20 +75,18 @@ class BackendController extends Controller
                 ->get();
             view()->share('hospitals', $hospitals);
 
+            if($group_depars->isNotEmpty()){
+                $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
+                $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
+            }
+
+            $current_hospital_id = $_REQUEST['hospital_id']??'';
+            $current_department_id = $_REQUEST['department_id']??'';
+            $this->hospital_id = $current_hospital_id?[$current_hospital_id]:[];
+            $this->department_id = $current_department_id?[$current_department_id]:[];
+
             return $next($request);
         });
-
-        if($_REQUEST['hospital_id'] && $_REQUEST['hospital_id'] != '' ){
-            $this->hospital_id = $_REQUEST['hospital_id'];
-        }
-
-        if($_REQUEST['department_id'] && $_REQUEST['department_id'] != '' ){
-            $this->department_id = $_REQUEST['department_id'];
-        }
-
-        if($_REQUEST['followup_group_id'] && $_REQUEST['followup_group_id'] != '' ){
-            $this->followup_group_id = $_REQUEST['followup_group_id'];
-        }
     }
 
     /**

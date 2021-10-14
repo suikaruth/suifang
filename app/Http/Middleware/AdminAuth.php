@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminAuth
 {
-    protected $except = ['followup/schedule/*','followup/patient/*','followup/medical/*'];
+    protected $except = ['followup/schedule/*','followup/patient/*','followup/medical/*','followup/followupgroup/changeFollowupGroup'];
 
     /**
      * Handle an incoming request.
