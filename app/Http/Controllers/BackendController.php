@@ -91,6 +91,8 @@ class BackendController extends Controller
 
             //获取随访组下的用户分组
             $patientgroups = $this->current_group->patientGroup;
+            $this->followup_group_id = $this->current_group->id;
+
             view()->share('patientgroups', $patientgroups);
 
             return $next($request);
@@ -200,7 +202,7 @@ class BackendController extends Controller
      */
     public function getpatientgroup($hospital_id=0,$department_id=0){
         $where = [];
-        if ($this->admin_id != 1 && !$hospital_id){
+        /*if ($this->admin_id != 1 && !$hospital_id){
             $where['hospital_id'] = $this->hospital_id;
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
@@ -210,14 +212,14 @@ class BackendController extends Controller
         else{
             if($this->department_id)
                 $where['department_id'] = $this->department_id;
-        }
+        }*/
 
         if($this->followup_group_id)
             $where['followup_group_id'] = $this->followup_group_id;
-
+       
         //获取所属患者组成员
-        $patientgroupModel = new PatientGroup();
-        $groups = $patientgroupModel->selectData($where);
+        $patientgroupModel = new PatientGroup();        
+        $groups = $patientgroupModel->selectData($where);      
         $this->assign('patientgroup',$groups);
     }
 

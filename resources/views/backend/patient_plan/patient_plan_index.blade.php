@@ -138,11 +138,11 @@
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
-                            @if(!empty($get['patient_group_id']) || !empty($get['followup_group_id']))
+                            {{--@if(!empty($get['patient_group_id']) || !empty($get['followup_group_id']))--}}
                                 @foreach($patientgroup as $pg)
                                     <option value="{{$pg['id']}}" @if(is_numeric($get['patient_group_id']) && $get['patient_group_id'] == $pg['id']) selected @endif>{{$pg['name']}}</option>
                                 @endforeach
-                            @endif
+                            {{--@endif--}}
                         </select>
                     </div>
                     <div class="input-group">
