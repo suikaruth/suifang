@@ -89,6 +89,10 @@ class BackendController extends Controller
                 $this->department_id = [$_REQUEST['department_id']];
             }
 
+            //获取随访组下的用户分组
+            $patientgroups = $this->current_group->patientGroup;
+            view()->share('patientgroups', $patientgroups);
+
             return $next($request);
         });
     }

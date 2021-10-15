@@ -110,10 +110,8 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getMedicalList($request, $admin_id, $hospital_id = '', $department_id = '')
+    public function getMedicalList($request,$hospital_id = '', $department_id = '')
     {
-        $hospital_id = ($admin_id != 1) ? $hospital_id : $request->input('hospital_id');
-        $department_id = $department_id ?: $request->input('department_id');
         $followup_group_id = $request->input('followup_group_id');
         $patient_group_id = $request->input('patient_group_id');
         $name = $request->input('name');
@@ -147,12 +145,6 @@ class PatientLogic extends BaseLogic
             ->leftJoin('zpd_patient_plan as pp', 'p.patientid', '=', 'pp.patient_id')
             ->leftJoin('zpd_followup_group_patient as fgr', 'p.patientid', '=', 'fgr.patient_id')
             ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('p.hospital_id', $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->where('p.department_id', $department_id);
-            })
             ->when($followup_group_id, function ($query) use ($followup_group_id) {
                 return $query->where('fgr.followup_group_id', $followup_group_id);
             })
@@ -168,6 +160,8 @@ class PatientLogic extends BaseLogic
             ->when($time, function ($query) use ($request) {
                 return $query->whereDate('pp.end_time', '<', now()->toDateString());
             })
+            ->whereIn('p.hospital_id', $hospital_id)
+            ->whereIn('p.department_id', $department_id)
             ->where('p.is_del', 0)
             ->where('pp.is_del', 0)
             ->select('p.*')
@@ -203,15 +197,11 @@ class PatientLogic extends BaseLogic
                 return $query->whereDate('pp.start_time', '<=', $start_time)
                     ->whereDate('pp.end_time', '>=', $start_time);
             })
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('p.hospital_id', $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->where('p.department_id', $department_id);
-            })
             ->when($name, function ($query) use ($name) {
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
+            ->whereIn('p.hospital_id', $hospital_id)
+            ->whereIn('p.department_id', $department_id)
             ->where('p.is_del', 0)
             ->where('pp.is_del', 0)
             ->select('p.*', 'pp.followup_mode')

@@ -9,35 +9,22 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control">
-                            <option value="">请选择随访组</option>
-                            @foreach($select_group_admin as $group)
-                                <option value="{{$group['id']}}"
-                                        @if($get['followup_group_id'] == $group['id']  ) selected @endif>{{$group['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <select name="patient_group_id" id="patient_group_id" class="form-control">
-                            <option value="">请选择患者分组</option>
-                            @if(!empty($get['patient_group_id']) || !empty($get['followup_group_id']))
-                                @foreach($patientgroups as $patientgroup)
-                                    <option value="{{$patientgroup['id']}}"
-                                            @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
+{{--                    <div class="input-group">--}}
+{{--                        <select name="followup_group_id" id="followup_group_id" class="form-control">--}}
+{{--                            <option value="">请选择随访组</option>--}}
+{{--                            @foreach($select_group_admin as $group)--}}
+{{--                                <option value="{{$group['id']}}"--}}
+{{--                                        @if($get['followup_group_id'] == $group['id']  ) selected @endif>{{$group['name']}}</option>--}}
+{{--                            @endforeach--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
-                            @if(!empty($get['hospital_id']) || !empty($get['followup_group_id']))
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}"
-                                            @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            @endif
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}"
+                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="input-group">
@@ -49,6 +36,16 @@
                                             @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                                 @endforeach
                             @endif
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="patient_group_id" id="patient_group_id" class="form-control">
+                            <option value="">请选择患者分组</option>
+                            @foreach($patientgroups as $patientgroup)
+                                <option value="{{$patientgroup['id']}}"
+                                        @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
+                            @endforeach
+
                         </select>
                     </div>
                     <div class="input-group">
