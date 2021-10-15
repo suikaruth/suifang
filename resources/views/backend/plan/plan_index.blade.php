@@ -123,7 +123,7 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$_GET['name']}}">
                     </div>
-                    <!--@if($admin_id == 1)
+                    {{-- @if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
@@ -153,7 +153,7 @@
                                 @endforeach
                             @endif
                         </select>
-                    </div>
+                    </div>--}}
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>

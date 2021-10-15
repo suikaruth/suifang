@@ -104,7 +104,7 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
                     </div>
-                   <!--@if($admin_id == 1)
+                    {{-- @if($admin_id == 1)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
@@ -124,8 +124,7 @@
                                 @endforeach
                             @endif
                         </select>
-                    </div>-->
-    
+                    </div>
                     <div class="input-group">
                         <select name="followup_group_id" id="followup_group_id" class="form-control">
                             <option value="">请选择随访组</option>
@@ -135,7 +134,7 @@
                                 @endforeach
                             @endif
                         </select>
-                    </div>
+                    </div>--}}
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
