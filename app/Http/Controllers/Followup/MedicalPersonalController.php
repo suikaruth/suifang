@@ -34,7 +34,7 @@ class MedicalPersonalController extends BackendController
         $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid', $patient_id)->first();
         $suifangs = $this->plan_logic->getListsByPatientId($patient_id);
-
+        $this->getDeps();
         return admin_view('medical_personal.index', compact('list', 'patient', 'patient_id', 'suifangs'));
     }
 

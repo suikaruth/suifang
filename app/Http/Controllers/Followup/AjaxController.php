@@ -69,10 +69,8 @@ class AjaxController extends Controller
     {
         $followup_group_id = $request->input('followup_group_id');
 
-        $hospitalList = $patientGroupList = [];
-        //\DB::enableQueryLog(); //开启日志
-        $group = FollowupGroup::query()->with(['departments.hospital','patientGroup'])->where('id',$followup_group_id)->first();
-        //dd(\DB::getQueryLog());exit; //打印sql
+        $hospitalList = $patientGroupList = [];      
+        $group = FollowupGroup::query()->with(['departments.hospital','patientGroup'])->where('id',$followup_group_id)->first();       
         array_push($hospitalList, [
             'id' => '',
             'text' => '',

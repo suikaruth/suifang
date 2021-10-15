@@ -18,6 +18,7 @@
 {{--                            @endforeach--}}
 {{--                        </select>--}}
 {{--                    </div>--}}
+                    <input name="followup_group_id" id="followup_group_id" value="{{$current_group->id}}" type="hidden">
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
