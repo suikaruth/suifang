@@ -101,14 +101,14 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-10">
+                    {{--<div class="col-md-10">
                         <div class="form-group">
                             <label>随访组：</label>
                             <select name="followup_group_id" id="followup_group_id" class="form-control" data-rule="required">
                                 <option value="">请选择随访组</option>
                             </select>
                         </div>
-                    </div>
+                    </div>--}}
                 </div>
                 <script type="text/javascript">
                     $("#hospital_id").select2();

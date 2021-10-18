@@ -187,14 +187,14 @@
                         <li class="col-md-6">
                             <label>模板类型：<span style="color: #303133">@if($info){{$info['mp_type_text']}}@endif</span></label>
                         </li>
-                        <!--@if($admin_id == 1)
+                       {{-- @if($admin_id == 1)
                             <li class="col-md-6">
                                 <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
                             </li>
-                        @endif-->
+                        @endif
                         <li class="col-md-6">
                             <label>所属随访组：<span style="color: #303133">@if($info){{$info['followupgroup']['name']}}@endif</span></label>
-                        </li>
+                        </li>--}}
                         <li class="col-md-6">
                             <label>随访方式：<span style="color: #303133">@if($info){{$info['mp_fangshi_text']}}@endif</span></label>
                         </li>
