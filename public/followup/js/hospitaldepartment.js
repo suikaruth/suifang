@@ -63,7 +63,6 @@ $(function () {
             url: "/followup/ajax/getDepartment",
             data: {
                 hospital_id: $("#hospital_id").val(),
-                followup_group_id: $("#followup_group_id").val(),
             },
             dataType: "json",
             async: false,

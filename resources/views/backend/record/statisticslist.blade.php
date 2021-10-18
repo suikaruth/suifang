@@ -22,18 +22,23 @@
                         <input type="text" style="width: 200px" readonly name="start_time" id="start_time" class="form-control" value="{{$get['start_time']??now()->toDateString().' - '.now()->toDateString()}}" autocomplete="off" />
                     </div>
                     <div class="input-group">
-                        <select name="hospital" id="hospital" class="form-control select2" onchange="getChangeData('hospital',$(this));" data-msg="请选择医院">
-                            <option value="">医院</option>
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}"
+                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
                         </select>
                     </div>
-                    <div class="input-group mleft5">
-                        <select name="department" id="department" class="form-control select2" onchange="getChangeData('department',$(this));" data-msg="请选择科室">
-                            <option value="">科室</option>
-                        </select>
-                    </div>
-                    <div class="input-group mleft5">
-                        <select name="group_id" id="group" class="form-control select2" onchange="getChangeData('group',$(this));" data-msg="请选择随访组">
-                            <option value="">随访组</option>
+                    <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
+                                @foreach($deps as $dep)
+                                    <option value="{{$dep['depart_id']}}"
+                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="input-group">
@@ -42,7 +47,7 @@
                     <div class="input-group">
                         <select name="status" id="status" class="form-control select2" data-msg="反馈状态">
                             <option value="">反馈状态</option>
-                            @foreach($statusMap as $k => $val)
+                            @foreach(\App\Http\Models\PatientPlan::$statusMap as $k => $val)
                                 <option value="{{$k}}" @if(is_numeric($get['status']) && $get['status'] == $k) selected @endif>{{$val}}</option>
                             @endforeach
                         </select>
@@ -50,7 +55,7 @@
                     <div class="input-group">
                         <select name="followup_mode" id="followup_mode" class="form-control select2" data-msg="随访方式">
                             <option value="">随访方式</option>
-                            @foreach($modeMap as $k => $val)
+                            @foreach(\App\Http\Models\PatientPlan::$modeMap as $k => $val)
                                 <option value="{{$k}}" @if(is_numeric($get['followup_mode']) && $get['followup_mode'] == $k) selected @endif>{{$val}}</option>
                             @endforeach
                         </select>
@@ -122,19 +127,14 @@
             </table>
         </div>
         <div class="box-footer clearfix text-center">
-            {!! $list->appends($pageWhere)->render() !!}
+            {!! $list->render() !!}
         </div>
     </div>
+    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
 
         //时间组
         var myDate = '', YEARS = '', MONTHS = '', DAYS = '', HOURS = '', MINUTES = '';
-
-        //住院、科室、随访组
-        var hospital_id = "{{$get['hospital']}}", department_id = "{{$get['department']}}", group_id = "{{$get['group_id']}}";
-
-        //数据集合
-        var setHosDepSfzData = {};
 
         //其他组
         var start_time = '', username = '', status = '', followup_mode = '';
@@ -146,14 +146,6 @@
             DAYS    = myDate.getDate();         //获取当前天数
             HOURS   = myDate.getHours();        //获取当前小时数(0-23)
             MINUTES = myDate.getMinutes();      //获取当前分钟数(0-59)
-
-            // 联动组装
-            var setHosDepSfz = '{!!json_encode($setHosDepSfz)!!}';
-
-            if(setHosDepSfz){
-                setHosDepSfzData = eval('(' + setHosDepSfz + ')');
-                eachChangeData('hospital',setHosDepSfzData);
-            }
 
             $('#start_time').daterangepicker({
                 //设置是否显示事件
@@ -193,76 +185,7 @@
                 timeRangeChange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]
             });
 
-            //医院、科室、随访组 默认联动
-            if(hospital_id){
-                // 默认医院
-                $('#hospital').find('option[value='+hospital_id+']').prop("selected",true);
-                $('#hospital').find('option[value='+hospital_id+']').trigger('change');
-            }
-
-            if(department_id){
-                // 默认科室
-                $('#department').find('option[value='+department_id+']').prop("selected",true);
-                $('#department').find('option[value='+department_id+']').trigger('change');
-            }
-
-            if(group_id){
-                // 默认随访组
-                $('#group').find('option[value='+group_id+']').prop("selected",true);
-                $('#group').find('option[value='+group_id+']').trigger('change');
-            }
-
-            $("#hospital,#department,#group").select2();
         });
-
-        /**
-         * @author:logic
-         * @desc:医院、科室、随访组 onchange 事件
-         * @param type
-         * @param obj
-         * */
-        function getChangeData(type,obj){
-            var DATAOBJ = {};
-            if(type == 'hospital'){
-                hospital_id = obj.find('option:selected').val();
-                if(hospital_id){
-                    if(typeof(setHosDepSfzData[hospital_id]['child']) == "object" && !setHosDepSfzData[hospital_id]['child'].length){
-                        DATAOBJ = setHosDepSfzData[hospital_id]['child'];
-                    }
-                    eachChangeData('department',DATAOBJ);
-                    //重置随访组
-                    $('.newaddgroup').remove();
-                }
-            } else if(type == 'department'){
-                department_id = obj.find('option:selected').val();
-                if(hospital_id && department_id){
-                    if(typeof(setHosDepSfzData[hospital_id]['child'][department_id]['child']) == "object" && !setHosDepSfzData[hospital_id]['child'][department_id]['child'].length){
-                        DATAOBJ = setHosDepSfzData[hospital_id]['child'][department_id]['child'];
-                    }
-                    eachChangeData('group',DATAOBJ);
-                }
-            } else if(type == 'group'){
-                group_id = obj.find('option:selected').val();
-                return;
-            }
-        }
-
-        /**
-         * @author:logic
-         * @desc:遍历数据
-         * @param typeID
-         * @param data
-         */
-        function eachChangeData(typeID,data) {
-            var yiyuan_html = '';
-            yiyuan_html += '<option value="">'+$('#'+typeID).find('option').eq(0).text()+'</option>';
-            $.each(data,function(i,item){
-                if(item.name){
-                    yiyuan_html += '<option value='+i+' class="newadd'+typeID+'">'+item.name+'</option>';
-                }
-            });
-            $('#'+typeID).empty().append(yiyuan_html);
-        }
 
         /**
          * @author:logic
@@ -282,29 +205,7 @@
 
         function getDaterange(num) {
             return [moment().subtract(num, 'month'), moment()];
-            // if(MONTHS == 2){
-            //     var dayNUm = getPrevDays(YEARS,MONTHS); //获取当月最后一天
-            //     if(DAYS == dayNUm){
-            //         //如果当天是当月最后一天，上个月自动匹配最后一天
-            //         return [moment().subtract(1, 'month').endOf('month'), moment()]
-            //     }
-            // }
-            // if(MONTHS == 3){
-            //     var dayNUm = getPrevDays(YEARS,MONTHS * 1 - 1);
-            //     if(DAYS > dayNUm){
-            //         //如果当天大于上个月最后一天，上个月自动匹配到最后一天
-            //         return [moment().subtract(1, 'month').endOf('month'), moment()]
-            //     }
-            // }
-            // if(DAYS == getPrevDays(YEARS,MONTHS)){
-            //     //如果当天是最后一天，匹配的就是当月
-            //     return [moment().startOf('month'),moment()];
-            // } else {
-            //     return [moment().subtract(1, 'month'), moment()];
-            // }
         }
-        // function getPrevDays(year,month){
-        //     return new Date(year, month, 0).getDate();
-        // }
+
     </script>
 @endsection

@@ -17,6 +17,17 @@ use Illuminate\Support\Facades\Auth;
 
 class AjaxController extends Controller
 {
+    protected $current_group;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->middleware(function ($request, $next) {
+            $this->current_group = currentGroup()->getCurrentGroup();
+            return $next($request);
+        });
+    }
+
 
     public function upload(Request $request)
     {
@@ -109,24 +120,21 @@ class AjaxController extends Controller
     public function getDepartment(Request $request)
     {
         $hospital_id = $request->input('hospital_id');
-        $followup_group_id = $request->input('followup_group_id');
 
         $data = [];
-//DB::enableQueryLog(); //开启日志
         $group = FollowupGroup::query()->with(['departments' => function ($query) use ($hospital_id) {
                 $query->when($hospital_id, function ($query) use ($hospital_id) {
                     return $query->where('hospital_id', $hospital_id);
                 });
             }])
-            ->where('id', $followup_group_id)
+            ->where('id', $this->current_group->id)
             ->first();
 
-        //    print_r(\DB::getQueryLog());exit; //打印sql
         array_push($data, [
             'id' => '',
             'text' => '',
         ]);
-        if($group->departments->isNotEmpty()){
+        if($group->departments && $group->departments->isNotEmpty()){
             foreach ($group->departments as $department) {
                 array_push($data, [
                     'id' => $department['depart_id'],

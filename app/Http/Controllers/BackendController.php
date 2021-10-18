@@ -12,6 +12,7 @@ use App\Http\Models\FollowupGroup;
 use App\Http\Models\Hospital;
 use App\Http\Models\Mission;
 use App\Http\Models\PatientGroup;
+use App\Http\Models\Plan;
 use App\Http\Models\Role;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -36,6 +37,8 @@ class BackendController extends Controller
     protected $http_domain;
     protected $admin_id;
     protected $current_group;
+    protected $group_depars;
+    protected $depart_ids;
 
     public function __construct()
     {
@@ -63,21 +66,25 @@ class BackendController extends Controller
 
             //modify by Hex@20211012 for viewcomposer 引起多次查询 调整至中间件请求
             $group_depars = $this->current_group->departments;
+            $this->group_depars = $group_depars?$group_depars->toArray():[];
+            $this->depart_ids = array_pluck($this->group_depars,'depart_id');
+            $this->followup_group_id = $this->current_group->id;
 
             $hospitals = Hospital::query()
                 //获取随访组下的医院数据，管理员暂定返回所有医院
                 ->when($group_depars && $group_depars->isNotEmpty(), function ($query) use ($group_depars) {
                     return $query->whereIn('id', $group_depars->pluck('hospital_id')->toArray());
                 })
-                ->when(!$group_depars && $this->admin_user->id !== 1, function ($query){
+                ->when($group_depars->isEmpty(), function ($query){
                     return $query->whereIn('id', []);
                 })
                 ->get();
+
             view()->share('hospitals', $hospitals);
 
             $this->hospital_id = $this->department_id = [];
 
-            if($group_depars->isNotEmpty()){
+            if($group_depars && $group_depars->isNotEmpty()){
                 $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
                 $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
             }
@@ -91,9 +98,7 @@ class BackendController extends Controller
 
             //获取随访组下的用户分组
             $patientgroups = $this->current_group->patientGroup;
-            $this->followup_group_id = $this->current_group->id;
-
-            view()->share('patientgroups', $patientgroups);
+            view()->share('patientgroups', $patientgroups?:[]);
 
             return $next($request);
         });
@@ -102,20 +107,20 @@ class BackendController extends Controller
     /**
      * 获取科室列表
      */
-    public function getDeps($hospital_id=0){
-        $where = [];
-        if ($this->admin_id != 1 && !$hospital_id){
-            $where['hospital_id'] = $this->hospital_id;
-        }elseif($hospital_id){
-            $where['hospital_id'] = $hospital_id;
-        }
+    public function getDeps($hospital_id = 0)
+    {
+        $hospital_id = $this->hospital_id;
+        $depart_ids = $this->depart_ids;
+        $deps = Department::query()
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->whereIn('hospital_id', $hospital_id);
+            })
+            ->when($depart_ids, function ($query) use ($depart_ids){
+                return $query->whereIn('depart_id', $depart_ids);
+            })
+            ->get()->toArray();
 
-        if($this->department_id && $this->admin_id != 1)
-            $where['depart_id'] = $this->department_id;
-        $where['is_del'] = 0;
-        $depModel = new Department();
-        $deps = $depModel->selectData($where,['sort'=>'asc','created_at'=>'desc'])->toArray();
-        $this->assign('deps',$deps);
+        $this->assign('deps', $deps);
     }
 
     /**
@@ -320,4 +325,22 @@ class BackendController extends Controller
         }
         return $this->ajaxReturn($DiseaseList);
     }
+
+    public function getplan()
+    {
+        $followup_group_id = $this->followup_group_id;
+        $data = [];
+
+        //获取随访计划
+        $plans = Plan::query()
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->whereRaw("find_in_set($followup_group_id,followup_group_id)");
+            })
+            ->get()
+            ->toArray();
+
+        $this->assign('plans', $plans);
+
+    }
+
 }

@@ -19,9 +19,6 @@ class RecordController extends BackendController
         $this->patientPlan      = new PatientPlan();
         $this->followupGroup    = new FollowupGroup();
         $this->PatientPlanLogic = new PatientPlanLogic();
-
-        $result = $this->followupGroup->with(['hospital','department'])->get()->toArray();
-        $this->hosDepSfz = $this->setHosDepSfz($result);
     }
 
     /**
@@ -31,19 +28,12 @@ class RecordController extends BackendController
      */
     public function statisticslist(PatientPlan $patientPlan,Request $request)
     {
-        $depart = self::getUserDepartMentData($this->hosDepSfz);
-        $where  = self::setWhereConditionToday($request, $depart['depart_ids']);
-        //echo "<pre>";print_r($where);die();
-        //DB::connection()->enableQueryLog();
-        $list   = $this->PatientPlanLogic->getRecordStatisticslistForToday($where['where'], $where['departCondition'],$request);
-        //echo "<pre>";print_r(DB::getQueryLog());die();
-        $this->assign('statusMap',$patientPlan::$statusMap);
-        $this->assign('list',$list);
-        $this->assign('depart',$depart['depart_ids']);
-        $this->assign('pageWhere',$where['pageWhere']);
-        $this->assign('modeMap',$patientPlan::$modeMap);
-        $this->assign('setHosDepSfz',$depart['hosDepSfz']);
-        return admin_view('record.statisticslist');
+
+        $list = $this->PatientPlanLogic->getRecordStatisticslistForToday($request,$this->hospital_id,$this->department_id);
+
+        $list->appends($_GET);
+
+        return admin_view('record.statisticslist',compact('list'));
     }
 
     /**
@@ -53,18 +43,13 @@ class RecordController extends BackendController
      */
     public function alreadyStatistics(Request $request)
     {
-        $depart = self::getUserDepartMentData($this->hosDepSfz);
-        $start_time = $request->input('start_time');    // 时间
-        $hospital_id = $_GET['hospital']??key($depart['hosDepSfz']);
-        $where = self::setWhereCondition($request,'', $depart['depart_ids'],$hospital_id);
-        $list = $this->PatientPlanLogic->getRecordStatisticsTotalList($where['where'],$where['departCondition']);
-        $data = self::algorithmStatistics($list,$where);
-        $total= self::algorithmCountTotal($data);
-        $this->assign('data',$total);
-        $this->assign('start_time',$start_time);
-        $this->assign('setHosDepSfz',$depart['hosDepSfz']);
-        $this->assign('hospital_id',$hospital_id);
-        return admin_view('record.alreadyStatistics');
+        $this->getDeps();
+        $list = $this->PatientPlanLogic->getAlreadyRecordStatistics($request,$this->hospital_id,$this->department_id);
+
+        $data = self::algorithmStatistics($list,$request);
+        $data= self::algorithmCountTotal($data);
+
+        return admin_view('record.alreadyStatistics',compact('data'));
     }
 
     /**
@@ -72,19 +57,15 @@ class RecordController extends BackendController
      * User: logic
      * DateTime: 2021/7/15 上午11:14
      */
-    public function nostartStatistics(PatientPlan $patientPlan,Request $request)
+    public function nostartStatistics(Request $request)
     {
-        $depart = self::getUserDepartMentData($this->hosDepSfz);
-        $morenRangeDate = date("Y-m-d",time()) .' - ' . date("Y-m-d",time());
-        $where = self::setWhereCondition($request,1,$depart['depart_ids']);
-        $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where'], true, $where['departCondition']);
-        $this->assign('statusMap',$patientPlan::$statusMap);
-        $this->assign('morenRangeDate',$morenRangeDate);
-        $this->assign('list',$list);
-        $this->assign('pageWhere',$where['pageWhere']);
-        $this->assign('modeMap',$patientPlan::$modeMap);
-        $this->assign('setHosDepSfz',$depart['hosDepSfz']);
-        return admin_view('record.nostatisticslist');
+        $this->getDeps();
+
+        $list = $this->PatientPlanLogic->getNoStartRecordStatistics($request,$this->hospital_id,$this->department_id);
+
+        $list->appends($_GET);
+
+        return admin_view('record.nostatisticslist',compact('list'));
     }
 
 
@@ -96,14 +77,12 @@ class RecordController extends BackendController
      */
     public function totalPatientList(PatientPlan $patientPlan,Request $request)
     {
-        $type = $request->input('type');    // 统计列表类型
+        $type = $request->input('type');
+
         if($type) {
-            $depart = self::getUserDepartMentData($this->hosDepSfz);
-            $where= self::setWhereCondition($request,'', $depart['depart_ids']);
-            $list = $this->PatientPlanLogic->getRecordStatisticslist($where['where'],false,$where['departCondition']);
-            $data = []; // 初始化空集合
-            $this->assign('statusMap',$patientPlan::$statusMap);
-            $this->assign('modeMap',$patientPlan::$modeMap);
+            $list = $this->PatientPlanLogic->getRecordStatisticslist($request,$this->hospital_id,$this->department_id);
+
+            $data = [];
             switch ($type) {
                 case 'patient' :
                     foreach($list as $k => $v){
@@ -122,75 +101,6 @@ class RecordController extends BackendController
         }
     }
 
-    /**
-     * Notes:医院、科室、随访组 数据关系重组
-     * User: logic
-     * DateTime: 2021/7/16 下午5:46
-     * @param array $data
-     */
-    protected function setHosDepSfz($data = [])
-    {
-        $result = [];
-        if($data) {
-            $DATAONE = [];
-            foreach($data as $k => $v) {
-                $DATAONE[$k] = [
-                    'id' => $v['id'],
-                    'hospital_id' => $v['hospital_id'],
-                    'department_id' => $v['department_id'],
-                    'name' => $v['name'],
-                    'hospital_name' => !empty($v['hospital']['hospital_name']) ? $v['hospital']['hospital_name'] : '',
-                    'department_name' => !empty($v['department']['name']) ? $v['department']['name'] : '',
-                ];
-            }
-
-            if($DATAONE) {
-                $DATATWO = $hospital = $department = [];
-                // 检出医院和科室
-                foreach($DATAONE as $k => $v) {
-                    if(empty($DATATWO[$v['hospital_id']][$v['department_id']][$v['id']])) {
-                        $DATATWO[$v['hospital_id']][$v['department_id']][$v['id']] = [
-                            'id' => $v['id'],
-                            'name' => $v['name']
-                        ];
-                    }
-                    $hospital[$v['hospital_id']] = $v['hospital_name'];
-                    $department[$v['department_id']] = $v['department_name'];
-                }
-
-                if($DATATWO) {
-                    $result = [];
-                    foreach($DATATWO as $k => $v) {
-                        $result[$k] = [
-                            'name' => $hospital[$k],
-                            'child' => self::setDepartment($v,$department)
-                        ];
-                    }
-                }
-            }
-        }
-        return $result;
-    }
-
-    /**
-     * Notes:医院、科室 建立分层关系
-     * User: logic
-     * DateTime: 2021/7/16 下午6:52
-     * @param $data
-     * @param $department
-     * @return array
-     */
-    protected function setDepartment($data,$department)
-    {
-        $arr = [];
-        foreach($data as $k => $v) {
-            $arr[$k] = [
-                'name' => $department[$k],
-                'child' => $v
-            ];
-        }
-        return $arr;
-    }
 
     /**
      * Notes:算法统计
@@ -198,7 +108,7 @@ class RecordController extends BackendController
      * DateTime: 2021/7/21 下午4:41
      * @param $data
      */
-    protected function algorithmStatistics($data,$where = [])
+    protected function algorithmStatistics($data,$request)
     {
         $hosdepart = [];
         $depart_ids= [];
@@ -236,21 +146,22 @@ class RecordController extends BackendController
             'allCountTotalNum'  => 0,
             'allCountUsersNum'  => 0,
         ];
-        $hosdepart = self::getDepartTotal($hosdepart,$depart_ids,$where);
+        $hosdepart = self::getDepartTotal($hosdepart,$depart_ids,$request);
 
         if(!$data->isEmpty()) {
             $totalUserArr = [];
             foreach ($data as $k => $v) {
                 if (!empty($v->hospital_id)) {
                     // 统计随访总人数
-                    $totalUser = !empty($hosdepart[$v->hospital_id . '_' . $v->depart_id]['totalUser']) ? $hosdepart[$v->hospital_id . '_' . $v->depart_id]['totalUser'] : 1;
-                    if (empty($totalUserArr[$v->hospital_id . '_' . $v->depart_id][$v->patient_id])) {
-                        $totalUser = $hosdepart[$v->hospital_id . '_' . $v->depart_id]['totalUser'];
+                    $implode_k = $v->hospital_id . '_' . $v->depart_id;
+                    $totalUser = !empty($hosdepart[$implode_k]['totalUser']) ? $hosdepart[$implode_k]['totalUser'] : 1;
+                    if (empty($totalUserArr[$implode_k][$v->patient_id])) {
+                        $totalUser = $hosdepart[$implode_k]['totalUser'];
                         $totalUser++;
-                        $totalUserArr[$v->hospital_id . '_' . $v->depart_id][$v->patient_id] = true;
+                        $totalUserArr[$implode_k][$v->patient_id] = true;
                         $hosdepart['heji']['totalUser']++;
                     }
-                    $hosdepart[$v->hospital_id . '_' . $v->depart_id]['totalUser'] = $totalUser;
+                    $hosdepart[$implode_k]['totalUser'] = $totalUser;
 
 
                     if ($v->status) {
@@ -332,180 +243,18 @@ class RecordController extends BackendController
         if(!empty($data)) {
             foreach($data as $k => $v) {
                 // 随访完成率
-                $data[$k]['totalOksfNum_lv'] = number_format(($v['totalOksfNum'] / $v['totalNum']) * 100, 2);
+                $data[$k]['totalOksfNum_lv'] = $v['totalNum']?number_format(($v['totalOksfNum'] / $v['totalNum']) * 100, 2):0;
                 // 失访率
-                $data[$k]['totalNosfNum_lv'] = number_format(($v['totalNosfNum'] / $v['totalNum']) * 100, 2);
+                $data[$k]['totalNosfNum_lv'] = $v['totalNum']?number_format(($v['totalNosfNum'] / $v['totalNum']) * 100, 2):0;
                 // 返院率
-                $data[$k]['totalfysfNum_lv'] = number_format(($v['totalfysfNum'] / $v['totalUser']) * 100, 2);
+                $data[$k]['totalfysfNum_lv'] = $v['totalUser']?number_format(($v['totalfysfNum'] / $v['totalUser']) * 100, 2):0;
                 // 死亡率
-                $data[$k]['totalswsfNum_lv'] = number_format(($v['totalswsfNum'] / $v['totalUser']) * 100, 2);
+                $data[$k]['totalswsfNum_lv'] = $v['totalUser']?number_format(($v['totalswsfNum'] / $v['totalUser']) * 100, 2):0;
             }
         }
         return $data;
     }
 
-    /**
-     * Notes:组装条件where
-     * User: logic
-     * DateTime: 2021/7/22 下午3:28
-     * @param $request
-     * @return mixed
-     */
-    protected function setWhereConditionToday($request, $depart_ids = [])
-    {
-        $start_time         = $request->input('start_time')?: now()->toDateString().' - '.now()->toDateString();    // 时间
-        $hospital           = $request->input('hospital');      // 医院id
-        $department         = $request->input('department');    // 科室id
-        $group_id           = $request->input('group_id');      // 随访组id
-        $username           = $request->input('username');      // 患者姓名
-        $status             = $request->input('status');        // 状态
-        $followup_mode      = $request->input('followup_mode'); // 随访方式
-
-        // 分页条件句集合
-        $pageCondition = [];
-
-        // 科室集合
-        $departCondition = [];
-
-        $where['a'] = [
-            ["a.is_del", "=", "0"]
-        ];
-        $where['b'] = [];
-        $where['c'] = [
-            ["c.is_del", "=", "0"]
-        ];
-
-        // 组装筛选条件句集合
-        if($start_time) {
-            list($startTime,$endTime) = explode(' - ',$start_time);
-            array_push($where['a'],["a.end_time", ">=", "".$startTime.""]);
-            array_push($where['a'],["a.start_time", "<=",  "".$endTime.' 23:59:59'.""]);
-            $pageCondition['start_time'] = $start_time;
-        }
-
-        if($status) {
-            array_push($where['a'],["a.status", "=", $status]);
-            $pageCondition['status'] = $status;
-        }
-
-        if($followup_mode) {
-            array_push($where['a'],["a.followup_mode", "=", "".$followup_mode.""]);
-            $pageCondition['followup_mode'] = $followup_mode;
-        }
-
-        if($username) {
-            array_push($where['b'],["b.name", "like", "%".$username."%"]);
-            array_push($where['b'],["b.is_del", "=", "0"]);
-            $pageCondition['followup_mode'] = $followup_mode;
-        }
-
-        if($hospital) {
-            array_push($where['c'],["c.hospital_id", "=", "".$hospital.""]);
-            $pageCondition['hospital'] = $hospital;
-        }
-
-        if($department) {
-            array_push($where['c'],["c.department_id", "=", "".$department.""]);
-            $pageCondition['department'] = $department;
-        } elseif ($depart_ids) {
-            $departCondition = $depart_ids;
-        }
-
-        if($group_id) {
-            array_push($where['c'],["c.id", "=", "".$group_id.""]);
-            $pageCondition['group_id'] = $group_id;
-        }
-
-        return ['where' => $where, 'pageWhere' => $pageCondition, 'departCondition' => $departCondition];
-    }
-
-
-    /**
-     * Notes:组装条件where
-     * User: logic
-     * DateTime: 2021/7/22 下午3:28
-     * @param $request
-     * @return mixed
-     */
-    protected function setWhereCondition($request,$dateType='',$depart_ids = [],$hospital_id = '')
-    {
-        $start_time         = $request->input('start_time');    // 时间
-        $hospital           = $request->input('hospital');      // 医院id
-        $department         = $request->input('department');    // 科室id
-        $group_id           = $request->input('group_id');      // 随访组id
-        $username           = $request->input('username');      // 患者姓名
-        $status             = $request->input('status');        // 状态
-        $followup_mode      = $request->input('followup_mode'); // 随访方式
-
-        // 分页条件句集合
-        $pageCondition = [];
-
-        // 科室集合
-        $departCondition = [];
-
-        $where['a'] = [
-            ["a.is_del", "=", "0"]
-        ];
-        $where['b'] = [];
-        $where['c'] = [
-            ["c.is_del", "=", "0"]
-        ];
-        // 组装筛选条件句集合
-        if($start_time) {
-            list($startTime,$endTime) = explode(' - ',$start_time);
-            array_push($where['a'],["a.end_time", ">=", "".$startTime.""]);
-            array_push($where['a'],["a.start_time", "<=",  "".$endTime.' 23:59:59'.""]);
-            $pageCondition['start_time'] = $start_time;
-        }
-
-        if($dateType) {
-            if(empty($start_time)) {
-                $startTime = date("Y-m-d",time());
-                array_push($where['a'],["a.start_time", ">=", "".$startTime.""]);
-                $pageCondition['start_time'] = $start_time;
-            }
-        }
-
-        if($status) {
-            array_push($where['a'],["a.status", "=", $status]);
-            $pageCondition['status'] = $status;
-        }
-
-        if($followup_mode) {
-            array_push($where['a'],["a.followup_mode", "=", "".$followup_mode.""]);
-            $pageCondition['followup_mode'] = $followup_mode;
-        }
-
-        if($username) {
-            array_push($where['b'],["b.name", "like", "%".$username."%"]);
-            array_push($where['b'],["b.is_del", "=", "0"]);
-            $pageCondition['followup_mode'] = $followup_mode;
-        }
-
-        if($hospital) {
-            array_push($where['c'],["c.hospital_id", "=", "".$hospital.""]);
-            $pageCondition['hospital'] = $hospital;
-        }
-
-        if($hospital_id){
-            array_push($where['c'],["c.hospital_id", "=", "".$hospital_id.""]);
-            $pageCondition['hospital'] = $hospital_id;
-        }
-
-        if($department) {
-            array_push($where['c'],["c.department_id", "=", "".$department.""]);
-            $pageCondition['department'] = $department;
-        } elseif ($depart_ids) {
-            $departCondition = $depart_ids;
-        }
-
-        if($group_id) {
-            array_push($where['c'],["c.id", "=", "".$group_id.""]);
-            $pageCondition['group_id'] = $group_id;
-        }
-
-        return ['where' => $where, 'pageWhere' => $pageCondition, 'departCondition' => $departCondition];
-    }
 
     /**
      * Notes: 科室随访次数、随访人数统计
@@ -514,24 +263,23 @@ class RecordController extends BackendController
      * @param $hosdepart
      * @param $depart_ids
      */
-    protected function getDepartTotal($hosdepart = [],$depart_ids = [],$where = []) {
+    protected function getDepartTotal($hosdepart = [],$depart_ids = [],$request) {
         if($hosdepart && $depart_ids) {
             $depart_ids = array_values($depart_ids);
-            // 统计总人数
-            $totalOne = $this->PatientPlanLogic->getDepartTotalNum($depart_ids,1,$where);
-            // 统计总次数
-            $totalTwo = $this->PatientPlanLogic->getDepartTotalNum($depart_ids,2,$where);
+            // 统计总人数、统计总次数
+            list($totalOne,$totalTwo) = $this->PatientPlanLogic->getDepartTotalNum($depart_ids,$request);
+
             $totalOnes= [];
             $totalTwos= [];
             if($totalOne) {
                 foreach($totalOne as $k=>$v) {
-                    $totalOnes[$v->department_id][] = $v->patient_id;
+                    $totalOnes[$v][] = $k;
                 }
             }
 
             if($totalTwo) {
                 foreach($totalTwo as $k=>$v) {
-                    $totalTwos[$v->department_id][] = $v->id;
+                    $totalTwos[$v][] = $k;
                 }
             }
 
@@ -549,42 +297,4 @@ class RecordController extends BackendController
         return $hosdepart;
     }
 
-    /**
-     * Notes:获取登录者的科室信息
-     * User: logic
-     * DateTime: 2021/7/28 下午3:05
-     * @param $hosDepSfz
-     */
-    protected function getUserDepartMentData($hosDepSfz = [])
-    {
-        $data = $this->PatientPlanLogic->getUserDepartment($this->admin_user->role_id,$this->admin_user->user_number);
-        $department_ids = [];
-        $depart_ids     = [];
-        $newHosDepSfz   = [];
-
-        //$department_ids['2030101'] = '2030101';
-        if($this->admin_user->role_id != 1) {
-            if($data) {
-                foreach($data as $k => $v) {
-                    $department_ids[$v->department_id]  = $v->department_id;
-                    $depart_ids[]                       = $v->department_id;
-                }
-            }
-
-            $newHosDepSfz[$this->admin_user->hospital_id] = $hosDepSfz[$this->admin_user->hospital_id];
-            $hosDepSfz = $newHosDepSfz;
-
-            foreach($hosDepSfz as $k => $v) {
-                if(isset($hosDepSfz[$this->admin_user->hospital_id])) {
-                    foreach($v['child'] as $key => $val) {
-                        if(!isset($department_ids[$key])) {
-                            unset($hosDepSfz[$k]['child'][$key]);
-                        }
-                    }
-                }
-            }
-        }
-
-        return ['hosDepSfz' => $hosDepSfz, 'depart_ids' => $depart_ids, 'hospital_ids' => $this->admin_user->hospital_id];
-    }
 }

@@ -110,7 +110,7 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getMedicalList($request,$hospital_id = '', $department_id = '')
+    public function getMedicalList($request,$hospital_id = [], $department_id = [])
     {
         $followup_group_id = $request->input('followup_group_id');
         $patient_group_id = $request->input('patient_group_id');

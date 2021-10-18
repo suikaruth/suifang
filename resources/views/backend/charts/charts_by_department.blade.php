@@ -14,14 +14,7 @@
                         <select name="hospital_id" id="hospital_id" class="form-control" data-msg="请选择医院">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
-                                @if($hospital_id)
-                                    @if (in_array($hospital['id'],explode(',',$hospital_id)))
-                                        <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                    @endif
-                                @else
-                                    <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endif
-
+                                <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
                             @endforeach
                         </select>
                     </div>

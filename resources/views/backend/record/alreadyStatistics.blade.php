@@ -31,13 +31,23 @@
                         <input type="text" style="width: 200px" readonly name="start_time" id="start_time" class="form-control" value="{{$get['start_time']}}" autocomplete="off" />
                     </div>
                     <div class="input-group">
-                        <select name="hospital" id="hospital" class="form-control select2" onchange="getChangeData('hospital',$(this));" data-msg="请选择医院">
-                            <option value="">医院</option>
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}"
+                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
                         </select>
                     </div>
-                    <div class="input-group mleft5">
-                        <select name="department" id="department" class="form-control select2" onchange="getChangeData('department',$(this));" data-msg="请选择科室">
-                            <option value="">科室</option>
+                    <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
+                                @foreach($deps as $dep)
+                                    <option value="{{$dep['depart_id']}}"
+                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="input-group">
@@ -96,16 +106,11 @@
                 <div id="followup_charts" class="biaogetuxing" style="width: 100%;height:400px;display: none;"></div>
         </div>
     </div>
+    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
 
         //时间组
         var myDate = '', YEARS = '', MONTHS = '', DAYS = '', HOURS = '', MINUTES = '';
-
-        //住院、科室、随访组
-        var hospital_id = "{{$hospital_id}}", department_id = "{{$get['department']}}";
-
-        //数据集合
-        var setHosDepSfzData = {};
 
         //其他组
         var start_time = '', username = '', status = '', followup_mode = '';
@@ -118,13 +123,6 @@
             HOURS   = myDate.getHours();        //获取当前小时数(0-23)
             MINUTES = myDate.getMinutes();      //获取当前分钟数(0-59)
 
-            // 联动组装
-            var setHosDepSfz = '{!!json_encode($setHosDepSfz)!!}';
-
-            if(setHosDepSfz){
-                setHosDepSfzData = eval('(' + setHosDepSfz + ')');
-                eachChangeData('hospital',setHosDepSfzData);
-            }
 
             $('#start_time').daterangepicker({
                 //设置是否显示事件
@@ -164,20 +162,6 @@
                 timeRangeChange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]
             });
 
-            //医院、科室、随访组 默认联动
-            if(hospital_id){
-                // 默认医院
-                $('#hospital').find('option[value='+hospital_id+']').prop("selected",true);
-                $('#hospital').find('option[value='+hospital_id+']').trigger('change');
-            }
-
-            if(department_id){
-                // 默认科室
-                $('#department').find('option[value='+department_id+']').prop("selected",true);
-                $('#department').find('option[value='+department_id+']').trigger('change');
-            }
-
-            $("#hospital,#department").select2();
 
             /**
              * @author:logic
@@ -193,52 +177,6 @@
                  }
             });
         });
-
-        /**
-         * @author:logic
-         * @desc:医院、科室、随访组 onchange 事件
-         * @param type
-         * @param obj
-         * */
-        function getChangeData(type,obj){
-            var DATAOBJ = {};
-            if(type == 'hospital'){
-                hospital_id = obj.find('option:selected').val();
-                if(hospital_id){
-                    if(typeof(setHosDepSfzData[hospital_id]['child']) == "object" && !setHosDepSfzData[hospital_id]['child'].length){
-                        DATAOBJ = setHosDepSfzData[hospital_id]['child'];
-                    }
-                    eachChangeData('department',DATAOBJ);
-                    //重置随访组
-                    $('.newaddgroup').remove();
-                }
-            } else if (type == 'department'){
-                department_id = obj.find('option:selected').val();
-                if(hospital_id && department_id){
-                    if(typeof(setHosDepSfzData[hospital_id]['child'][department_id]['child']) == "object" && !setHosDepSfzData[hospital_id]['child'][department_id]['child'].length){
-                        DATAOBJ = setHosDepSfzData[hospital_id]['child'][department_id]['child'];
-                    }
-                    eachChangeData('group',DATAOBJ);
-                }
-            }
-        }
-
-        /**
-         * @author:logic
-         * @desc:遍历数据
-         * @param typeID
-         * @param data
-         */
-        function eachChangeData(typeID,data) {
-            var yiyuan_html = '';
-            yiyuan_html += '<option value="">'+$('#'+typeID).find('option').eq(0).text()+'</option>';
-            $.each(data,function(i,item){
-                if(item.name){
-                    yiyuan_html += '<option value='+i+' class="newadd'+typeID+'">'+item.name+'</option>';
-                }
-            });
-            $('#'+typeID).empty().append(yiyuan_html);
-        }
 
         function getDaterange(num) {
             return [moment().subtract(num, 'month'), moment()];
@@ -348,7 +286,7 @@
                 shade: 0.2,
                 maxmin: true, //开启最大化最小化按钮
                 area: ['1024px', '500px'],
-                content: '/followup/record/totalPatientList?type='+type+'&hospital='+hospital_id+'&department='+department_id+'&start_time='+start_time
+                content: '/followup/record/totalPatientList?type='+type+'&hospital_id='+hospital_id+'&department_id='+department_id+'&start_time='+start_time
             });
         }
     </script>
