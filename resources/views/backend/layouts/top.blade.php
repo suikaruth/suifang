@@ -48,7 +48,7 @@
     <script src="{{ URL::asset('/followup/ext/nice-validator/dist/jquery.validator.js?local=zh-CN')}}"></script>
     <!-- select2 -->
 {!! Html::style('/followup/ext/select2/dist/css/select2.min.css') !!}
-{!! Html::script('/followup/ext/select2/dist/js/select2.min.js',['type'=>'text/javascript']) !!}
+{!! Html::script('/followup/ext/select2/dist/js/select2.full.min.js',['type'=>'text/javascript']) !!}
     <!-- jcp打印 -->
     <script src="{{ URL::asset('/followup/js/jcp.js')}}" type="text/javascript"></script>
 <!-- ueditor -->
