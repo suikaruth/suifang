@@ -29,7 +29,7 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
-                    @if($admin_id == 1)
+                   {{-- @if($admin_id == 1)
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
@@ -52,7 +52,7 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
+                    </div>--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题型分类：</label>
@@ -65,15 +65,24 @@
                         </div>
                     </div>
                     <div class="col-md-10">
+                        {{--<div class="form-group">
+                            <label>诊断：</label>
+                            <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
+                            </select>
+                        </div>--}}
                         <div class="form-group">
                             <label>诊断：</label>
                             <select name="disease_id[]" id="disease_id" multiple class="form-control" data-rule="required">
+                                <option value="">请选择诊断</option>
+                                @foreach($disease_list as $key => $type)
+                                    <option value="{{$key}}" @if($get['disease_id'] == $key) selected @endif>{{$type['dict_name']}}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
                     <script type="text/javascript">
-                        $("#hospital_id").select2();
-                        $("#department_id").select2();
+                        /*$("#hospital_id").select2();
+                        $("#department_id").select2();*/
                         $("#disease_id").select2();
                     </script>
                     <div class="col-md-10">
@@ -97,7 +106,7 @@
     </form>
 
     <script>
-        $("#hospital_id").change(function() {
+        /*$("#hospital_id").change(function() {
             var hospital_id = $("#hospital_id").val();
             $.ajax({
                 type:"get",
@@ -142,7 +151,7 @@
                     }
                 }
             })
-        })
+        })*/
         $(".del").click(function(){
             $(this).parent().parent().remove();
         });

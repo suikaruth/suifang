@@ -182,14 +182,14 @@ class QuestionController extends BackendController
 
     public function getDisease(Request $request)
     {
-        $hospital_id = $request->input('hospital_id');
-        $department_id = $request->input('department_id');
+        //$hospital_id = $request->input('hospital_id');
+        //$department_id = $request->input('department_id');
         $keyword = $request->input('keyword');
         $page = $request->input('page');
         $pageSize = 15;
         $dictModel = new Dict();
-        $where['hospital_id']=$hospital_id;
-        $where['depart_id']=$department_id;
+        //$where['hospital_id']=$hospital_id;
+        //$where['depart_id']=$department_id;
         if($keyword)
             $where[]=['dict_name','like',"%{$keyword}%"];
         $where['dict_type']=1;

@@ -76,7 +76,7 @@
                         </div>
                     </div>
 {{--                    @if($admin_id == 1)--}}
-                    <div class="col-md-10">
+                    {{-- <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
                             <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
@@ -86,11 +86,11 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
+                    </div>--}}
 {{--                    @else--}}
 {{--                        <input type="hidden" name="hospital_id" value="{{$hospital_id}}"/>--}}
 {{--                    @endif--}}
-                    <div class="col-md-10">
+                    {{--<div class="col-md-10">
                         <div class="form-group">
                             <label>科室：</label>
                             <select name="department_id" id="department_id" class="form-control" data-rule="required">
@@ -100,7 +100,7 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
+                    </div>--}}
                     {{--<div class="col-md-10">
                         <div class="form-group">
                             <label>随访组：</label>
@@ -111,9 +111,9 @@
                     </div>--}}
                 </div>
                 <script type="text/javascript">
-                    $("#hospital_id").select2();
+                    /*$("#hospital_id").select2();
                     $("#department_id").select2();
-                    $("#followup_group_id").select2();
+                    $("#followup_group_id").select2();*/
                 </script>
                 <div class="form-title">
                     <span style="font-size: 20px">表单详情</span>
@@ -193,7 +193,7 @@
         </form>
     </div>
     <script>
-        getFollowupgroup($("#department_id").val());
+        /*getFollowupgroup($("#department_id").val());
         $("#hospital_id").change(function() {
             var hospital_id = $("#hospital_id").val();
             $("#question").find(".question").remove();
@@ -257,7 +257,7 @@
             if(id)
                 $("#followup_group_id").select2('val',id)
         }
-        $("#followup_group_id").val("{{$info['followup_group_id']}}").trigger('change')
+        $("#followup_group_id").val("{{$info['followup_group_id']}}").trigger('change')*/
         var question = document.getElementById('question');
         var sortable = Sortable.create(question,{
             onEnd: function (/**Event*/evt) {
@@ -282,216 +282,204 @@
         });
 
         $('.add').click(function () {
-            var hospital_id = $("#hospital_id").val();
-            var department_id = $("#department_id").val();
-            if (hospital_id=='' || hospital_id==undefined){
-                layer.msg('请选择所属医院');
-            }else if (department_id=='' || department_id==undefined){
-                layer.msg('请选择科室');
-            }else {
-                var question_ids = $('#question_ids').val();
-                layer.open({
-                    type: 2,
-                    title: '新增问题',
-                    shadeClose: false,
-                    shade: 0.3,
-                    area: ['60%', '60%'],
-                    btn: ['确定', '关闭'],
-                    content: '/followup/followup/question_select?question_ids=' + question_ids +'&hospital_id='+hospital_id+'&department_id='+department_id,
-                    yes: function (index, layero) {
-                        var iframeWin = window[layero.find('iframe')[0]['name']];
-                        var ids = iframeWin.getIds();
-                        for (var item in ids) {
-                            var val = JSON.parse(ids[item]);
-                            if (val['type'] == 3) {
-                                var html = '<div class="form-group question">\n' +
-                                    '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                    '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
-                                    '<label class="input-group">' + val['question'] + '：</label>\n' +
-                                    '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
-                                    '<div class="input-group">\n' +
-                                    '<input type="text" class="form-control" value="" disabled>\n' +
-                                    '</div>\n' +
+           
+            var question_ids = $('#question_ids').val();
+            layer.open({
+                type: 2,
+                title: '新增问题',
+                shadeClose: false,
+                shade: 0.3,
+                area: ['60%', '60%'],
+                btn: ['确定', '关闭'],
+                content: '/followup/followup/question_select?question_ids=' + question_ids ,
+                yes: function (index, layero) {
+                    var iframeWin = window[layero.find('iframe')[0]['name']];
+                    var ids = iframeWin.getIds();
+                    for (var item in ids) {
+                        var val = JSON.parse(ids[item]);
+                        if (val['type'] == 3) {
+                            var html = '<div class="form-group question">\n' +
+                                '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
+                                '<label class="input-group">' + val['question'] + '：</label>\n' +
+                                '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                                '<div class="input-group">\n' +
+                                '<input type="text" class="form-control" value="" disabled>\n' +
+                                '</div>\n' +
+                                '</div>';
+                        } else if (val['type'] == 1) {
+                            var html = '<div class="form-group question" >\n' +
+                                '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
+                                '<label class="input-group">' + val['question'] + '：</label>\n' +
+                                '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
+                            for (var value_item in val['value']) {
+                                var radio_html = '<div class="input-group">\n' +
+                                    '<input type="radio" name="' + val['id'] + '" disabled><span>' + val['value'][value_item] + '</span>\n' +
                                     '</div>';
-                            } else if (val['type'] == 1) {
-                                var html = '<div class="form-group question" >\n' +
-                                    '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                    '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
-                                    '<label class="input-group">' + val['question'] + '：</label>\n' +
-                                    '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
-                                for (var value_item in val['value']) {
-                                    var radio_html = '<div class="input-group">\n' +
-                                        '<input type="radio" name="' + val['id'] + '" disabled><span>' + val['value'][value_item] + '</span>\n' +
-                                        '</div>';
-                                    html = html + radio_html;
-                                    radio_html = null;
-                                }
-                                html = html + '</div>';
-                            } else if (val['type'] == 2) {
-                                var html = '<div class="form-group question" >\n' +
-                                    '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                    '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
-                                    '<label class="input-group">' + val['question'] + '：</label>\n' +
-                                    '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
-                                for (var checkbox_html in val['value']) {
-                                    var checkbox_html = '<div class="input-group">\n' +
-                                        '<input type="checkbox" name="' + val['id'] + '" disabled><span>' + val['value'][checkbox_html] + '</span>\n' +
-                                        '</div>';
-                                    html = html + checkbox_html;
-                                    checkbox_html = null;
-                                }
-                                html = html + '</div>';
-                            }else if (val['type'] == 4) {
-                                var html = '<div class="form-group question">\n' +
-                                    '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                    '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
-                                    '<label class="input-group">' + val['question'] + '：</label>\n' +
-                                    '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
-                                    '<div class="input-group">\n' +
-                                    '<textarea class="form-control" value="" disabled></textarea>\n' +
-                                    '</div>\n' +
-                                    '</div>';
+                                html = html + radio_html;
+                                radio_html = null;
                             }
-                            $("#question").append(html).find(".del").click(function () {
-                                var question_ids = $('#question_ids').val();
-                                var question_id = $(this).parent().find("input[name='question_id[]']").attr('value');
-                                var question_ids_array = question_ids.split(",");
-                                for (var item in question_ids_array) {
-                                    if (question_ids_array[item] == question_id) {
-                                        question_ids_array.splice(item, 1);
-                                        break;
-                                    }
-                                }
-                                question_ids = question_ids_array.join(",");
-                                $('#question_ids').attr('value', question_ids);
-                                $(this).parent().remove();
-                            });
-                            var question_ids = $('#question_ids').val();
-                            var question_ids_array = question_ids.split(",");
-                            question_ids_array.push(val['id']);
-                            $('#question_ids').attr('value', question_ids_array.join(","));
-                            html = null;
+                            html = html + '</div>';
+                        } else if (val['type'] == 2) {
+                            var html = '<div class="form-group question" >\n' +
+                                '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
+                                '<label class="input-group">' + val['question'] + '：</label>\n' +
+                                '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
+                            for (var checkbox_html in val['value']) {
+                                var checkbox_html = '<div class="input-group">\n' +
+                                    '<input type="checkbox" name="' + val['id'] + '" disabled><span>' + val['value'][checkbox_html] + '</span>\n' +
+                                    '</div>';
+                                html = html + checkbox_html;
+                                checkbox_html = null;
+                            }
+                            html = html + '</div>';
+                        }else if (val['type'] == 4) {
+                            var html = '<div class="form-group question">\n' +
+                                '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                '<input type="text" style="display: none" hidden name="question_id[]" value="' + val['id'] + '">\n' +
+                                '<label class="input-group">' + val['question'] + '：</label>\n' +
+                                '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                                '<div class="input-group">\n' +
+                                '<textarea class="form-control" value="" disabled></textarea>\n' +
+                                '</div>\n' +
+                                '</div>';
                         }
-                        $('.question').each(function (index) {
-                            $(this).find("input[name='sort[]']").attr('value', index)
+                        $("#question").append(html).find(".del").click(function () {
+                            var question_ids = $('#question_ids').val();
+                            var question_id = $(this).parent().find("input[name='question_id[]']").attr('value');
+                            var question_ids_array = question_ids.split(",");
+                            for (var item in question_ids_array) {
+                                if (question_ids_array[item] == question_id) {
+                                    question_ids_array.splice(item, 1);
+                                    break;
+                                }
+                            }
+                            question_ids = question_ids_array.join(",");
+                            $('#question_ids').attr('value', question_ids);
+                            $(this).parent().remove();
                         });
-
-                        layer.closeAll();
+                        var question_ids = $('#question_ids').val();
+                        var question_ids_array = question_ids.split(",");
+                        question_ids_array.push(val['id']);
+                        $('#question_ids').attr('value', question_ids_array.join(","));
+                        html = null;
                     }
-                });
-            }
+                    $('.question').each(function (index) {
+                        $(this).find("input[name='sort[]']").attr('value', index)
+                    });
+
+                    layer.closeAll();
+                }
+            });
+            
         });
 
         $('.add_new').click(function () {
-            var hospital_id = $("#hospital_id").val();
-            if (hospital_id=='' || hospital_id==undefined){
-                layer.msg('请选择所属医院');
-            }else {
-                layer.open({
-                    type: 2,
-                    title: '新增问题',
-                    shadeClose: false,
-                    shade: 0.3,
-                    area: ['60%', '60%'],
-                    btn: ['确定', '关闭'],
-                    content: '/followup/followup/add_question?hospital_id='+hospital_id,
-                    yes: function (index, layero) {
-                        var iframeWin = window[layero.find('iframe')[0]['name']];
-                        var data = iframeWin.getData();
-                        if (data['department_id'] == null || data['department_id'] == ''){
-                            parent.layer.msg('请选择科室');return;
-                        }
-                        if (data['type'] == null || data['type'] == ''){
-                            parent.layer.msg('请选择题型');return;
-                        }
-                        if (!data['question'] && !data['question1']){
-                            parent.layer.msg('请输入题目');return;
-                        }
-                        $.ajax({
-                            url: "/followup/question/edit",
-                            type: "post",
-                            data: {hospital_id:hospital_id,disease_id:data['disease_id'],question:data['question'],question1:data['question1'],department_id:data['department_id'],type:data['type'],value:data['value'],},
-                            success: function (return_data) {
-                                if (return_data['code']==200){
-                                    if (data['type'] == 3) {
-                                        var html = '<div class="form-group question">\n' +
-                                            '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                            '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
-                                            '<label class="input-group">' + data['question'] + '：</label>\n' +
-                                            '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
-                                            '<div class="input-group">\n' +
-                                            '<input type="text" class="form-control" value="" disabled>\n' +
-                                            '</div>\n' +
-                                            '</div>';
-                                    } else if (data['type'] == 1) {
-                                        var html = '<div class="form-group question" >\n' +
-                                            '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                            '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
-                                            '<label class="input-group">' + data['question'] + '：</label>\n' +
-                                            '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
-                                        for (var value_item in data['value']) {
-                                            var radio_html = '<div class="input-group">\n' +
-                                                '<input type="radio" name="' + return_data['id'] + '" disabled><span>' + data['value'][value_item] + '</span>\n' +
-                                                '</div>';
-                                            html = html + radio_html;
-                                            radio_html = null;
-                                        }
-                                        html = html + '</div>';
-                                    } else if (data['type'] == 2) {
-                                        var html = '<div class="form-group question" >\n' +
-                                            '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                            '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
-                                            '<label class="input-group">' + data['question'] + '：</label>\n' +
-                                            '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
-                                        for (var checkbox_html in data['value']) {
-                                            var checkbox_html = '<div class="input-group">\n' +
-                                                '<input type="checkbox" name="' + return_data['id'] + '" disabled><span>' + data['value'][checkbox_html] + '</span>\n' +
-                                                '</div>';
-                                            html = html + checkbox_html;
-                                            checkbox_html = null;
-                                        }
-                                        html = html + '</div>';
-                                    }else if (data['type'] == 4) {
-                                        var html = '<div class="form-group question">\n' +
-                                            '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
-                                            '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
-                                            '<label class="input-group">' + data['question1'] + '：</label>\n' +
-                                            '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
-                                            '<div class="input-group">\n' +
-                                            '<textarea class="form-control" value="" disabled></textarea>\n' +
-                                            '</div>\n' +
-                                            '</div>';
-                                    }
-                                    $("#question").append(html).find(".del").click(function () {
-                                        var question_ids = $('#question_ids').val();
-                                        var question_id = $(this).parent().find("input[name='question_id[]']").attr('value');
-                                        var question_ids_array = question_ids.split(",");
-                                        for (var item in question_ids_array) {
-                                            if (question_ids_array[item] == question_id) {
-                                                question_ids_array.splice(item, 1);
-                                                break;
-                                            }
-                                        }
-                                        question_ids = question_ids_array.join(",");
-                                        $('#question_ids').attr('value', question_ids);
-                                        $(this).parent().remove();
-                                    });
-                                    var question_ids = $('#question_ids').val();
-                                    var question_ids_array = question_ids.split(",");
-                                    question_ids_array.push(return_data['id']);
-                                    $('#question_ids').attr('value', question_ids_array.join(","));
-                                    $('.question').each(function (index) {
-                                        $(this).find("input[name='sort[]']").attr('value', index)
-                                    });
-                                    parent.layer.closeAll();
-                                }else {
-                                    parent.layer.msg(return_data['msg']);
-                                }
-                            }
-                        });
+         
+            layer.open({
+                type: 2,
+                title: '新增问题',
+                shadeClose: false,
+                shade: 0.3,
+                area: ['60%', '60%'],
+                btn: ['确定', '关闭'],
+                content: '/followup/followup/add_question',
+                yes: function (index, layero) {
+                    var iframeWin = window[layero.find('iframe')[0]['name']];
+                    var data = iframeWin.getData();                    
+                    if (data['type'] == null || data['type'] == ''){
+                        parent.layer.msg('请选择题型');return;
                     }
-                });
-            }
+                    if (!data['question'] && !data['question1']){
+                        parent.layer.msg('请输入题目');return;
+                    }
+                    $.ajax({
+                        url: "/followup/question/edit",
+                        type: "post",
+                        data: {disease_id:data['disease_id'],question:data['question'],question1:data['question1'],type:data['type'],value:data['value'],},
+                        success: function (return_data) {
+                            if (return_data['code']==200){
+                                if (data['type'] == 3) {
+                                    var html = '<div class="form-group question">\n' +
+                                        '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                        '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
+                                        '<label class="input-group">' + data['question'] + '：</label>\n' +
+                                        '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                                        '<div class="input-group">\n' +
+                                        '<input type="text" class="form-control" value="" disabled>\n' +
+                                        '</div>\n' +
+                                        '</div>';
+                                } else if (data['type'] == 1) {
+                                    var html = '<div class="form-group question" >\n' +
+                                        '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                        '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
+                                        '<label class="input-group">' + data['question'] + '：</label>\n' +
+                                        '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
+                                    for (var value_item in data['value']) {
+                                        var radio_html = '<div class="input-group">\n' +
+                                            '<input type="radio" name="' + return_data['id'] + '" disabled><span>' + data['value'][value_item] + '</span>\n' +
+                                            '</div>';
+                                        html = html + radio_html;
+                                        radio_html = null;
+                                    }
+                                    html = html + '</div>';
+                                } else if (data['type'] == 2) {
+                                    var html = '<div class="form-group question" >\n' +
+                                        '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                        '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
+                                        '<label class="input-group">' + data['question'] + '：</label>\n' +
+                                        '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n';
+                                    for (var checkbox_html in data['value']) {
+                                        var checkbox_html = '<div class="input-group">\n' +
+                                            '<input type="checkbox" name="' + return_data['id'] + '" disabled><span>' + data['value'][checkbox_html] + '</span>\n' +
+                                            '</div>';
+                                        html = html + checkbox_html;
+                                        checkbox_html = null;
+                                    }
+                                    html = html + '</div>';
+                                }else if (data['type'] == 4) {
+                                    var html = '<div class="form-group question">\n' +
+                                        '<input type="text" style="display: none" hidden name="sort[]" value="">\n' +
+                                        '<input type="text" style="display: none" hidden name="question_id[]" value="' + return_data['id'] + '">\n' +
+                                        '<label class="input-group">' + data['question1'] + '：</label>\n' +
+                                        '<a class="btn btn-sm del" style="margin-left: 20px;"><i class="fa fa-trash-o"></i> 删 除</a>\n' +
+                                        '<div class="input-group">\n' +
+                                        '<textarea class="form-control" value="" disabled></textarea>\n' +
+                                        '</div>\n' +
+                                        '</div>';
+                                }
+                                $("#question").append(html).find(".del").click(function () {
+                                    var question_ids = $('#question_ids').val();
+                                    var question_id = $(this).parent().find("input[name='question_id[]']").attr('value');
+                                    var question_ids_array = question_ids.split(",");
+                                    for (var item in question_ids_array) {
+                                        if (question_ids_array[item] == question_id) {
+                                            question_ids_array.splice(item, 1);
+                                            break;
+                                        }
+                                    }
+                                    question_ids = question_ids_array.join(",");
+                                    $('#question_ids').attr('value', question_ids);
+                                    $(this).parent().remove();
+                                });
+                                var question_ids = $('#question_ids').val();
+                                var question_ids_array = question_ids.split(",");
+                                question_ids_array.push(return_data['id']);
+                                $('#question_ids').attr('value', question_ids_array.join(","));
+                                $('.question').each(function (index) {
+                                    $(this).find("input[name='sort[]']").attr('value', index)
+                                });
+                                parent.layer.closeAll();
+                            }else {
+                                parent.layer.msg(return_data['msg']);
+                            }
+                        }
+                    });
+                }
+            });
+            
         });
     </script>
 @endsection
