@@ -75,7 +75,7 @@ class BackendController extends Controller
                 ->when($group_depars && $group_depars->isNotEmpty(), function ($query) use ($group_depars) {
                     return $query->whereIn('id', $group_depars->pluck('hospital_id')->toArray());
                 })
-                ->when($group_depars->isEmpty(), function ($query){
+                ->when(is_null($group_depars) || $group_depars->isEmpty(), function ($query){
                     return $query->whereIn('id', []);
                 })
                 ->get();
