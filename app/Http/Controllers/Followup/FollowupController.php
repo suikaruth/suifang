@@ -93,7 +93,7 @@ class FollowupController extends BackendController
             $info = [];
         }
         $this->getDeps();
-        $this->getfollowupgroup();
+        //$this->getfollowupgroup();
         $this->assign('info',$info);
         $this->assign('followup_id',$followup_id);
         $list->appends($_GET);
