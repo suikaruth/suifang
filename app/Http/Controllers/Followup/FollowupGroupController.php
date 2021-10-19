@@ -29,11 +29,11 @@ class FollowupGroupController extends BackendController
     public function index(Request $request)
     {
         $where = [];
-        if ($this->admin_id != 1){
+        /*if ($this->admin_id != 1){
             $where['hospital_id'] = $this->hospital_id;
         }elseif($request->input('hospital_id')){
             $where['hospital_id'] = $request->input('hospital_id');
-        }
+        }*/
         $name = $request->input('name');
         $department_id = $request->input('department_id');
         if ($name){
