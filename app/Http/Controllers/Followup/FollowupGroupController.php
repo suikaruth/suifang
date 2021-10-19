@@ -35,16 +35,16 @@ class FollowupGroupController extends BackendController
             $where['hospital_id'] = $request->input('hospital_id');
         }*/
         $name = $request->input('name');
-        $department_id = $request->input('department_id');
+        //$department_id = $request->input('department_id');
         if ($name){
             $where[] = ['name','like','%'.$name.'%'];
         }
-        if ($department_id){
+        /*if ($department_id){
             $where['department_id'] = $department_id;
         }else{
             if($this->department_id)
                 $where['department_id'] = $this->department_id;
-        }
+        }*/
         $list = $this->logic->getList($where);
         if (count($list) > 0){
             foreach ($list as &$item){
