@@ -12,21 +12,21 @@
                         <span class="input-group-addon">用户名</span>
                         <input class="form-control" name="name" value="{{$get['name']}}">
                     </div>
-                    @if($admin_id == 1)
-                        <div class="input-group">
-                            <select name="hospital_id" id="hospital_id" class="form-control" >
-                                <option value="">请选择医院</option>
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
                     <div class="input-group">
-                        <select name="department_id" id="department_id" class="form-control" >
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}"
+                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
                             <option value="">请选择科室</option>
                             @foreach($deps as $dep)
-                                <option value="{{$dep['depart_id']}}" @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                <option value="{{$dep['depart_id']}}"
+                                        @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -34,8 +34,9 @@
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
-                    <a class="btn" href="{{ url('/followup/user/edit') }}"><i class="fa fa-plus"></i> 新 增</a>
-                    <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>
+                    <a class="btn" href="{{ url('/followup/user/add') }}"><i class="fa fa-plus"></i> 新 增</a>
+                    <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i
+                                class="fa fa-close"></i> 删 除</a>
                 </form>
             </div>
         </div>
@@ -46,12 +47,10 @@
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                     <th>ID</th>
-                    @if($admin_id == 1)
-                        <th>所属医院</th>
-                    @endif
+                    <th>所属医院</th>
+                    <th>科室</th>
                     <th>登录账号</th>
                     <th>姓名</th>
-                    <th>科室</th>
                     <th>状态</th>
                     <th>操作</th>
                 </tr>
@@ -60,20 +59,20 @@
                     <tbody>
                     @foreach($users as $res)
                         <tr>
-                            <td><input type="checkbox" name="ids[]" value="{{$res->id}}" /></td>
+                            <td><input type="checkbox" name="ids[]" value="{{$res->id}}"/></td>
                             <td>{{ $res->id }}</td>
-                            @if($admin_id == 1)
-                                <td>{{ $res->hospital->hospital_name }}</td>
-                            @endif
+                            <td>{{ $res->hospital->hospital_name }}</td>
+                            <td>{{ $res->department->name }}</td>
                             <td>{{ $res->user_number }}</td>
                             <td>{{ $res->realname }}</td>
-                            <td>{{ $res->department->name }}</td>
-                            <td id="td_{{$res->id}}">{{ $res->format_status }}</td>
+
+                            <td id="td_{{$res->id}}">{{ \App\Http\Models\Admin::$mp_status[$res->status] }}</td>
                             <td>
                                 <a href="{{ url('/followup/user/edit',['id'=>$res->id])}}" class="btn">
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
-                                <a id="a_{{$res->id}}" href="javascript:void(0);" class="btn" onclick="changeStatus('{{$res->id}}')">
+                                <a id="a_{{$res->id}}" href="javascript:void(0);" class="btn"
+                                   onclick="changeStatus('{{$res->id}}')">
                                     @if($res->status == 2)
                                         <i class="fa fa-edit"></i> 启用
                                     @else
@@ -81,9 +80,10 @@
                                     @endif
                                 </a>
                                 <a href="{{ url('/followup/user/paswordReset',['id'=>$res->id])}}" class="btn ajax-get">
-                                        <i class="fa fa-key"></i> 密码重置
+                                    <i class="fa fa-key"></i> 密码重置
                                 </a>
-                                <a href="{{url('/followup/user/drop',['id'=>$res->id])}}" class="btn btn-danger confirm ajax-get">
+                                <a href="{{url('/followup/user/drop',['id'=>$res->id])}}"
+                                   class="btn btn-danger confirm ajax-get">
                                     <i class="fa fa-trash-o"></i> 删 除
                                 </a>
                             </td>
@@ -105,18 +105,18 @@
         </div>
         <script type="text/javascript">
             function changeStatus(id) {
-                $.get('/followup/user/changeStatus/'+id,{},function(res){
-                    if (res.code == 100){
+                $.get('/followup/user/changeStatus/' + id, {}, function (res) {
+                    if (res.code == 100) {
                         obalert(res);
                         return false;
                     }
-                    var status = $("#td_"+id).text();
-                    if(status == '禁用'){
-                        $("#td_"+id).text('启用');
-                        $("#a_"+id).html("<i class='fa fa-edit'></i> 禁用");
-                    }else{
-                        $("#td_"+id).text('禁用');
-                        $("#a_"+id).html("<i class='fa fa-edit'></i> 启用");
+                    var status = $("#td_" + id).text();
+                    if (status == '禁用') {
+                        $("#td_" + id).text('启用');
+                        $("#a_" + id).html("<i class='fa fa-edit'></i> 禁用");
+                    } else {
+                        $("#td_" + id).text('禁用');
+                        $("#a_" + id).html("<i class='fa fa-edit'></i> 启用");
                     }
                 })
             }

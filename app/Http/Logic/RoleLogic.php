@@ -18,7 +18,7 @@ class RoleLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where=[],$field=['*'],$orderBy=['created_at'=>'desc'],$limit=20,$groupBy=''){
+    public function getList($where=[],$field=['*'],$orderBy=['id'=>'asc'],$limit=20,$groupBy=''){
         $list = $this->model->pageData($where, $field, $orderBy, $limit, $groupBy);
         return $list;
     }

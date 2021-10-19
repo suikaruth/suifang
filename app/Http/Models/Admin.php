@@ -17,19 +17,21 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
 {
     use Authenticatable, CanResetPassword;
 
+    const STATUS_USE   = 1;
+    const STATUS_DISABLE  = 2;
+
     protected $table = 'admin';
 
     protected $primarykey = 'id';
 
-    public $mp_status = [
-        1 => '启用',
-        2 => '禁用'
+    public static $mp_status = [
+        self::STATUS_USE => '启用',
+        self::STATUS_DISABLE => '禁用'
     ];
 
     protected $fillable = [
         'hospital_id',
         'department_id',
-        'role_id',
         'realname',
         'username',
         'password',
@@ -55,7 +57,7 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
      * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
      */
     public function group(){
-        return $this->belongsToMany(FollowupGroup::class,'zpd_followup_group_admin','admin_id','followup_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
+        return $this->belongsToMany(FollowupGroup::class,'zpd_followup_group_admin','admin_id','followup_group_id');
     }
 
     /**
@@ -63,7 +65,7 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
      * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
      */
     public function role(){
-        return $this->belongsToMany(Role::class,'zpd_admin_role','admin_id','role_id')->withPivot('is_del')->wherePivot('is_del', 0);
+        return $this->belongsToMany(Role::class,'zpd_admin_role','admin_id','role_id');
     }
 
 }

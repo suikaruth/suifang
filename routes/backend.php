@@ -29,11 +29,13 @@ Route::group(['middleware' => ['web']], function () {
 
     /*管理员管理*/
     Route::get('/user/index',['uses' => 'UserController@index',]);
-    Route::any('/user/edit/{id?}',['uses' => 'UserController@edit']);
+    Route::any('/user/add',['uses' => 'UserController@add','as'=>'user.add']);
+    Route::any('/user/edit/{user}',['uses' => 'UserController@edit','as'=>'user.edit']);
     Route::get('/user/drop/{ids}',['uses' => 'UserController@drop']);
     Route::post('/user/batchDrop',['uses' => 'UserController@batchDrop']);
     Route::get('/user/paswordReset/{id}',['uses' => 'UserController@paswordReset']);
     Route::get('/user/changeStatus/{id}',['uses' => 'UserController@changeStatus']);
+    Route::any('/user/checkUsername',['uses' => 'UserController@checkUsername','as'=>'user.checkUsername']);
 
     /*角色管理*/
     Route::get('/role/index',['uses' => 'RoleController@index']);
