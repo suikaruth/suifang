@@ -34,6 +34,7 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
         'department_id',
         'realname',
         'username',
+        'user_number',
         'password',
         'status',
         'is_del'

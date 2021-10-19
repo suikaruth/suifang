@@ -8,7 +8,7 @@
 @endsection
 @section('content')
     <div class="box">
-        <form action="{{ url('/followup/user/edit')}}" method="post" class="form_single">
+        <form action="{{ route('user.edit', ['user' => $user['id']])}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">登录账号</label>
@@ -17,16 +17,15 @@
                                class="form-control"
                                name="user_number"
                                placeholder="登录账号"
-                               @if($user) disabled @endif
-                               value="@if(!empty($user)){{ $user['user_number'] }}@endif"
-                               data-rule="required,length(2~),remote[/followup/user/edit?_token={{csrf_token()}}&id={{$user->id}}&checkUsername=1]"/>
+                               disabled
+                               value="{{ $user['user_number'] }}"/>
                     </div>
                 </div>
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">真实姓名</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="realname"
-                               value="@if(!empty($user)){{ $user['realname'] }}@endif" data-rule="required"  />
+                               value="{{ $user['realname'] }}" data-rule="required"  />
                     </div>
                 </div>
                 <div class="form-group clearfix">
@@ -72,7 +71,7 @@
                         <select name="role_id[]" id="role_id" class="form-control" data-rule="required" data-msg="请选择角色" data-ok="ok" data-target="#role_error" multiple="multiple">
                             <option value="">请选择角色</option>
                             @foreach($roles as $role)
-                                <option value="{{$role['id']}}" @if($user['role_id'] == $role['id']) selected @endif>{{$role['name']}}</option>
+                                <option value="{{$role['id']}}" @if($user->role && in_array($role['id'],array_pluck($user->role,'id'))) selected @endif>{{$role['name']}}</option>
                             @endforeach
                         </select>
                     </div>
@@ -82,7 +81,7 @@
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">状态</label>
                     <div class="col-sm-6">
                         <select name="status"  id="status" class="form-control"  @if($user) disabled @endif  data-rule="required" data-msg="请选择状态" data-ok="ok" data-target="#status_error">
-                            @foreach($mp_status as $key=>$status_name)
+                            @foreach(\App\Http\Models\Admin::$mp_status as $key=>$status_name)
                                 <option value="{{$key}}" @if($user['status'] == $key) selected @endif>{{$status_name}}</option>
                             @endforeach
                         </select>
@@ -90,7 +89,6 @@
                     <div id="status_error"></div>
                 </div>
                 <input type="hidden" name="_token" id="_token" value="{{csrf_token()}}" />
-                <input type="hidden" name="id" value="@if(!empty($user)){{ $user['id'] }}@endif">
                 <div class="box-footer">
                     <button type="submit" class="btn ladda-button ajax-post" data-style="slide-up" target-form="form_single">
                         <span class="ladda-label">确 定</span>

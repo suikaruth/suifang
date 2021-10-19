@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
 use App\Http\Models\Admin;
+use App\Http\Models\Department;
+use App\Http\Models\Hospital;
 use Illuminate\Http\Request;
 use App\Http\Logic\AdminLogic;
 
@@ -23,36 +25,15 @@ class UserController extends BackendController
 
     public function index(Request $request)
     {
-        $where = [];
-        $where[] = ['id', '>', 1];
-        if ($this->admin_id != 1) {
-            $where['hospital_id'] = $this->hospital_id;
-        } elseif ($request->input('hospital_id')) {
-            $where['hospital_id'] = $request->input('hospital_id');
-        }
-
-        $name = $request->input('name');
-        $department_id = $request->input('department_id');
-        if ($name) {
-            $where[] = ['username', 'like', "%" . $name . "%"];
-        }
-
-        if ($department_id) {
-            $where[] = ['department_id', '=', $department_id];
-        } else {
-            if ($this->department_id)
-                $where['department_id'] = $this->department_id;
-        }
-
         $users = $this->logic->getList($request);
-        $this->getDeps();
         $users->appends($_GET);
-
-        return admin_view('user.index', compact('users'));
+        $hospitals = $this->getHospitals();
+        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
+        return admin_view('user.index', compact('users','hospitals','deps'));
     }
 
     /**
-     * 编辑、添加
+     * 添加
      */
     public function add(Request $request)
     {
@@ -78,58 +59,37 @@ class UserController extends BackendController
         return admin_view('user.add');
     }
 
-
     /**
-     * 编辑、添加
+     * 编辑
      */
-    public function edit(Request $request, $id = 0)
+    public function edit(Admin $user,Request $request)
     {
         if ($this->isPost()) {
             $post = $request->all();
-
-            dd($post);
-
-            $id = $post['id'];
-            //判断用户名是否存在
-            $adminModel = new Admin();
-            if ($id > 0) {
-                $count = $adminModel->getCount(['user_number' => $post['user_number'], ['id', '<>', $id]]);
-            } else {
-                $count = $adminModel->getCount(['user_number' => $post['user_number']]);
-            }
-            if ($post['checkUsername'] == 1) { //ajax检查用户名
-                if ($count > 0) {
-                    return $this->ajaxReturn(['error' => '用户名已存在']);
-                } else {
-                    return $this->ajaxReturn(['ok' => '检查通过']);
-                }
-            }
-            if ($count > 0) {
-                return $this->ajaxReturn(['code' => 100, 'msg' => '用户名已存在']);
-            }
-            if (intval($id) == 0) {
-                $post['password'] = 'a123456';
-            }
-            if ($this->admin_id != 1) {
-                $post['hospital_id'] = $this->hospital_id;
-            }
-
-            $msg = $this->logic->edit($post);
-            $msg['url'] = '/followup/user/index';
+            $user->update($post);
+            //更新用户关联数据
+            $user->group()->sync($post['followup_group_id']);
+            $user->role()->sync($post['role_id']);
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => [],
+                'url'  => '/followup/user/index',
+                'id'   => $user->id,
+            ];
             return $this->ajaxReturnWithQuery($msg);
         }
-        $info = $this->logic->getInfo($id);
 
         $this->getRoles();
-        $this->assign('mp_status', $this->model->mp_status);
-        $this->getDeps($info->hospital_id);
-        return admin_view('user.edit')->with('user', $info);
+        $hospitals = $this->getHospitals();
+        $deps = $this->getDepartments($user->hospital_id);
+        return admin_view('user.edit',compact('user','hospitals','deps'));
     }
 
     /**
-     * 编辑、添加
+     * 校验用户名
      */
-    public function checkUsername(Request $request, $id = 0)
+    public function checkUsername(Request $request)
     {
         $post = $request->all();
         $id = $post['id'];
@@ -147,7 +107,6 @@ class UserController extends BackendController
             return $this->ajaxReturn(['ok' => '检查通过']);
         }
     }
-
 
     /**
      * 密码重置
@@ -178,5 +137,28 @@ class UserController extends BackendController
         }
         $msg = $this->logic->edit($data);
         return $this->ajaxReturn($msg);
+    }
+
+    /**
+     * 获取所有医院数据
+     * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getHospitals()
+    {
+       return Hospital::where('is_del',0)->get();
+    }
+
+    /**
+     * 获取所有科室数据
+     * @param string $hospital_id
+     * @return array|\Illuminate\Database\Concerns\BuildsQueries[]|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getDepartments($hospital_id = '')
+    {
+        return Department::query()
+            ->when($hospital_id, function ($query) use ($hospital_id){
+                return $query->where('hospital_id', $hospital_id);
+            })
+            ->get();
     }
 }

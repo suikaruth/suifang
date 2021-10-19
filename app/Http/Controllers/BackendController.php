@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Models\Admin;
-use App\Http\Models\Bodysign;
-use App\Http\Models\BodysignDic;
 use App\Http\Models\Department;
 use App\Http\Models\Followup;
 use App\Http\Models\Dict;
@@ -231,43 +229,6 @@ class BackendController extends Controller
         $groups = $patientgroupModel->selectData($where);      
         $this->assign('patientgroup',$groups);
     }
-
-    /**
-     * 获取体征字典
-     */
-    public function getbodysigndic($patient_id ){
-        $where = [];
-        $bodysigndicModel = new BodysignDic();
-//        if($this->admin_id != 1){
-//            $where['hospital_id'] = $this->hospital_id;
-//        }
-        $bodysigndics = $bodysigndicModel->selectData($where);
-
-        $bodysignModel = new Bodysign();
-        $current = $bodysignModel->selectOne(['patient_id'=>$patient_id],['created_at'=>'desc']);
-        $search_day = $current?$current['created_at']:date("Y-m-d");
-
-        $dates = $bodysignModel->selectRaw("FROM_UNIXTIME(created_at,'%Y-%m-%d') as t")
-            ->where($where)
-            ->where('patient_id',$patient_id)
-            ->where('is_del',0)
-            ->orderBy('t','desc')
-            ->groupBy('t')
-            ->get()
-            ->pluck('t')
-            ->toArray();
-        $this->assign('dates',$dates);
-
-        $bodysigns = $bodysignModel->getBodySign($patient_id,$search_day);
-        if ($bodysigns)
-            $bodysigns = array_column($bodysigns,null,'dic_id');
-        foreach ($bodysigndics as &$bodysigndic){
-            $bodysigndic['realdata'] = $bodysigns[$bodysigndic['id']]['value'];
-        }
-        $this->assign('today',$search_day);
-        $this->assign('bodysigndics',$bodysigndics);
-    }
-
 
     /**
      * 软删除

@@ -18,12 +18,17 @@ class FollowupGroupLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where=[],$field=['*'],$orderBy=['created_at'=>'desc'],$limit=20,$groupBy=''){
-        $list = $this->model->pageData($where, $field, $orderBy, $limit, $groupBy);
-        foreach($list as &$item){
+    public function getList($request,$page = 20)
+    {
+        $name = $request->input('name');
+        $list = $this->model
+            ->when($name, function ($query) use ($name) {
+                return $query->where('name', 'like', '%' . $name . '%');
+            })
+            ->paginate($page);
 
-        }
         return $list;
+
     }
 
     public function getGroupByHospital($hospital_id,$department_id=''){

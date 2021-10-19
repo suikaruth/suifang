@@ -152,6 +152,39 @@ class AjaxController extends Controller
     }
 
     /**
+     * 获取医院下的科室
+     * @param Request $request
+     */
+    public function getDepartmentNotGroup(Request $request)
+    {
+        $hospital_id = $request->input('hospital_id');
+
+        $data = [];
+        $departments = Department::query()
+             ->when($hospital_id, function ($query) use ($hospital_id) {
+                 return $query->where('hospital_id', $hospital_id);
+             })
+            ->where('is_del', 0)
+            ->get();
+
+        array_push($data, [
+            'id' => '',
+            'text' => '',
+        ]);
+        if ($departments->isNotEmpty()) {
+            foreach ($departments as $department) {
+                array_push($data, [
+                    'id' => $department['depart_id'],
+                    'text' => $department['name'],
+                ]);
+            }
+        }
+
+        return $this->ajaxReturn($data);
+    }
+
+
+    /**
      * 获取admins
      * @param Request $request
      */

@@ -28,36 +28,8 @@ class FollowupGroupController extends BackendController
      */
     public function index(Request $request)
     {
-        $where = [];
-        /*if ($this->admin_id != 1){
-            $where['hospital_id'] = $this->hospital_id;
-        }elseif($request->input('hospital_id')){
-            $where['hospital_id'] = $request->input('hospital_id');
-        }*/
-        $name = $request->input('name');
-        //$department_id = $request->input('department_id');
-        if ($name){
-            $where[] = ['name','like','%'.$name.'%'];
-        }
-        /*if ($department_id){
-            $where['department_id'] = $department_id;
-        }else{
-            if($this->department_id)
-                $where['department_id'] = $this->department_id;
-        }*/
-        $list = $this->logic->getList($where);
-        if (count($list) > 0){
-            foreach ($list as &$item){
-                //判断是否已增加
-                $followupgroupadminModel = new FollowupGroupAdmin();
-                $followupgroupadmin = $followupgroupadminModel->selectOne(['followup_group_id'=>$item->id,'is_leader'=>1]);
-                if($followupgroupadmin['id'] > 0){
-                    $item['leader_name'] = $followupgroupadmin['admin']['realname'];
-                }
-            }
-        }
-        //获取科室列表
-        $this->getDeps();
+        $list = $this->logic->getList($request);
+        $list->appends($_GET);
         return admin_view('followupgroup.index',compact('list'));
     }
     /**
@@ -259,7 +231,12 @@ class FollowupGroupController extends BackendController
     {
         if ($this->isPost()) {
             currentGroup()->chose($request->id);
-            $msg['url'] = '/followup/medical/record';
+
+            $msg['url'] = $request->current_url;
+            if (str_contains($request->current_url, 'followupgroup/changeFollowupGroup')) {
+                $msg['url'] = '/followup/medical/record';
+            }
+
             return $this->ajaxReturn($msg);
         }
 

@@ -21,9 +21,24 @@ class AdminLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request)
+    public function getList($request,$page = 20)
     {
-        $list = $this->model;
+        $name = $request->input('name');
+        $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
+
+        $list = $this->model->with(['department','hospital'])
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->where('department_id', $department_id);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('realname', 'like', '%' . $name . '%');
+            })
+            ->paginate($page);
+
         return $list;
     }
 

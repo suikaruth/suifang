@@ -1,5 +1,10 @@
 @extends('backend.layouts.admin')
 @section('css')
+    <style>
+        .table tr td {
+            text-align: center;
+        }
+    </style>
 @endsection
 @section('js')
 @endsection
@@ -30,7 +35,6 @@
                             @endforeach
                         </select>
                     </div>
-                    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
@@ -40,9 +44,8 @@
                 </form>
             </div>
         </div>
-        <!-- /.box-header -->
         <div class="box-body">
-            <table class="table table-bordered table-hover">
+            <table class="table table-bordered table-hover text-nowrap">
                 <thead>
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
@@ -65,7 +68,6 @@
                             <td>{{ $res->department->name }}</td>
                             <td>{{ $res->user_number }}</td>
                             <td>{{ $res->realname }}</td>
-
                             <td id="td_{{$res->id}}">{{ \App\Http\Models\Admin::$mp_status[$res->status] }}</td>
                             <td>
                                 <a href="{{ url('/followup/user/edit',['id'=>$res->id])}}" class="btn">
@@ -93,17 +95,47 @@
                 @else
                     <tbody>
                     <tr class="odd">
-                        <td colspan="5" class="text-center" valign="top">无数据</td>
+                        <td colspan="8" class="text-center" valign="top">无数据</td>
                     </tr>
                     </tbody>
                 @endif
             </table>
         </div>
-        <!-- /.box-body -->
         <div class="box-footer clearfix text-center">
             {!! $users->render() !!}
         </div>
         <script type="text/javascript">
+
+            $("#hospital_id").select2();
+            $("#department_id").select2();
+
+            $("#hospital_id").change(function () {
+                var dataList = [];
+                $.ajax({
+                    type: "get",
+                    url: "/followup/ajax/getDepartmentNotGroup",
+                    data: {
+                        hospital_id: $("#hospital_id").val(),
+                    },
+                    dataType: "json",
+                    async: false,
+                    contentType: "application/json",
+                    success: function (data) {
+                        dataList = data;
+                    },
+                    error: function (data) {
+
+                    }
+                });
+                $("#department_id").empty();
+                $("#department_id").select2({
+                    data: dataList,
+                    placeholder: '请选择科室',
+                    language: "zh-CN",
+                    allowClear: true
+                })
+            });
+
             function changeStatus(id) {
                 $.get('/followup/user/changeStatus/' + id, {}, function (res) {
                     if (res.code == 100) {

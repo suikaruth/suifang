@@ -62,7 +62,7 @@ $(function () {
 
     $(document).on('click', '.choose-group', function () {
         var groupid =  $(this).data('group-id');
-        var fdata = 'id='+groupid;
+        var fdata = 'id='+groupid+'&current_url='+ window.location.href;
         $.post('/followup/followupgroup/changeFollowupGroup', fdata,
             function (data) {
                 parent.layer.closeAll();
