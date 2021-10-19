@@ -80,8 +80,8 @@ class AjaxController extends Controller
     {
         $followup_group_id = $request->input('followup_group_id');
 
-        $hospitalList = $patientGroupList = [];      
-        $group = FollowupGroup::query()->with(['departments.hospital','patientGroup'])->where('id',$followup_group_id)->first();       
+        $hospitalList = $patientGroupList = [];
+        $groups = FollowupGroup::query()->with(['departments.hospital', 'patientGroup'])->whereIn('id', $followup_group_id)->get();
         array_push($hospitalList, [
             'id' => '',
             'text' => '',
@@ -90,27 +90,32 @@ class AjaxController extends Controller
             'id' => '',
             'text' => '',
         ]);
-        if($group->departments->isNotEmpty()){
-            foreach ($group->departments as $department) {
-                array_push($hospitalList, [
-                    'id' => $department['hospital']['id'],
-                    'text' => $department['hospital']['hospital_name'],
-                ]);
-            }
-        }
-        if($group->patientGroup->isNotEmpty()){
-            foreach ($group->patientGroup as $patientGroup) {
-                array_push($patientGroupList, [
-                    'id' => $patientGroup['id'],
-                    'text' => $patientGroup['name'],
-                ]);
+        if ($groups && $groups->isNotEmpty()) {
+            foreach ($groups as $k => $group) {
+                if ($group->patientGroup->isNotEmpty()) {
+                    foreach ($group->departments as $department) {
+                        array_push($hospitalList, [
+                            'id' => $department['hospital']['id'],
+                            'text' => $department['hospital']['hospital_name'],
+                        ]);
+                    }
+                }
+                if ($group->patientGroup->isNotEmpty()) {
+                    foreach ($group->patientGroup as $patientGroup) {
+                        array_push($patientGroupList, [
+                            'id' => $patientGroup['id'],
+                            'text' => $patientGroup['name'],
+                        ]);
+                    }
+                }
             }
         }
 
-        $hospitalList = array_unique($hospitalList,SORT_REGULAR);
-        $patientGroupList = array_unique($patientGroupList,SORT_REGULAR);
 
-        return $this->ajaxReturn(compact('hospitalList','patientGroupList'));
+        $hospitalList = array_unique($hospitalList, SORT_REGULAR);
+        $patientGroupList = array_unique($patientGroupList, SORT_REGULAR);
+
+        return $this->ajaxReturn(compact('hospitalList', 'patientGroupList'));
     }
 
     /**
@@ -123,10 +128,10 @@ class AjaxController extends Controller
 
         $data = [];
         $group = FollowupGroup::query()->with(['departments' => function ($query) use ($hospital_id) {
-                $query->when($hospital_id, function ($query) use ($hospital_id) {
-                    return $query->where('hospital_id', $hospital_id);
-                });
-            }])
+            $query->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('hospital_id', $hospital_id);
+            });
+        }])
             ->where('id', $this->current_group->id)
             ->first();
 
@@ -134,7 +139,7 @@ class AjaxController extends Controller
             'id' => '',
             'text' => '',
         ]);
-        if($group->departments && $group->departments->isNotEmpty()){
+        if ($group->departments && $group->departments->isNotEmpty()) {
             foreach ($group->departments as $department) {
                 array_push($data, [
                     'id' => $department['depart_id'],
@@ -142,7 +147,7 @@ class AjaxController extends Controller
                 ]);
             }
         }
-        $data = array_unique($data,SORT_REGULAR);
+        $data = array_unique($data, SORT_REGULAR);
         return $this->ajaxReturn($data);
     }
 

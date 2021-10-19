@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Logic\LoginLogic;
 use App\Http\Models\FollowupGroup;
-use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Gregwar\Captcha\CaptchaBuilder;
 use Illuminate\Http\Request;
@@ -49,6 +48,12 @@ class LoginController extends Controller
 
                 $msg['groups'] = $groups;
 
+            }
+
+            //非超级管理员 未绑定随访组 不允许登录
+            if($msg['groups'] == 0 && $this->guard()->user()->id !== 1){
+                $msg['code'] = 100;
+                $msg['msg'] = '您未参与随访组,请联系管理员！';
             }
 
             return $this->ajaxReturn($msg);

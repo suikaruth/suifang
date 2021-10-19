@@ -47,7 +47,8 @@
                             <!-- User image -->
                             <li class="user-header" style="height: 90px">
                                 <p>
-                                    {{$adminInfo['user_number']}}&nbsp;&nbsp;{{$adminInfo['realname']}} | {{$adminInfo['role']['name']}}
+{{--                                    {{$adminInfo['user_number']}}&nbsp;&nbsp;{{$adminInfo['realname']}} | {{$adminInfo['role']['name']}}--}}
+                                    {{$adminInfo['user_number']}}&nbsp;&nbsp;{{$adminInfo['realname']}}
                                     <small>本次登录时间：{{$adminInfo['login_time']}}</small>
                                 </p>
                             </li>

@@ -1,15 +1,23 @@
 <?php
-/**
- * 角色
- * @author: alan
- * @Date: 17/5/2
- */
+
 namespace App\Http\Models;
 
 class Role extends Base {
 
-    protected $table = 'admin_role';
+    protected $table = 'role';
 
     protected $primarykey = 'id';
+
+    public $timestamps = true;
+
+    protected $fillable = [
+        'module',
+        'name',
+        'description',
+        'status',
+        'rules',
+        'is_del',
+    ];
+
 
 }

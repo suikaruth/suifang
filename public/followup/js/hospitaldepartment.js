@@ -2,7 +2,13 @@
  * 随访组、医院、科室、患者分组联动
  */
 $(function () {
-    //$("#followup_group_id").select2();
+
+    if ($("#followup_group_id").length > 0) {
+        $("#followup_group_id").select2({
+            placeholder: "请选择随访组"
+        });
+    }
+
     $("#hospital_id").select2();
     $("#department_id").select2();
     $("#patient_group_id").select2();
