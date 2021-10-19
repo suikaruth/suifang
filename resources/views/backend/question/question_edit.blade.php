@@ -30,7 +30,7 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
-                    @if($admin_id == 1)
+                    {{--@if($admin_id == 1)
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
@@ -58,7 +58,7 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
+                    </div>--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题型分类：</label>
@@ -74,11 +74,11 @@
                         <div class="form-group">
                             <label>诊断：</label>
                             <select name="disease_id[]" id="disease_id" multiple class="form-control">
-                                @if($hospital_id || $info['hospital_id'])
+                                {{--@if($hospital_id || $info['hospital_id'])--}}
                                     @foreach($disease_list as $key => $val)
                                         <option value="{{$key}}">{{$val['dict_name']}}</option>
                                     @endforeach
-                                @endif
+                                {{--@endif--}}
                             </select>
                         </div>
                     </div>
@@ -224,7 +224,7 @@
             $("#xuanjiao-value").val(xuanjiao_con);
         }
 
-        $("#hospital_id").change(function() {
+        /*$("#hospital_id").change(function() {
             var hospital_id = $("#hospital_id").val();
             if (hospital_id=='' || hospital_id == undefined){
                 $("#disease_id").find("option").remove();
@@ -276,7 +276,7 @@
                     }
                 }
             })
-        })
+        })*/
         $(".del").click(function(){
             $(this).parent().parent().remove();
         });

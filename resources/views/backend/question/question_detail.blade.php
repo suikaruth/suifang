@@ -30,7 +30,7 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
-                    @if($admin_id == 1)
+                    {{--@if($admin_id == 1)
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>
@@ -55,7 +55,7 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
+                    </div>--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题型分类：</label>
