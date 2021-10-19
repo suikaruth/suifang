@@ -42,10 +42,6 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
         'remember_token',
     ];
 
-    public function role(){
-        return $this->hasOne(Role::class,'id','role_id')->where('is_del',0);
-    }
-
     public function department(){
         return $this->hasOne(Department::class,'depart_id','department_id')->where('is_del',0);
     }
@@ -56,10 +52,18 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
 
     /**
      * 获取所属随访组数据
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
      */
     public function group(){
         return $this->belongsToMany(FollowupGroup::class,'zpd_followup_group_admin','admin_id','followup_group_id')->withPivot('is_del')->wherePivot('is_del', 0);
+    }
+
+    /**
+     * 获取所属角色数据
+     * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
+     */
+    public function role(){
+        return $this->belongsToMany(Role::class,'zpd_admin_role','admin_id','role_id')->withPivot('is_del')->wherePivot('is_del', 0);
     }
 
 }

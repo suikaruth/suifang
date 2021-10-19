@@ -28,8 +28,12 @@ $(function () {
         // }
 
         function success(data) {
-            console.log(data);
 
+            if (data.code == 100 && data.groups == 0) {
+                toast.error(data.msg);
+                button.stop('.login-submit-button');
+                return false;
+            }
             if(data.code == 200){
                 //add by Hex@20211012 for 登录时选择随访组
                if(data.groups > 1){

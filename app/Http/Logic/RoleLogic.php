@@ -20,9 +20,6 @@ class RoleLogic extends BaseLogic
      */
     public function getList($where=[],$field=['*'],$orderBy=['created_at'=>'desc'],$limit=20,$groupBy=''){
         $list = $this->model->pageData($where, $field, $orderBy, $limit, $groupBy);
-        foreach($list as &$item){
-
-        }
         return $list;
     }
 
