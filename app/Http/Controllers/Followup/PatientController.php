@@ -210,19 +210,27 @@ class PatientController extends BackendController
         //读取该患者所在医院的随访组
         $patientModel = new Patient();
         $info = $patientModel->getInfo($patient_id);
+        
+        /*
         if ($info){
             $where['hospital_id'] = $info['hospital_id'];
         }
-        $department_id = $request->input('department_id');
+        */
+
         if ($name){
             $where[] = ['name','like','%'.$name.'%'];
         }
+
+        /*
+        $department_id = $request->input('department_id');
         if($department_id){
             $where['department_id'] = $department_id;
         }else{
             if($this->department_id)
                 $where['department_id'] = $this->department_id;
         }
+        */
+
         $logic = new FollowupGroupLogic();
         $list = $logic->getList($where,'*',['created_at'=>'desc'],5);
         if (count($list) > 0){

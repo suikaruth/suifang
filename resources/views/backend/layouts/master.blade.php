@@ -38,7 +38,7 @@
     <script src="{{ URL::asset('followup/ext/layer/layer/layer.js')}}" type="text/javascript"></script>
     <!-- select2 -->
     {!! Html::style('followup/ext/select2/dist/css/select2.min.css') !!}
-    {!! Html::script('followup/ext/select2/dist/js/select2.min.js',['type'=>'text/javascript']) !!}
+    {!! Html::script('followup/ext/select2/dist/js/select2.full.min.js',['type'=>'text/javascript']) !!}
 
 
 </head>

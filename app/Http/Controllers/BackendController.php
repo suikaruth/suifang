@@ -190,12 +190,16 @@ class BackendController extends Controller
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
+
+        /*
         if($department_id)
             $where['department_id'] = $department_id;
         else{
             if($this->department_id)
                 $where['department_id'] = $this->department_id;
         }
+        */
+
         //获取所属随访组成员
         $followupgroupModel = new FollowupGroup();
         $groups = $followupgroupModel->selectData($where);
