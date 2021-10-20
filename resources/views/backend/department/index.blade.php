@@ -8,7 +8,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    @if($admin_id == 1)
+                    @if($is_admin)
                         <div class="input-group">
                             <select name="hospital_id" id="hospital_id" class="form-control" >
                                 <option value="">请选择医院</option>
@@ -37,12 +37,12 @@
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                     <th>ID</th>
-                    @if($admin_id == 1)
+                    @if($is_admin)
                         <th>所属医院</th>
                     @endif
                     <th>科室名称</th>
                     <th>科室负责人</th>
-                    @if($admin_id == 1)
+                    @if($is_admin)
                         <th>排序号</th>
                         <th>创建时间</th>
                         <th>操作</th>
@@ -55,12 +55,12 @@
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
                             <td>{{ $item->id }}</td>
-                            @if($admin_id == 1)
+                            @if($is_admin)
                                 <td>{{ $item->hospital->hospital_name }}</td>
                             @endif
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->admin->realname }}</td>
-                            @if($admin_id == 1)
+                            @if($is_admin)
                                 <td>{{ $item->sort }}</td>
                                 <td>{{ $item->created_at }}</td>
                                 <td>

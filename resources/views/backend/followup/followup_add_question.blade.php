@@ -29,7 +29,7 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
-                   {{-- @if($admin_id == 1)
+                   {{-- @if($is_admin)
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>

@@ -123,7 +123,7 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$_GET['name']}}">
                     </div>
-                    {{-- @if($admin_id == 1)
+                    {{-- @if($is_admin)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
@@ -203,7 +203,7 @@
                                     <a href="?plan_id={{$vo['id']}}&status={{$status}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id)class="active"@endif>
                                         <p>{{$vo['name']}}</p>
                                         <!--去除医院、科室和计划绑定关系 delete by xjl @20211012-->
-                                       <!-- @if($admin_id == 1)
+                                       <!-- @if($is_admin)
                                             <p>{{$vo['hospital']['hospital_name']}}</p>
                                         @endif
                                         <p>{{$vo['department']['name']}}</p>-->
@@ -239,7 +239,7 @@
                             <li class="col-md-6">
                                 <label>状态：<span style="color: #303133">@if($info){{\App\Http\Models\Plan::$statusMap[$info['status']]}}@endif</span></label>
                             </li>
-                            <!--@if($admin_id == 1)
+                            <!--@if($is_admin)
                                 <li class="col-md-6">
                                     <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
                                 </li>

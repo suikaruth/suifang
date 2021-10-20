@@ -71,7 +71,7 @@
             <script type="text/javascript">
                 $(".open-dialog").each(function () {
                     $(this).click(function(){
-                        @if($admin_id == 1)
+                        @if($is_admin)
                             var validate = $(this).data('validate');
                             if(validate){
                                 var hospital_id = '{{$get['hospital_id']}}';

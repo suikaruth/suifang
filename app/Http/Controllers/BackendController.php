@@ -37,6 +37,7 @@ class BackendController extends Controller
     protected $current_group;
     protected $group_depars;
     protected $depart_ids;
+    protected $is_admin;
 
     public function __construct()
     {
@@ -51,8 +52,12 @@ class BackendController extends Controller
             $this->http_domain = env('API_URL');
             $this->pageSize = 20;
 
+            $admin_role = $this->admin_user->role->isNotEmpty()?$this->admin_user->role->pluck('name')->toArray():[];
+            $this->is_admin = in_array('超级管理员',$admin_role)?true:false;
+            view()->share('is_admin', $this->is_admin);
+
             //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据；管理员返回所有随访组数据
-            if($this->admin_user->id == 1){
+            if($this->is_admin){
                 $select_group_admin = FollowupGroup::query()->where('is_del',0)->get();
             }else{
                 $select_group_admin = $this->admin_user->group;
@@ -306,6 +311,29 @@ class BackendController extends Controller
 
         $this->assign('plans', $plans);
 
+    }
+
+    /**
+     * 获取所有医院数据
+     * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getHospitals()
+    {
+        return Hospital::where('is_del',0)->get();
+    }
+
+    /**
+     * 获取所有科室数据
+     * @param string $hospital_id
+     * @return array|\Illuminate\Database\Concerns\BuildsQueries[]|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getDepartments($hospital_id = '')
+    {
+        return Department::query()
+            ->when($hospital_id, function ($query) use ($hospital_id){
+                return $query->where('hospital_id', $hospital_id);
+            })
+            ->get();
     }
 
 }

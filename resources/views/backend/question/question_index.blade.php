@@ -21,7 +21,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <!--@if($admin_id == 1)
+                    <!--@if($is_admin)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control">
@@ -64,7 +64,7 @@
                     <th>题目</th>
                     <th>诊断</th>
                     <th>题型分类</th>
-                   <!-- @if($admin_id == 1)
+                   <!-- @if($is_admin)
                         <th>所属医院</th>
                     @endif
                     <th>科室</th>-->
@@ -79,7 +79,7 @@
                             <th>{{$vo['question']}}</th>
                             <th>{{$vo['disease']}}</th>
                             <th>{{$vo['type']}}</th>
-                            <!--@if($admin_id == 1)
+                            <!--@if($is_admin)
                                 <th>{{$vo['hospital']['hospital_name']}}</th>
                             @endif
                             <th>{{$vo['department']['name']}}</th>-->

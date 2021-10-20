@@ -9,7 +9,7 @@
                         <input type="text" class="form-control" name="name" placeholder="科室名称" value="@if(!empty($info)){{ $info->name }}@endif" data-rule="required">
                     </div>
                 </div>
-                @if($admin_id == 1)
+                @if($is_admin)
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属医院</label>
                     <div class="col-sm-6 col-xs-12">

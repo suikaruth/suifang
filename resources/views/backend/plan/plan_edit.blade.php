@@ -37,7 +37,7 @@
                             <input name="name" class="form-control" value="@if($info){{$info['name']}}@endif" data-rule="required">
                         </div>
                     </div>
-                    @if($admin_id == 1)
+                    @if($is_admin)
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">所属医院：</span>

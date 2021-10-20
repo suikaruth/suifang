@@ -51,12 +51,14 @@ Route::group(['middleware' => ['web']], function () {
 
     /*随访组*/
     Route::get('/followupgroup/index',['uses' => 'FollowupGroupController@index']);
-    Route::get('/followupgroup/adminlist',['uses' => 'FollowupGroupController@adminlist']);
-    Route::any('/followupgroup/addadmin/{id?}',['uses' => 'FollowupGroupController@addadmin']);
-    Route::any('/followupgroup/edit/{id?}',['uses' => 'FollowupGroupController@edit']);
+    Route::any('/followupgroup/adminlist/{info}',['uses' => 'FollowupGroupController@adminlist']);
+    Route::any('/followupgroup/addadmin/{info}',['uses' => 'FollowupGroupController@addadmin','as'=>'group.addadmin']);
+    Route::any('/followupgroup/add',['uses' => 'FollowupGroupController@add','as'=>'group.add']);
+    Route::any('/followupgroup/edit/{info}',['uses' => 'FollowupGroupController@edit','as'=>'group.edit']);
     Route::post('/followupgroup/delete',['uses' => 'FollowupGroupController@delete']);
     Route::post('/followupgroup/batchDelete',['uses' => 'FollowupGroupController@batchDelete']);
     Route::any('/followupgroup/changeFollowupGroup',['uses' => 'FollowupGroupController@getChangeFollowupGroup']);
+    Route::any('/followupgroup/checkName',['uses' => 'FollowupGroupController@checkName','as'=>'group.checkName']);
 
 
     Route::any('/ajax/upload',['uses' => 'AjaxController@upload']);

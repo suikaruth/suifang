@@ -8,7 +8,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    @if($admin_id == 1)
+                    @if($is_admin)
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control" >
                             <option value="">请选择医院</option>
@@ -53,7 +53,7 @@
                 <thead>
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
-                    @if($admin_id == 1)
+                    @if($is_admin)
                         <th>所属医院</th>
                     @endif
                     <th>科室</th>
@@ -68,7 +68,7 @@
                     @foreach($list as $item)
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
-                            @if($admin_id == 1)
+                            @if($is_admin)
                             <td>{{ $item->hospital->hospital_name }}</td>
                             @endif
                             <td>{{ $item->department->name }}</td>

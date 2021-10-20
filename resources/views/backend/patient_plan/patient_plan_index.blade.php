@@ -104,7 +104,7 @@
                         <span class="input-group-addon">模板名称</span>
                         <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
                     </div>
-                    {{--@if($admin_id == 1)
+                    {{--@if($is_admin)
                     <div class="input-group">
                         <span class="input-group-addon">所属医院</span>
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
@@ -161,7 +161,7 @@
                                 <li>
                                     <a href="?plan_id={{$vo['id']}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
                                         <p>{{$vo['name']}}</p>
-                                        <!--@if($admin_id == 1)
+                                        <!--@if($is_admin)
                                             <p>{{$vo['hospital']['hospital_name']}}</p>
                                         @endif
                                         <p>{{$vo['department']['name']}}</p>-->

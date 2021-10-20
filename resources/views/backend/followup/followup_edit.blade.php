@@ -75,7 +75,7 @@
                             @endforeach
                         </div>
                     </div>
-{{--                    @if($admin_id == 1)--}}
+{{--                    @if($is_admin)--}}
                     {{-- <div class="col-md-10">
                         <div class="form-group">
                             <label>所属医院：</label>

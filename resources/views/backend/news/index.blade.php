@@ -103,7 +103,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/news/index')}}" style="display:inline;">
-                    @if($admin_id == 1)
+                    @if($is_admin)
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
                             <option value="">请选择医院</option>
@@ -147,7 +147,7 @@
                 <thead>
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
-                    @if($admin_id == 1)
+                    @if($is_admin)
                     <th>所属医院</th>
                     @endif
                     <th>所属科室</th>
@@ -166,7 +166,7 @@
                                 <input type="checkbox" name="ids[]" value="{{$item->id}}" />
                             @endif
                             </td>
-                            @if($admin_id == 1)
+                            @if($is_admin)
                             <td>{{ $item->hospital_name }}</td>
                             @endif
                             <td>{{ $item->department_name }}</td>

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
@@ -8,21 +9,18 @@ use App\Http\Models\FollowupGroup;
 use App\Http\Models\FollowupGroupAdmin;
 use App\Http\Models\PatientGroup;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\DB;
 
 class FollowupGroupController extends BackendController
 {
-    /**
-     * constructer.
-     *
-     */
+    protected $logic;
+
     public function __construct()
     {
         parent::__construct();
         $this->logic = new FollowupGroupLogic();
-        $this->model = new FollowupGroup();
     }
+
     /**
      * 列表
      */
@@ -30,157 +28,147 @@ class FollowupGroupController extends BackendController
     {
         $list = $this->logic->getList($request);
         $list->appends($_GET);
-        return admin_view('followupgroup.index',compact('list'));
+        return admin_view('followupgroup.index', compact('list'));
     }
+
     /**
-     * 编辑、添加
+     * 添加
      */
-    public function edit(Request $request,$id = 0){
-        if($this->isPost()){
+    public function add(Request $request)
+    {
+        if ($this->isPost()) {
             $post = $request->all();
-            if ($this->admin_id != 1){
-                $post['hospital_id'] = $this->hospital_id;
-            }
 
-            $msg = $this->logic->edit($post);
+            $group = DB::transaction(function () use ($post) {
 
-            $msg['url'] = '/followup/followupgroup/index';
+                $post['admin_id'] = $this->admin_id;
+                $group = FollowupGroup::create($post);
+                $group->departments()->sync(array_unique($post['depart_ids']));
+                return $group;
+
+            });
+
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => [],
+                'url'  => '/followup/followupgroup/index',
+                'id'   => $group->id,
+            ];
+            return $this->ajaxReturnWithQuery($msg);
+
+        }
+
+        $hospitals = $this->getHospitals();
+        return admin_view('followupgroup.add',compact('hospitals'));
+    }
+
+    /**
+     * 编辑
+     */
+    public function edit(FollowupGroup $info,Request $request)
+    {
+        if ($this->isPost()) {
+            $post = $request->all();
+
+            $group = DB::transaction(function () use ($post,$info) {
+
+                $post['admin_id'] = $this->admin_id;
+                $info->update($post);
+                $info->departments()->sync(array_unique($post['depart_ids']));
+                return $info;
+            });
+
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => [],
+                'url'  => '/followup/followupgroup/index',
+                'id'   => $group->id,
+            ];
             return $this->ajaxReturnWithQuery($msg);
         }
-        $info = $this->logic->getInfo($id);
-        //获取科室列表
-        $this->getDeps($info->hospital_id);
-        //获取所属随访组成员
-        $followupgroupadminModel = new FollowupGroupAdmin();
-        $admins = $followupgroupadminModel->getAdminData($id,$this->department_id);
-        $this->assign('admins',$admins);
 
-        return admin_view('followupgroup.edit')->with('info',$info);
+        $hospitals = $this->getHospitals();
+
+        return admin_view('followupgroup.edit',compact('info','hospitals'));
     }
+
+    /**
+     * 校验随访组名
+     */
+    public function checkName(Request $request)
+    {
+        $post = $request->all();
+
+        //判断用户名是否存在
+        $model = new FollowupGroup();
+        $count = $model->getCount(['name' => $post['name']]);
+
+        if ($count > 0) {
+            return $this->ajaxReturn(['error' => '用户名已存在']);
+        } else {
+            return $this->ajaxReturn(['ok' => '检查通过']);
+        }
+    }
+
     /**
      * 增加随访组成员
      */
-    public function addadmin(Request $request,$id = 0){
-        $info = $this->logic->getInfo($id);
-        if ($this->isPost()){
+    public function addadmin(FollowupGroup $info,Request $request)
+    {
+        if ($this->isPost()) {
             $post = $request->all();
-            $id = $post['id'];
-            $admin_ids = $post['admin_ids'];
-            $leader_id = $post['leader'];
-            unset($post['admin_ids']);
-            unset($post['leader']);
-            $this->logic->edit($post);
-
-
-            $followupgroupadminModel = new FollowupGroupAdmin();
-            $followupgroupadminModel->doDelete(['followup_group_id'=>$id]);
-
-            if (!empty($admin_ids)){
-                $data = [];
-                foreach ($admin_ids as $admin_id){
-                    if ($admin_id == $leader_id){
-                        $leader = 1;
-                    }else{
-                        $leader = 0;
-                    }
-                    $tmp = [
-                        'followup_group_id'=>$id,
-                        'admin_id'=>$admin_id,
-                        'is_leader'=>$leader,
-                        'created_at'=>date('Y-m-d H:i:s',time()),
-                    ];
-                    array_push($data,$tmp);
-                }
-                $followupgroupadminModel = new FollowupGroupAdmin();
-                $followupgroupadminModel->insert($data);
-            }
-
-            return $this->ajaxReturn(['code'=>200,'msg'=>'操作成功']);
+            $info->admins()->sync(array_unique($post['admin_ids']));
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
 
-        //获取科室列表
-        $this->getDeps($info->hospital_id);
-        //获取所属随访组成员
-        $followupgroupadminModel = new FollowupGroupAdmin();
-        $admins = $followupgroupadminModel->getAdminData($id,$this->department_id);
-        $this->assign('admins',$admins);
-        //获取组长
-        $leader = $followupgroupadminModel->getleader($id);
-        $this->assign('leader',$leader);
-        return admin_view('followupgroup.addadmin')->with('info',$info);
+        $admins = $info->admins;
+        return admin_view('followupgroup.addadmin',compact('info','admins'));
     }
-    /**
-     * 用户加入随访组
-     */
-    public function adminlist(Request $request){
-        $where = [];
-        $where[] = ['id','>',1]; //排除超级管理员
-        $realname = $request->input('realname');
-        $department_id = $request->input('department_id');
-        $followup_group_id = $request->input('followup_group_id');
-        //读取该随访组所在医院的随访组
-        $followupgroupModel = new FollowupGroup();
-        $info = $followupgroupModel->getInfo($followup_group_id);
-        if ($info){
-            $where['hospital_id'] = $info['hospital_id'];
-        }
-        if ($realname){
-            $where[] = ['realname','like','%'.$realname.'%'];
-        }
-        if($department_id){
-            $where['department_id'] = $department_id;
-        }else{
-            if($this->department_id)
-                $where['department_id'] = $this->department_id;
-        }
-        $logic = new AdminLogic();
-        $list = $logic->getList($where,'*',['created_at'=>'desc'],5);
-        if (count($list) > 0){
-            foreach ($list as &$item){
-                //判断是否已增加
-                $followupgroupadminModel = new FollowupGroupAdmin();
-                $followupgroupadmin = $followupgroupadminModel->selectOne(['admin_id'=>$item['id'],'followup_group_id'=>$followup_group_id]);
-                if($followupgroupadmin['id'] > 0){
-                    $item['is_add'] = 1;
-                    $item['is_leader'] = $followupgroupadmin['is_leader'];
-                }else{
-                    $item['is_add'] = 0;
-                }
 
-            }
-        }
+    /**
+     * 获取用户数据
+     */
+    public function adminlist(FollowupGroup $info,Request $request)
+    {
+        $hospitals = $this->getHospitals();
+        $logic = new AdminLogic();
+        $list = $logic->getList($request,5);
         $list->appends($_GET);
-        //获取科室列表
-        $this->getDeps($info['hospital_id']);
-        return admin_view('followupgroup.adminlist',compact('list'));
+        //已在随访组的用户id
+        $admin_ids = $info->admins->isNotEmpty()?$info->admins->pluck('id')->toArray():[];
+        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
+        return admin_view('followupgroup.adminlist', compact('info','list','hospitals','deps','admin_ids'));
     }
 
     /**
      * 软删除
      * @param $ids
      */
-    public function delete(Request $request){
-       $ids = $request->input('ids');
-       $check = $request->input('check');
-       if ($check == 1){
-           $patientgroupModel = new PatientGroup();
-           $total = $patientgroupModel->getCount(['followup_group_id'=>$ids]);
-           if ($total > 0){
-               return $this->ajaxReturn(['code'=>100,'msg'=>'']);
-           }else{
-               return $this->ajaxReturn(['code'=>200,'msg'=>'']);
-           }
-       }
+    public function delete(Request $request)
+    {
+        $ids = $request->input('ids');
+        $check = $request->input('check');
+        if ($check == 1) {
+            $patientgroupModel = new PatientGroup();
+            $total = $patientgroupModel->getCount(['followup_group_id' => $ids]);
+            if ($total > 0) {
+                return $this->ajaxReturn(['code' => 100, 'msg' => '']);
+            } else {
+                return $this->ajaxReturn(['code' => 200, 'msg' => '']);
+            }
+        }
 
-        if(is_string($ids)){
-            $ids = explode(',',$ids);
+        if (is_string($ids)) {
+            $ids = explode(',', $ids);
         }
         $msg = $this->logic->drop($ids);
-        $msg['url'] = '/followup/'.CONTROLLER_NAME.'/index';
+        $msg['url'] = '/followup/' . CONTROLLER_NAME . '/index';
 
         //同步删除患者分组
         $patientgroupModel = new PatientGroup();
-        $patientgroupModel->where(['followup_group_id'=>$ids])->update(['is_del'=>1]);
+        $patientgroupModel->where(['followup_group_id' => $ids])->update(['is_del' => 1]);
 
         return $this->ajaxReturn($msg);
     }
@@ -189,32 +177,33 @@ class FollowupGroupController extends BackendController
      * 批量删除
      * @param $ids
      */
-    public function batchDelete(Request $request){
+    public function batchDelete(Request $request)
+    {
 
         $ids = $request->input('ids');
         $check = $request->input('check');
-        if ($check == 1){
-            if ($ids){
-                foreach ($ids as $id){
+        if ($check == 1) {
+            if ($ids) {
+                foreach ($ids as $id) {
                     $patientgroupModel = new PatientGroup();
-                    $total = $patientgroupModel->getCount(['followup_group_id'=>$id]);
-                    if ($total > 0){
-                        return $this->ajaxReturn(['code'=>100,'msg'=>'']);
-                    }else{
-                        return $this->ajaxReturn(['code'=>200,'msg'=>'']);
+                    $total = $patientgroupModel->getCount(['followup_group_id' => $id]);
+                    if ($total > 0) {
+                        return $this->ajaxReturn(['code' => 100, 'msg' => '']);
+                    } else {
+                        return $this->ajaxReturn(['code' => 200, 'msg' => '']);
                     }
                 }
             }
         }
 
         $msg = $this->logic->drop($ids);
-        $msg['url'] = '/followup/'.CONTROLLER_NAME.'/index';
+        $msg['url'] = '/followup/' . CONTROLLER_NAME . '/index';
 
         //同步删除患者分组
-        if ($ids){
-            foreach ($ids as $id){
+        if ($ids) {
+            foreach ($ids as $id) {
                 $patientgroupModel = new PatientGroup();
-                $patientgroupModel->where(['followup_group_id'=>$ids])->update(['is_del'=>1]);
+                $patientgroupModel->where(['followup_group_id' => $ids])->update(['is_del' => 1]);
             }
         }
 

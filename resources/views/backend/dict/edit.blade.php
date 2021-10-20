@@ -3,7 +3,7 @@
     <div class="box">
         <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/edit')}}" method="post" class="form_single">
             <div class="box-body">
-                @if($admin_id == 1)
+                @if($is_admin)
                     <div class="form-group clearfix">
                         <label class="col-sm-2">所属医院</label>
                         <div class="col-sm-6">

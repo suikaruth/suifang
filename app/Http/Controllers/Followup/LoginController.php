@@ -31,10 +31,12 @@ class LoginController extends Controller
             $msg = $loginLogic->login($username,$password,$verify);
             $msg['url'] = '/followup/medical/record';
             $msg['groups'] = 0;
-            
+            $admin_role = [];
+
             //add by Hex@20211012 for 获取用户所属随访组数据 管理员角色不弹出随访组选择框
             if($this->guard()->user()){
-                if($this->guard()->user()->id == 1){
+                $admin_role = $this->guard()->user()->role->isNotEmpty()?$this->guard()->user()->role->pluck('name')->toArray():[];
+                if(in_array('超级管理员',$admin_role)){
                     $original_groups = FollowupGroup::query()->where('is_del',0)->get()->toArray();
                     $original_groups_count = count($original_groups);
                     $groups = 0;
@@ -51,7 +53,7 @@ class LoginController extends Controller
             }
 
             //非超级管理员 未绑定随访组 不允许登录
-            if($msg['groups'] == 0 && $this->guard()->user()->id !== 1){
+            if($msg['groups'] == 0 && !in_array('超级管理员',$admin_role)){
                 $msg['code'] = 100;
                 $msg['msg'] = '您未参与随访组,请联系管理员！';
             }

@@ -80,7 +80,7 @@
                 <li class="col-md-6">
                     <label >状态：<span style="color: #303133">@if($plan_id){{$status_array[$info['status']]}}@endif</span></label>
                 </li>
-                <!--@if($admin_id == 1)
+                <!--@if($is_admin)
                     <li class="col-md-6">
                         <label>所属医院：<span style="color: #303133">@if($plan_id){{$info['hospital']['hospital_name']}}@endif</span></label>
                     </li>

@@ -66,9 +66,6 @@ class PatientController extends BackendController
                 }
             }
             $post['phone'] = implode(',',$phone);
-            if ($this->admin_id != 1){
-                $post['hospital_id'] = $this->hospital_id;
-            }
             $msg = $this->logic->edit($post);
             $msg['url'] = '/followup/patient/index';
             return $this->ajaxReturnWithQuery($msg);

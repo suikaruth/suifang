@@ -20,13 +20,12 @@
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
-                    <a class="btn ajax-dialog" data-title="新增随访组" data-width="600px" data-height="400px"
-                       data-url="{{url('/followup/'.$CONTROLLER_NAME.'/edit')}}"> <i class="fa fa-plus"></i> 新 增</a>
+                    <a class="btn ajax-dialog" data-title="新增随访组" data-width="75%" data-height="70%"
+                       data-url="{{ route('group.add')}}"><i class="fa fa-plus"></i> 新 增</a>
                     <a class="btn btn-danger batchDelete"><i class="fa fa-close"></i> 删 除</a>
                 </form>
             </div>
         </div>
-        <!-- /.box-header -->
         <div class="box-body">
             <table class="table table-bordered table-hover">
                 <thead>
@@ -47,12 +46,14 @@
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->created_at }}</td>
                             <td>
-                                <a href="javascript:void(0)" data-title="增加随访组成员" data-width="100%" data-height="90%"
+                                <a href="javascript:void(0)" data-title="增加随访组成员" data-width="100%" data-height="100%"
                                    data-url="{{url('/followup/followupgroup/addadmin',['id'=>$item->id])}}"
                                    class="btn ajax-dialog">
                                     <i class="fa fa-edit"></i> 增加护士/医生
                                 </a>
-                                <a href="{{ url('/followup/followupgroup/edit',['id'=>$item->id])}}" class="btn">
+                                <a href="javascript:void(0)" data-title="编辑" data-width="75%" data-height="70%"
+                                   data-url="{{route('group.edit', ['info' => $item->id])}}"
+                                   class="btn ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
                                 <a href="javascript:void(0)" data-id="{{$item->id}}"

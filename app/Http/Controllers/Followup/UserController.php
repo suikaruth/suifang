@@ -11,6 +11,7 @@ use App\Http\Logic\AdminLogic;
 
 class UserController extends BackendController
 {
+    private $logic;
     /**
      * constructer.
      *
@@ -20,7 +21,6 @@ class UserController extends BackendController
     {
         parent::__construct();
         $this->logic = new AdminLogic();
-        $this->model = new Admin();
     }
 
     public function index(Request $request)
@@ -89,7 +89,7 @@ class UserController extends BackendController
     /**
      * 校验用户名
      */
-    public function checkUsername(Request $request)
+    public function checkUserame(Request $request)
     {
         $post = $request->all();
         $id = $post['id'];
@@ -139,26 +139,4 @@ class UserController extends BackendController
         return $this->ajaxReturn($msg);
     }
 
-    /**
-     * 获取所有医院数据
-     * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
-     */
-    public function getHospitals()
-    {
-       return Hospital::where('is_del',0)->get();
-    }
-
-    /**
-     * 获取所有科室数据
-     * @param string $hospital_id
-     * @return array|\Illuminate\Database\Concerns\BuildsQueries[]|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
-     */
-    public function getDepartments($hospital_id = '')
-    {
-        return Department::query()
-            ->when($hospital_id, function ($query) use ($hospital_id){
-                return $query->where('hospital_id', $hospital_id);
-            })
-            ->get();
-    }
 }

@@ -12,19 +12,13 @@ class FollowupGroup extends Base {
 
     protected $primarykey = 'id';
 
-    public function admin(){
-        return $this->belongsTo(Admin::class,'admin_id','id')->where('is_del',0);
-    }
+    public $timestamps = true;
 
-    /*
-    public function department(){
-        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
-    }
-    */
-   
-    public function hospital(){
-        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
-    }
+    protected $fillable = [
+        'name',
+        'admin_id',
+        'is_del'
+    ];
 
     /**
      * 获取随访组包含的医院科室数据
@@ -40,6 +34,14 @@ class FollowupGroup extends Base {
      */
     public function patientGroup(){
         return $this->hasMany(PatientGroup::class,'followup_group_id','id')->where('is_del',0);
+    }
+
+    /**
+     * 获取随访组包含的用户数据
+     * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
+     */
+    public function admins(){
+        return $this->belongsToMany(Admin::class,'zpd_followup_group_admin','followup_group_id','admin_id');
     }
 
 }
