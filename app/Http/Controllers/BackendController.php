@@ -188,12 +188,15 @@ class BackendController extends Controller
      */
     public function getfollowupgroup($hospital_id=0,$department_id=0){
         $where = [];
+
+        /*
         if ($this->admin_id != 1 && !$hospital_id){
             $where['hospital_id'] = $this->hospital_id;
         }elseif($hospital_id){
             $where['hospital_id'] = $hospital_id;
         }
-
+        */
+       
         /*
         if($department_id)
             $where['department_id'] = $department_id;
