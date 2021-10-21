@@ -22,23 +22,15 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $admin_id, $hospital_id, $depart_id, $isPage, $simplepaginate = false)
+    public function getList($request, $hospital_id, $depart_id, $isPage, $simplepaginate = false)
     {
         $patient_ids = $request->input('patient_ids');
         $status = $request->input('status');
         $name = $request->input('name');
-        $department_id = $request->input('department_id');
         $ruyuan_zhengduan = $request->input('ruyuan_zhengduan');
         $patient_group_id = $request->input('patient_group_id');
         $followup_group_id = $request->input('followup_group_id');
         $where = [];
-        /*if ($admin_id != 1) {
-            $where['p1.hospital_id'] = $hospital_id;
-            if ($depart_id)
-                $where['p1.department_id'] = $depart_id;
-        } elseif ($request->input('hospital_id')) {
-            $where['hospital_id'] = $request->input('hospital_id');
-        }*/
         $hospital_id = $request->input('hospital_id');       
         if(!empty($hospital_id))$where[] = ['in' => ['p1.hospital_id'=>$hospital_id]];
         if ($name) {
@@ -47,9 +39,6 @@ class PatientLogic extends BaseLogic
         if ($status || ($status == 0 && $status != '')) {
             $where[] = ['p1.followup_status', '=', $status];
         }
-        /*if ($department_id) {
-            $where[] = ['p1.department_id', '=', $department_id];
-        }*/
         if(!empty($depart_id))$where[] = ['in' => ['p1.department_id'=>$depart_id]];
         $limit = 20;
         if (!$isPage) {

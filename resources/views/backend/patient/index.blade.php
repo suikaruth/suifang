@@ -28,18 +28,6 @@
             <div class="searchbar">
                 <form method="get">
                     <div class="input-group">
-                        <input class="form-control" name="name" value="{{$get['name']}}" placeholder="患者名称">
-                    </div>
-                    <!--<div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control" >
-                            <option value="">请选择随访组</option>                          
-                                @foreach($groups as $gp)
-                                    <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                                @endforeach                            
-                        </select>
-                    </div>-->
-                    <input name="followup_group_id" id="followup_group_id" value="{{$current_group->id}}" type="hidden">
-                    <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control" >
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
@@ -47,7 +35,6 @@
                             @endforeach
                         </select>
                     </div>
-                   
                     <div class="input-group">
                         <select name="department_id" id="department_id" class="form-control" >
                             <option value="">请选择科室</option>
@@ -59,9 +46,11 @@
                         </select>
                     </div>
                     <div class="input-group">
+                        <input class="form-control" name="name" value="{{$get['name']}}" placeholder="患者名称">
+                    </div>
+                    <div class="input-group">
                         <input class="form-control" name="ruyuan_zhengduan" value="{{$get['ruyuan_zhengduan']}}" placeholder="入院诊断">
                     </div>
-                    
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
@@ -114,17 +103,14 @@
                 });
             </script>
         </div>
-        <!-- /.box-header -->
+
         <div class="box-body">
             <table class="table table-bordered table-hover text-nowrap">
                 <thead>
                     <tr>
                         <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                         <th>姓名</th>
-                       
                         <th>所属医院</th>
-                       
-{{--                        <th>住院号</th>--}}
                         <th>病案号</th>
                         <th>性别</th>
                         <th>年龄</th>                      
@@ -132,7 +118,6 @@
                         <th>入院诊断</th>
                         <th>入院日期</th>
                         <th>出院日期</th>
-                        <!--<th>随访组</th>-->
                         <th>操作</th>
                     </tr>
                 </thead>
@@ -142,24 +127,14 @@
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
                             <td>{{ $item->name }}</td>                         
-                            <td>{{ $item->hospital->hospital_name }}</td>
-                      
-{{--                            <td>{{ $item->diagnosis->zhuyuan_num }}</td>--}}
+                            <td>{{ $item->hospital->hospital_name??''}}</td>
                             <td>{{ $item->bingan_hao }}</td>
-                            <td>{{ $item->format_sex }}</td>
+                            <td>{{ \App\Http\Models\Patient::$sexMap[$item->sex] }}</td>
                             <td>{{ $item->age }}</td>
-                            <td>{{ $item->department->name }}</td>
+                            <td>{{ $item->department->name??'' }}</td>
                             <td style="display:block;width:100px;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->diagnosis->ruyuan_zhengduan }}</td>
                             <td>{{ formatDate($item->diagnosis->ruyuan_time ??'')}}</td>
                             <td>{{ formatDate($item->diagnosis->chuyuan_time ??'') }}</td>
-                            <!--<td>
-                                @if($item->followupgroup->isNotEmpty())
-                                    @foreach($item->followupgroup as $followupgroup)
-                                       <div>{{$followupgroup->name}}</div>
-                                    @endforeach
-                                @endif
-{{--                                {{ $item->followupgroup?implode('<br/>',array_pluck($item->followupgroup,'name')):'' }}--}}
-                            </td>-->
                             <td>
                                 <a href="javascript:void(0);"  data-title="编 辑" data-width="600px" data-height="400px" data-url="{{url('/followup/medical/edit',['patient'=>$item->patientid])}}" class="btn btn-sm ajax-dialog">
                                     <i class="fa fa-edit"></i> 编 辑

@@ -34,9 +34,9 @@ class QuestionController extends BackendController
         $where = [];
         $question = $request->input('question');
         if ($question)
-            $where[] = ['question','like','%'.$question.'%'];
+            $where[] = ['question', 'like', '%' . $question . '%'];
         $type = $request->input('type');
-        if ($type){
+        if ($type) {
             $where['type'] = $type;
         }
         /*$department_id = $request->input('department_id');//去除科室和医院查询 modify by xjl @20211012
@@ -48,7 +48,7 @@ class QuestionController extends BackendController
         }*/
 
         $type_array = $this->model->mp_type;
-        $this->assign('type_array',$type_array);
+        $this->assign('type_array', $type_array);
         /*$hospital_id = $request->input('hospital_id');
         if ($hospital_id){
             $this->assign('hospital_id',$hospital_id);
@@ -60,23 +60,23 @@ class QuestionController extends BackendController
         }else{
             $list = $this->logic->getList('',$where);
         }*/
-        $list = $this->logic->getList('',$where);
-        $disease_list = $this->dictLogic->getListByType('',1);//去除医院查询 modify by xjl @20211012
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
-        $this->assign('disease_list',$disease_list);
+        $list = $this->logic->getList('', $where);
+        $disease_list = $this->dictLogic->getListByType('', 1);//去除医院查询 modify by xjl @20211012
+        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
+        $this->assign('disease_list', $disease_list);
 
-        foreach ($list as $key => $val){
+        foreach ($list as $key => $val) {
             $list[$key]['type'] = $type_array[$val['type']];
-            $disease_id = explode(',',$val['disease_id']);
+            $disease_id = explode(',', $val['disease_id']);
             $disease = [];
-            foreach ($disease_id as $ke => $va){
+            foreach ($disease_id as $ke => $va) {
                 $disease[] = $disease_list[$va]['dict_name'];
             }
-            $list[$key]['disease'] = implode(',',$disease);
+            $list[$key]['disease'] = implode(',', $disease);
         }
-        $this->getDeps();
+
         $list->appends($_GET);
-        $this->assign('list',$list);
+        $this->assign('list', $list);
 
         return view('backend.question.question_index');
     }
@@ -84,42 +84,43 @@ class QuestionController extends BackendController
     /**
      * 编辑、添加
      */
-    public function edit(Request $request, $id = 0){
-        if($this->isPost()){
+    public function edit(Request $request, $id = 0)
+    {
+        if ($this->isPost()) {
             $post = $request->all();
-            if (!in_array($post['type'],[3,4])) {
+            if (!in_array($post['type'], [3, 4])) {
                 if (array_key_exists('value', $post) && !empty($post['value'])) {
                     $post['value'] = array_filter($post['value']);
                     $post['value'] = implode(',', $post['value']);
-                    if (empty($post['value'])){
+                    if (empty($post['value'])) {
                         $msg['msg'] = '选项值至少存在一项内容';
                         return $this->ajaxReturn($msg);
                     }
-                }else{
+                } else {
                     $msg['msg'] = '选项值至少存在一项内容';
                     return $this->ajaxReturn($msg);
                 }
-            }else
+            } else
                 $post['value'] = '';
-            if($post['type'] == 3) {
-                if (empty($post['question'])){
+            if ($post['type'] == 3) {
+                if (empty($post['question'])) {
                     $msg['msg'] = '请填写题目';
                     return $this->ajaxReturn($msg);
                 }
             }
-            if($post['type'] == 4) {
-                if (empty($post['question1'])){
+            if ($post['type'] == 4) {
+                if (empty($post['question1'])) {
                     $msg['msg'] = '请填写题目';
                     return $this->ajaxReturn($msg);
                 }
                 $post['question'] = $post['question1'];
             }
             unset($post['question1']);
-            $post['disease_id'] = $post['disease_id']?implode(',',$post['disease_id']):'';
+            $post['disease_id'] = $post['disease_id'] ? implode(',', $post['disease_id']) : '';
 
-            foreach($post as $key => &$p){
+            foreach ($post as $key => &$p) {
 
-                if(strstr($key ,"is_xuanjiao_")){
+                if (strstr($key, "is_xuanjiao_")) {
                     unset($post[$key]);
                 }
             }
@@ -131,52 +132,50 @@ class QuestionController extends BackendController
 
         $info = $this->logic->getInfo($id);
 
-        if($info['xuanjiao']){
+        if ($info['xuanjiao']) {
 
-            $info['xuanjiao'] = json_decode($info['xuanjiao'] , true);
+            $info['xuanjiao'] = json_decode($info['xuanjiao'], true);
         }
 
-        $info['value'] = explode(',',$info['value']);
+        $info['value'] = explode(',', $info['value']);
 
         $this->assign('info', $info);
         $type_array = $this->model->mp_type;
-        $this->assign('type_array',$type_array);
-        if (!empty($info)){
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1,$info['department_id']);
-        }else{
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$info['department_id']);
+        $this->assign('type_array', $type_array);
+        if (!empty($info)) {
+            $disease_list = $this->dictLogic->getListByType($info['hospital_id'], 1, $info['department_id']);
+        } else {
+            $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $info['department_id']);
         }
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
 
-        $this->assign('disease_list',$disease_list);
-        $this->getDeps();
+        $this->assign('disease_list', $disease_list);
         return view('backend.question.question_edit');
     }
 
-    public function detail(Request $request , $id = 0){
-        
+    public function detail(Request $request, $id = 0)
+    {
         //$id = $request->input('id');
         $info = $this->logic->getInfo($id);
-        
-        if($info['xuanjiao']){
 
-            $info['xuanjiao'] = json_decode($info['xuanjiao'] , true);
+        if ($info['xuanjiao']) {
+
+            $info['xuanjiao'] = json_decode($info['xuanjiao'], true);
         }
-        
-        $info['value'] = explode(',',$info['value']);
-        
+
+        $info['value'] = explode(',', $info['value']);
+
         $this->assign('info', $info);
         $type_array = $this->model->mp_type;
-        $this->assign('type_array',$type_array);
-        if (!empty($info)){
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1,$info['department_id']);
-        }else{
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1,$info['department_id']);
+        $this->assign('type_array', $type_array);
+        if (!empty($info)) {
+            $disease_list = $this->dictLogic->getListByType($info['hospital_id'], 1, $info['department_id']);
+        } else {
+            $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $info['department_id']);
         }
-        $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
+        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
 
-        $this->assign('disease_list',$disease_list);
-        $this->getDeps();
+        $this->assign('disease_list', $disease_list);
         return view('backend.question.question_detail');
     }
 
@@ -190,23 +189,23 @@ class QuestionController extends BackendController
         $dictModel = new Dict();
         //$where['hospital_id']=$hospital_id;
         //$where['depart_id']=$department_id;
-        if($keyword)
-            $where[]=['dict_name','like',"%{$keyword}%"];
-        $where['dict_type']=1;
-        $where['is_del']=0;
+        if ($keyword)
+            $where[] = ['dict_name', 'like', "%{$keyword}%"];
+        $where['dict_type'] = 1;
+        $where['is_del'] = 0;
         $list = $dictModel->where($where)->offset(($page - 1) * $pageSize)
-            ->limit($pageSize)->orderBy('sort','asc')->get();
+            ->limit($pageSize)->orderBy('sort', 'asc')->get();
         //查询是否有下一页
         $nextCount = $dictModel->where($where)->offset($page * $pageSize)->limit($pageSize)->get();
         $DiseaseList = array();
         $pagination = array();
-        foreach($list as $key => $item){
+        foreach ($list as $key => $item) {
             $DiseaseList[$key]['id'] = $item['dict_id'];
             $DiseaseList[$key]['text'] = $item['dict_name'];
         }
-        if(count($nextCount) > 0){
+        if (count($nextCount) > 0) {
             $pagination['more'] = true;
-        }else{
+        } else {
             $pagination['more'] = false;
         }
         $data = [

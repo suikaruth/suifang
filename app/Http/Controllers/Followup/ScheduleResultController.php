@@ -26,7 +26,7 @@ class ScheduleResultController extends BackendController
      */
     public function index(Request $request)
     {
-        $this->getDeps();
+
         $this->getplan();
 
         list($originalDatas, $planFollowups) = $this->logic->getChartlList($request, $this->hospital_id, $this->department_id);

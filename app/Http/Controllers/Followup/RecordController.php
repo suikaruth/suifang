@@ -43,7 +43,7 @@ class RecordController extends BackendController
      */
     public function alreadyStatistics(Request $request)
     {
-        $this->getDeps();
+
         $list = $this->PatientPlanLogic->getAlreadyRecordStatistics($request,$this->hospital_id,$this->department_id);
 
         $data = self::algorithmStatistics($list,$request);
@@ -59,7 +59,7 @@ class RecordController extends BackendController
      */
     public function nostartStatistics(Request $request)
     {
-        $this->getDeps();
+
 
         $list = $this->PatientPlanLogic->getNoStartRecordStatistics($request,$this->hospital_id,$this->department_id);
 

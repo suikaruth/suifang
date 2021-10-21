@@ -43,7 +43,10 @@ class FollowupGroupController extends BackendController
 
                 $post['admin_id'] = $this->admin_id;
                 $group = FollowupGroup::create($post);
-                $group->departments()->sync(array_unique($post['depart_ids']));
+                if($post['depart_ids']){
+                    $group->departments()->sync(array_unique($post['depart_ids']));
+                }
+
                 return $group;
 
             });
@@ -75,7 +78,11 @@ class FollowupGroupController extends BackendController
 
                 $post['admin_id'] = $this->admin_id;
                 $info->update($post);
-                $info->departments()->sync(array_unique($post['depart_ids']));
+                if($post['depart_ids']){
+                    $info->departments()->sync(array_unique($post['depart_ids']));
+                }else{
+                    $info->departments()->detach();
+                }
                 return $info;
             });
 
@@ -119,7 +126,7 @@ class FollowupGroupController extends BackendController
     {
         if ($this->isPost()) {
             $post = $request->all();
-            $info->admins()->sync(array_unique($post['admin_ids']));
+            $info->admins()->sync($post['admin_ids']);
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
 

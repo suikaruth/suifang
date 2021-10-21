@@ -103,9 +103,7 @@ Route::group(['middleware' => ['web']], function () {
     /*患者管理*/
     Route::get('/patient/index',['uses' => 'PatientController@index']);
     Route::any('/patient/edit/{id?}',['uses' => 'PatientController@edit']);
-    Route::any('/patient/rsynchospitalpatient',['uses' => 'PatientController@rsynchospitalpatient']); //出院患者信息同步
     Route::any('/patient/batchsendmessage',['uses' => 'PatientController@batchsendmessage']); //群发留言
-    Route::any('/patient/batchsendsms',['uses' => 'PatientController@batchsendsms']); //群发短信
     Route::any('/patient/batchaddfollowupgroup',['uses' => 'PatientController@batchaddfollowupgroup']); //批量加入随访组
     Route::any('/patient/addfollowupgroup',['uses' => 'PatientController@addfollowupgroup']); //加入随访组
     Route::get('/patient/followupgrouplist',['uses' => 'PatientController@followupgrouplist']); //随访组列表

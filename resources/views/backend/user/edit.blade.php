@@ -44,14 +44,13 @@
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属医院</label>
                     <div class="col-sm-6 col-xs-12">
-                        <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required" data-msg="请选择医院" data-ok="ok" data-target="#hospital_error">
+                        <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
                                 <option value="{{$hospital['id']}}" @if($user['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div id="hospital_error"></div>
                 </div>
 
                 <div class="form-group clearfix">

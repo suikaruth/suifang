@@ -1,9 +1,5 @@
 <?php
-/**
- * 站内信
- * @author alan
- * Date: 18/11/22
- */
+
 namespace App\Http\Logic;
 
 use App\Http\Models\Message;
@@ -30,16 +26,18 @@ class MessageLogic extends BaseLogic
         return $list;
     }
 
-    public function getListArr($where=[],$limit=20)
+    public function getListArr($request,$hospital_id = [], $department_id = [],$limit=20)
     {
-        $list = DB::table('zpd_message as m')
-                ->select('m.*', 'f.name as department_name', 'b.name as followup_group_name', 'e.hospital_name')
-                ->leftJoin('zpd_followup_group as b', 'm.followup_group_id', '=', 'b.id')
-                ->leftJoin('zpd_hospital as e', 'm.hospital_id', '=', 'e.id')
-                ->leftJoin('zpd_department as f', 'f.depart_id', '=', 'm.department_id')
-                ->where($where)
+
+        $list = $this->model->with(['hospital','department','group'])
+                ->where('type', 1)
+                ->where('terminal_type', 2)
+                ->where('is_del', 0)
+                ->whereIn('hospital_id', $hospital_id)
+                ->whereIn('department_id', $department_id)
                 ->orderBy('id','desc')
                 ->paginate($limit);
+
         return $list;
     }
 

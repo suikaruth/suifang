@@ -103,7 +103,6 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/news/index')}}" style="display:inline;">
-                    @if($is_admin)
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
                             <option value="">请选择医院</option>
@@ -112,21 +111,15 @@
                             @endforeach
                         </select>
                     </div>
-                    @endif
                     <div class="input-group">
-                        <select name="keshi_id" id="keshi_id" class="form-control">
+                        <select name="department_id" id="department_id" class="form-control">
                             <option value="">请选择科室</option>
-                            @foreach($deps as $des)
-                                <option value="{{$des['depart_id']}}" @if(is_numeric($get['keshi_id']) && $get['keshi_id'] == $des['depart_id']) selected @endif>{{$des['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control">
-                            <option value="">请选择随访组</option>
-                            @foreach($groups as $gp)
-                                <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                            @endforeach
+                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
+                                @foreach($deps as $dep)
+                                    <option value="{{$dep['depart_id']}}"
+                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="input-group">
@@ -137,19 +130,13 @@
             <div class="input-group">
                 <button class="btn" type="submit" id="read">批量已读</button>
             </div>
-            <script type="text/javascript">
-                $("#hospital_id").select2();
-                $("#followup_group_id,#keshi_id,#patient_group_id").select2();
-            </script>
         </div>
         <div class="box-body">
             <table class="table table-bordered table-hover">
                 <thead>
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
-                    @if($is_admin)
                     <th>所属医院</th>
-                    @endif
                     <th>所属科室</th>
                     <th>随访组</th>
                     <th>发送时间</th>
@@ -166,11 +153,9 @@
                                 <input type="checkbox" name="ids[]" value="{{$item->id}}" />
                             @endif
                             </td>
-                            @if($is_admin)
-                            <td>{{ $item->hospital_name }}</td>
-                            @endif
-                            <td>{{ $item->department_name }}</td>
-                            <td>{{ $item->followup_group_name }}</td>
+                            <td>{{ $item->hospital->hospital_name }}</td>
+                            <td>{{ $item->department->name }}</td>
+                            <td>{{ $item->group->name }}</td>
                             <td>{{ $item->created_at }}</td>
                             <td class="jump" title="点击可跳转" data-id="{{$item->id}}" patient_id="{{$item->patient_id}}">{{ $item->content }}</td>
                             <td class="isRead{{$item->id}}">
@@ -186,43 +171,18 @@
                 @else
                     <tbody>
                     <tr class="odd">
-                        <td colspan="8" class="text-center" valign="top">无数据</td>
+                        <td colspan="7" class="text-center" valign="top">无数据</td>
                     </tr>
                     </tbody>
                 @endif
             </table>
         </div>
-        <!-- /.box-body -->
         <div class="box-footer clearfix text-center">
             {!! $list->render() !!}
         </div>
     </div>
+    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
-        $("#hospital_id").change(function() 
-        {
-            var hospital_id = $("#hospital_id").val();
-            $.ajax({
-                type:"get",
-                url:"/followup/ajax/getDepartment",
-                data:{
-                    hospital_id: hospital_id
-                },
-                dataType:"json",
-                async:false,
-                contentType:"application/json",
-                success:function(data){
-                    $("#keshi_id").empty();
-                    $("#keshi_id").select2({
-                        data: data,
-                        placeholder:'请选择科室',//默认文字提示
-                        language: "zh-CN",//汉化
-                        allowClear: true//允许清空
-                    })
-                },
-                error:function(data){
-                }
-            });
-        });
 
         $("#read").click(function () 
         {

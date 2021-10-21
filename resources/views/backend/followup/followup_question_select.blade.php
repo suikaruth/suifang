@@ -59,7 +59,6 @@
                 $("#type").select2();
             </script>
         </div>
-        <!-- /.box-header -->
         <div class="box-body">
             <table  class="table table-bordered table-hover">
                 <thead>

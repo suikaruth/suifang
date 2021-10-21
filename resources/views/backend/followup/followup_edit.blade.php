@@ -75,46 +75,7 @@
                             @endforeach
                         </div>
                     </div>
-{{--                    @if($is_admin)--}}
-                    {{-- <div class="col-md-10">
-                        <div class="form-group">
-                            <label>所属医院：</label>
-                            <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
-                                <option value="">请选择医院</option>
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id'] || $hospital_id == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>--}}
-{{--                    @else--}}
-{{--                        <input type="hidden" name="hospital_id" value="{{$hospital_id}}"/>--}}
-{{--                    @endif--}}
-                    {{--<div class="col-md-10">
-                        <div class="form-group">
-                            <label>科室：</label>
-                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
-                                <option value="">请选择科室</option>
-                                @foreach($deps as $des)
-                                    <option value="{{$des['depart_id']}}" @if($info['department_id'] == $des['depart_id'] || $department_id == $des['depart_id']) selected @endif>{{$des['name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>--}}
-                    {{--<div class="col-md-10">
-                        <div class="form-group">
-                            <label>随访组：</label>
-                            <select name="followup_group_id" id="followup_group_id" class="form-control" data-rule="required">
-                                <option value="">请选择随访组</option>
-                            </select>
-                        </div>
-                    </div>--}}
                 </div>
-                <script type="text/javascript">
-                    /*$("#hospital_id").select2();
-                    $("#department_id").select2();
-                    $("#followup_group_id").select2();*/
-                </script>
                 <div class="form-title">
                     <span style="font-size: 20px">表单详情</span>
                 </div>
@@ -193,71 +154,7 @@
         </form>
     </div>
     <script>
-        /*getFollowupgroup($("#department_id").val());
-        $("#hospital_id").change(function() {
-            var hospital_id = $("#hospital_id").val();
-            $("#question").find(".question").remove();
-            $('#question_ids').attr('value','')
-            if (hospital_id=='' || hospital_id == undefined){
-                // $("#disease_id").find("option").remove();
-                // $('#disease_id').attr('disabled','disabled')
-            }else {
-                $.ajax({
-                    type:"get",
-                    url:"/followup/ajax/getDepartment",
-                    data:{
-                        hospital_id: hospital_id
-                    },
-                    dataType:"json",
-                    async:false,
-                    contentType:"application/json",
-                    success:function(data){
-                        $("#department_id").empty();
-                        $("#department_id").select2({
-                            data: data,
-                            placeholder:'请选择科室',//默认文字提示
-                            language: "zh-CN",//汉化
-                            allowClear: true//允许清空
-                        })
-                    },
-                    error:function(data){
-                    }
-                });
-            }
-        });
-        $("#department_id").change(function () {
-            getFollowupgroup()
-        });
-        function getFollowupgroup(id) {
-            if(id == '') return
-            var did = $("#department_id").val()
-            if(id)
-                did = id
 
-            $.ajax({
-                type:"get",
-                url:"/followup/ajax/getFollowupGroup",
-                data:{
-                    department_id:did
-                },
-                dataType:"json",
-                async:false,
-                contentType:"application/json",
-                success:function(data){
-                    $("#followup_group_id").empty();
-                    $("#followup_group_id").select2({
-                        data: data,
-                        placeholder:'请选择随访组',//默认文字提示
-                        language: "zh-CN",//汉化
-                        allowClear: true//允许清空
-                    })
-                },
-                error:function(data){}
-            });
-            if(id)
-                $("#followup_group_id").select2('val',id)
-        }
-        $("#followup_group_id").val("{{$info['followup_group_id']}}").trigger('change')*/
         var question = document.getElementById('question');
         var sortable = Sortable.create(question,{
             onEnd: function (/**Event*/evt) {
@@ -289,7 +186,7 @@
                 title: '新增问题',
                 shadeClose: false,
                 shade: 0.3,
-                area: ['60%', '60%'],
+                area: ['80%', '70%'],
                 btn: ['确定', '关闭'],
                 content: '/followup/followup/question_select?question_ids=' + question_ids ,
                 yes: function (index, layero) {
@@ -383,7 +280,7 @@
                 title: '新增问题',
                 shadeClose: false,
                 shade: 0.3,
-                area: ['60%', '60%'],
+                area: ['70%', '68%'],
                 btn: ['确定', '关闭'],
                 content: '/followup/followup/add_question',
                 yes: function (index, layero) {

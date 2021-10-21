@@ -27,7 +27,7 @@ class MedicalPersonalController extends BackendController
      */
     public function index(Request $request)
     {
-        $this->getDeps();
+
         $patient_id = $request->input('patient_id');
         $list = $this->logic->getMedicalList($request,$this->hospital_id,$this->department_id);
 

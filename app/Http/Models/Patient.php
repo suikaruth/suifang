@@ -1,9 +1,4 @@
 <?php
-/**
- * 患者
- * @author: alan
- * @Date: 17/5/2
- */
 
 namespace App\Http\Models;
 

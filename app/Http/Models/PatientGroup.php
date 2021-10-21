@@ -1,9 +1,5 @@
 <?php
-/**
- * 患者分组
- * @author: alan
- * @Date: 17/5/2
- */
+
 namespace App\Http\Models;
 
 class PatientGroup extends Base {
@@ -16,11 +12,12 @@ class PatientGroup extends Base {
         return $this->belongsTo(FollowupGroup::class,'followup_group_id','id')->where('is_del',0);
     }
 
-    /*public function hospital(){
-        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
+    /**
+     * 获取患者分组包含的患者数据
+     * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
+     */
+    public function patients(){
+        return $this->belongsToMany(Patient::class,'zpd_patient_group_relation','patient_group_id','patient_id')->withPivot('is_del')->wherePivot('is_del', 0);
     }
 
-    public function department(){
-        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
-    }*/
 }
