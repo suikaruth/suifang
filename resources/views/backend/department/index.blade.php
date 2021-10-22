@@ -8,19 +8,17 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    @if($is_admin)
-                        <div class="input-group">
-                            <select name="hospital_id" id="hospital_id" class="form-control" >
-                                <option value="">请选择医院</option>
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    @endif
                     <div class="input-group">
-                        <span class="input-group-addon">科室名称</span>
-                        <input class="form-control" name="name" value="{{$get['name']}}">
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}"
+                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <input class="form-control" name="name" value="{{$get['name']}}" placeholder="科室名称">
                     </div>
                         <div class="input-group">
                             <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>

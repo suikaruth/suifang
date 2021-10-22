@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/28
- * Time: 10:10
- */
 
 namespace App\Http\Models;
 
@@ -33,11 +27,12 @@ class Plan extends Base
         return $this->hasMany(PlanTask::class,'plan_id','id')->where('is_del',0);
     }
 
-    public function hospital(){
-        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
+    /**
+     * 获取计划所属的随访组数据
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function group(){
+        return $this->belongsTo(FollowupGroup::class,'followup_group_id','id')->where('is_del',0);
     }
 
-    public function department(){
-        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
-    }
 }

@@ -22,76 +22,55 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $hospital_id, $depart_id, $isPage, $simplepaginate = false)
+    public function getList($request, $hospital_id, $department_id, $isPage, $simplepaginate = false)
     {
         $patient_ids = $request->input('patient_ids');
         $status = $request->input('status');
         $name = $request->input('name');
         $ruyuan_zhengduan = $request->input('ruyuan_zhengduan');
-        $patient_group_id = $request->input('patient_group_id');
         $followup_group_id = $request->input('followup_group_id');
-        $where = [];
-        $hospital_id = $request->input('hospital_id');       
-        if(!empty($hospital_id))$where[] = ['in' => ['p1.hospital_id'=>$hospital_id]];
-        if ($name) {
-            $where[] = ['p1.name', 'like', '%' . $name . '%'];
-        }
-        if ($status || ($status == 0 && $status != '')) {
-            $where[] = ['p1.followup_status', '=', $status];
-        }
-        if(!empty($depart_id))$where[] = ['in' => ['p1.department_id'=>$depart_id]];
+
+        $query =  $this->model->with(['followupgroup'])
+            ->from('zpd_patient as p1')
+            ->select('p1.*')
+            ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
+            ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
+            ->when($patient_ids, function ($query) use ($patient_ids) {
+                $patient_ids = explode(',', $patient_ids);
+                return $query->whereIn('p1.patientid', $patient_ids);
+            })
+            ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
+                return $query->where('p2.ruyuan_zhengduan', 'like', "%{$ruyuan_zhengduan}%");
+            })
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->where('p4.followup_group_id', $followup_group_id);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('p1.name', 'like', '%' . $name . '%');
+            })
+            ->when(is_numeric($status), function ($query) use ($status) {
+                return $query->where('p1.followup_status', $status);
+            })
+            ->whereIn('p1.hospital_id', $hospital_id)
+            ->whereIn('p1.department_id', $department_id)
+            ->where('p1.is_del', 0)
+            ->orderBy('p1.created_at', 'desc')
+            ->orderBy('p1.id', 'desc')
+            ->groupBy('p1.patientid');
+
+
+        $query1 = clone $query;
+
         $limit = 20;
         if (!$isPage) {
             $limit = 99999;
         }
+
         if ($simplepaginate) {
-
-            return $this->model->with(['followupgroup'])
-                ->from('zpd_patient as p1')
-                ->select('p1.*')
-                ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
-                ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
-                ->when($patient_ids, function ($query) use ($patient_ids) {
-                    $patient_ids = explode(',', $patient_ids);
-                    return $query->whereIn('p1.patientid', $patient_ids);
-                })
-                ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
-                    return $query->where('p2.ruyuan_zhengduan', 'like', "%{$ruyuan_zhengduan}%");
-                })
-                ->when($followup_group_id, function ($query) use ($followup_group_id) {
-                    return $query->where('p4.followup_group_id', $followup_group_id);
-                })
-                ->where($where)
-                ->orderBy('p1.created_at', 'desc')
-                ->orderBy('p1.id', 'desc')
-                ->groupBy('p1.patientid')
-                ->where('p1.is_del', 0)
-                ->simplepaginate($limit);
+            return $query->simplepaginate($limit);
         } else {
-          
-            return $this->model->with(['followupgroup'])
-                ->from('zpd_patient as p1')
-                ->select('p1.*')
-                ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
-                ->leftJoin('zpd_followup_group_patient as p4', 'p1.patientid', '=', 'p4.patient_id')
-                ->when($patient_ids, function ($query) use ($patient_ids) {
-                    $patient_ids = explode(',', $patient_ids);
-                    return $query->whereIn('p1.id', $patient_ids);
-                })
-                ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
-                    return $query->where('p2.ruyuan_zhengduan', 'like', "%{$ruyuan_zhengduan}%");
-                })
-                ->when($followup_group_id, function ($query) use ($followup_group_id) {
-                    return $query->where('p4.followup_group_id', $followup_group_id);
-                })
-                ->where($where)
-                ->groupBy('p1.patientid')
-                ->orderBy('p1.created_at', 'desc')
-                ->orderBy('p1.id', 'desc')
-                ->paginate($limit);
-              
+            return $query1->paginate($limit);
         }
-
 
     }
 
@@ -99,9 +78,9 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getMedicalList($request,$hospital_id = [], $department_id = [])
+    public function getMedicalList($request,$hospital_id = [], $department_id = [],$followup_group_id)
     {
-        $followup_group_id = $request->input('followup_group_id');
+
         $patient_group_id = $request->input('patient_group_id');
         $name = $request->input('name');
 

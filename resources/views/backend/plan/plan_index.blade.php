@@ -118,51 +118,17 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/plan/index')}}" style="display:inline;">
-                    <input type="text" name="type" hidden="hidden" style="display: none" value="{{$type}}">
-                    <div class="input-group">
-                        <span class="input-group-addon">模板名称</span>
-                        <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$_GET['name']}}">
-                    </div>
-                    {{-- @if($is_admin)
-                    <div class="input-group">
-                        <span class="input-group-addon">所属医院</span>
-                        <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
-                            <option value="">请选择医院</option>
-                            @foreach($hospitals as $hospital)
-                                <option value="{{$hospital['id']}}" @if(is_numeric($get['hospital_id']) && $get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    @endif
-                    <div class="input-group">
-                        <select name="department_id" id="department_id" class="form-control">
-                            <option value="">请选择科室</option>
-                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
-                                @foreach($deps as $dp)
-                                    <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>-->
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control">
-                            <option value="">请选择随访组</option>
-                            @if(!empty($get['followup_group_id']) || !empty($get['department_id']))
-                                @foreach($groups as $gp)
-                                    <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>--}}
+
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
-                            {{--@if(!empty($get['patient_group_id']) || !empty($get['followup_group_id']))--}}
-                                @foreach($patientgroup as $pg)
-                                    <option value="{{$pg['id']}}" @if(is_numeric($get['patient_group_id']) && $get['patient_group_id'] == $pg['id']) selected @endif>{{$pg['name']}}</option>
+                                @foreach($patientgroup as $patient_group_id=>$pg)
+                                    <option value="{{$patient_group_id}}" @if($get['patient_group_id'] == $patient_group_id) selected @endif>{{$pg}}</option>
                                 @endforeach
-                            {{--@endif--}}
                         </select>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" name="name" id="name" class="form-control" placeholder="计划名称" value="{{$_GET['name']}}">
                     </div>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
@@ -172,24 +138,23 @@
                     <a class="btn" href="{{url('/followup/plan/edit')}}" style="float: right"><i class="fa fa-plus"></i> 新 增</a>
                 </div>
             </div>
-            <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
         </div>
         <div class="box-body">
             <div class="page col-md-12">
                 <div class="page-sidebar col-md-1">
                     <ul class="sidebar-list">
                         <li >
-                            <a href="{{url('/followup/plan/index')}}?status=&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if(!$status && $status != '0') class="active"@endif>
+                            <a href="{{url('/followup/plan/index')}}?status=&name={{$get['name']}}&patient_group_id={{$get['patient_group_id']}}" @if(!$get['status'] && $get['status'] != '0') class="active"@endif>
                                 <p>全部计划({{$allCount}})</p>
                             </a>
                         </li>
                         <li >
-                            <a href="{{url('/followup/plan/index')}}?status=0&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($status == '0') class="active"@endif>
+                            <a href="{{url('/followup/plan/index')}}?status=0&name={{$get['name']}}&patient_group_id={{$get['patient_group_id']}}" @if($get['status'] == '0') class="active"@endif>
                                 <p>启用计划({{$StartCount}})</p>
                             </a>
                         </li>
                         <li >
-                            <a href="{{url('/followup/plan/index')}}?status=1&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($status==1) class="active"@endif>
+                            <a href="{{url('/followup/plan/index')}}?status=1&name={{$get['name']}}&patient_group_id={{$get['patient_group_id']}}" @if($get['status'] == 1) class="active"@endif>
                                 <p>停用计划({{$StopCount}})</p>
                             </a>
                         </li>
@@ -200,22 +165,13 @@
                         @if (count($list) > 0)
                             @foreach($list as $vo)
                                 <li>
-                                    <a href="?plan_id={{$vo['id']}}&status={{$status}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id)class="active"@endif>
+                                    <a href="?plan_id={{$vo['id']}}&status={{$status}}&name={{$name}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id)class="active"@endif>
                                         <p>{{$vo['name']}}</p>
-                                        <!--去除医院、科室和计划绑定关系 delete by xjl @20211012-->
-                                       <!-- @if($is_admin)
-                                            <p>{{$vo['hospital']['hospital_name']}}</p>
-                                        @endif
-                                        <p>{{$vo['department']['name']}}</p>-->
                                     </a>
                                 </li>
                             @endforeach
                         @endif
                     </ul>
-
-                    <div class="input-group text-center">
-                        {!! $list->render() !!}
-                    </div>
                 </div>
                 <div class="col-md-9 page-content">
                     <div class="toolbar">
@@ -239,16 +195,19 @@
                             <li class="col-md-6">
                                 <label>状态：<span style="color: #303133">@if($info){{\App\Http\Models\Plan::$statusMap[$info['status']]}}@endif</span></label>
                             </li>
-                            <!--@if($is_admin)
-                                <li class="col-md-6">
-                                    <label>所属医院：<span style="color: #303133">@if($info){{$info['hospital']['hospital_name']}}@endif</span></label>
-                                </li>
-                            @endif-->
                             <li class="col-md-6">
-                                <label>所属随访组：<span style="color: #303133">@if($info){{$info['followup_group']}}@endif</span></label>
+                                <label>所属随访组：<span style="color: #303133">@if($info){{$info['group']['name']}}@endif</span></label>
                             </li>
                             <li class="col-md-6">
-                                <label>患者分组：<span style="color: #303133">@if($info){{$info['patient_group']}}@endif</span></label>
+                                <label>患者分组：
+                                    <span style="color: #303133">
+                                        @if($info)
+                                            @foreach(explode(',',$info['patient_group_id']) as $patient_group_id)
+                                                {{$patientgroup[$patient_group_id]}}
+                                            @endforeach
+                                        @endif
+                                    </span>
+                                </label>
                             </li>
 
                         </ul>
@@ -264,7 +223,6 @@
                                     <th>随访表单</th>
                                     <th>预计开始时间</th>
                                     <th>预计结束时间</th>
-{{--                                    <th>随访率</th>--}}
                                 </tr>
                             </thead>
                             @if (count($followup_list) > 0)
@@ -275,7 +233,6 @@
                                         <th>{{$vo['info']['name']}}</th>
                                         <th>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}{{$vo['start_day_type1']}}</th>
                                         <th>{{$day_type_list[$vo['end_day_type']]['dict_name']}}{{$vo['end_day']}}{{$vo['end_day_type1']}}</th>
-{{--                                        <th>{{$vo['sfpercent']}}</th>--}}
                                     </tr>
                                 @endforeach
                                 </tbody>
@@ -285,11 +242,9 @@
                 </div>
             </div>
         </div>
-        <!-- /.box-body -->
 
         <div class="box-footer clearfix text-center">
         </div>
-
     </div>
     <script>
         var ue = UE.getEditor('container');

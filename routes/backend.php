@@ -116,7 +116,6 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/plan/index',['uses' => 'PlanController@index',]);
     Route::get('/plan/editStatusStop/{id?}',['uses' => 'PlanController@editStatusStop',]);
     Route::get('/plan/editStatusStart/{id?}',['uses' => 'PlanController@editStatusStart',]);
-    Route::get('/plan/taskEditStatus/{id?}',['uses' => 'PlanController@taskEditStatus',]);
     Route::any('/plan/edit/{id?}',['uses' => 'PlanController@edit',]);
     Route::get('/plan/add_template',['uses' => 'PlanController@addTemplate',]);
     Route::post('/plan/getDisease',['uses' => 'PlanController@getDisease',]);

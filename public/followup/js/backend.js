@@ -426,10 +426,10 @@ setInterval (function () {
         if(data.code == 200)
         {
             if(data.num == 0){
-                $('#newicon').find('img').attr('src','/followup/ext/adminlte/dist/img/xiaoxi.jpg');
+                $('#newicon').find('sup').css('display', 'none');
             }else{
-                $('#newicon').find('img').attr('src','/followup/ext/adminlte/dist/img/xiaoxiw.png');
+                $('#newicon').find('sup').css('display', 'block');
             }
         }
     },'json');
-}, 1000000);
+}, 1000);

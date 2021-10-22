@@ -29,7 +29,7 @@ class MedicalPersonalController extends BackendController
     {
 
         $patient_id = $request->input('patient_id');
-        $list = $this->logic->getMedicalList($request,$this->hospital_id,$this->department_id);
+        $list = $this->logic->getMedicalList($request,$this->hospital_id,$this->department_id,$this->followup_group_id);
 
         $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid', $patient_id)->first();

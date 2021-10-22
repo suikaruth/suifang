@@ -53,26 +53,8 @@ class PatientPlanController extends BackendController
 
     public function index(Request $request)
     {
-        $where = [];
-        $name = $request->input('name');
-        $this->assign('name', $name);
-        if ($name)
-            $where[] = ['name', 'like', '%' . $name . '%'];
-        $where['status'] = 0;
-        $hospital_id = $request->input('hospital_id');
-        $followup_group_id = $request->input('followup_group_id');
-        $patient_group_id = $request->input('patient_group_id');
-        $str = '';
-        if ($followup_group_id) {
-            $str = "(find_in_set(" . $followup_group_id . ",followup_group_id))";
-        }
-        if ($patient_group_id) {
-            if (!empty($str))
-                $str .= ' and ';
-            $str .= "(find_in_set(" . $patient_group_id . ",patient_group_id))";
-        }
+        $list = $this->planLogic->getList($request,$this->followup_group_id);
 
-        $list = $this->planLogic->getList($where, [], ['*'], 10, [], $str);
         foreach ($list as $key => $val) {
             if ($key == 0) {
                 $plan_id_temp = $val['id'];
@@ -82,18 +64,15 @@ class PatientPlanController extends BackendController
         if (!$plan_id) {
             $plan_id = $plan_id_temp;
         }
+        $plan_id = $request->input('plan_id');
+        $plan_id = $plan_id ?: $list[0]['id'];
 
+        $patientgroup = [];
+        if($this->getPatientGroups($this->followup_group_id)->isNotEmpty()){
+            $patientgroup = $this->getPatientGroups($this->followup_group_id)->pluck('name','id')->toArray();
+        }
 
-        $this->getfollowupgroup();
-        $this->getpatientgroup();
-        $this->assign('list', $list);
-
-        $list->appends($_GET);
-        $this->assign('status_array', $this->planModel->mp_status);
-
-        $this->assign('plan_id', $plan_id);
-
-        return admin_view('patient_plan.patient_plan_index');
+        return admin_view('patient_plan.patient_plan_index',compact('list','plan_id','patientgroup'));
     }
 
     public function detail(Request $request)

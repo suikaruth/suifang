@@ -101,56 +101,21 @@
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/patient_plan/index')}}" style="display:inline;">
                     <div class="input-group">
-                        <span class="input-group-addon">模板名称</span>
-                        <input type="text" name="name" id="name" class="form-control" placeholder="名称" value="{{$name}}">
-                    </div>
-                    {{--@if($is_admin)
-                    <div class="input-group">
-                        <span class="input-group-addon">所属医院</span>
-                        <select name="hospital_id" id="hospital_id" class="form-control" placeholder="请选择医院">
-                            <option value="">请选择医院</option>
-                            @foreach($hospitals as $hospital)
-                                <option value="{{$hospital['id']}}" @if(is_numeric($get['hospital_id']) && $get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                        <select name="patient_group_id" id="patient_group_id" class="form-control">
+                            <option value="">请选择患者分组</option>
+                            @foreach($patientgroup as $patient_group_id=>$pg)
+                                <option value="{{$patient_group_id}}" @if($get['patient_group_id'] == $patient_group_id) selected @endif>{{$pg}}</option>
                             @endforeach
                         </select>
                     </div>
-                    @endif
                     <div class="input-group">
-                        <select name="department_id" id="department_id" class="form-control">
-                            <option value="">请选择科室</option>
-                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
-                                @foreach($deps as $dp)
-                                    <option value="{{$dp['depart_id']}}" @if(is_numeric($get['department_id']) && $get['department_id'] == $dp['depart_id']) selected @endif>{{$dp['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control">
-                            <option value="">请选择随访组</option>
-                            @if(!empty($get['followup_group_id']) || !empty($get['department_id']))
-                                @foreach($groups as $gp)
-                                    <option value="{{$gp['id']}}" @if(is_numeric($get['followup_group_id']) && $get['followup_group_id'] == $gp['id']) selected @endif>{{$gp['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>--}}
-                    <div class="input-group">
-                        <select name="patient_group_id" id="patient_group_id" class="form-control">
-                            <option value="">请选择患者分组</option>
-                            {{--@if(!empty($get['patient_group_id']) || !empty($get['followup_group_id']))--}}
-                                @foreach($patientgroup as $pg)
-                                    <option value="{{$pg['id']}}" @if(is_numeric($get['patient_group_id']) && $get['patient_group_id'] == $pg['id']) selected @endif>{{$pg['name']}}</option>
-                                @endforeach
-                            {{--@endif--}}
-                        </select>
+                        <input type="text" name="name" id="name" class="form-control" placeholder="计划名称" value="{{$get['name']}}">
                     </div>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                 </form>
             </div>
-            <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
         </div>
         <div class="box-body">
             <div class="page col-md-12">
@@ -159,40 +124,29 @@
                         @if (count($list) > 0)
                             @foreach($list as $vo)
                                 <li>
-                                    <a href="?plan_id={{$vo['id']}}&name={{$name}}&hospital_id={{$get['hospital_id']}}&page={{$get['page']}}&department_id={{$get['department_id']}}&followup_group_id={{$get['followup_group_id']}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
+                                    <a href="?plan_id={{$vo['id']}}&name={{$name}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
                                         <p>{{$vo['name']}}</p>
-                                        <!--@if($is_admin)
-                                            <p>{{$vo['hospital']['hospital_name']}}</p>
-                                        @endif
-                                        <p>{{$vo['department']['name']}}</p>-->
                                     </a>
                                 </li>
                             @endforeach
                         @endif
                     </ul>
-
-                    <div class="input-group text-center">
-                        {!! $list->render() !!}
-                    </div>
                 </div>
                 <div class="col-md-10 page-content">
                     <iframe frameborder="no" scrolling="yes" id="external-frame" src="/followup/patient_plan/detail?plan_id={{$plan_id}}" style="width: 100%;height: 99%;"></iframe>
                 </div>
             </div>
         </div>
-        <!-- /.box-body -->
     </div>
     <script>
         $('.edit').click(function () {
             var id = $(this).attr('data-id');
-            //var hospital_id = '{{$info['hospital_id']}}';
             layer.open({
                 type: 2,
                 title: '计划分派',
                 shadeClose: false,
                 shade: 0.3,
                 area: ['60%', '65%'],
-                //content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id,
                 content: '/followup/patient_plan/edit?id='+id,
                 btn: ['确定','关闭'],
                 yes: function (index, layero) {

@@ -20,9 +20,18 @@ class DepartmentLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where = [], $field = ['*'], $orderBy = ['sort' => 'asc', 'created_at' => 'desc'], $limit = 20, $groupBy = '')
+    public function getList($request, $hospital_id = '', $department_id = '')
     {
-        $list = $this->model->pageData($where, $field, $orderBy, $limit, $groupBy);
+        $name = $request->input('name');
+
+        $list = $this->model
+            ->when($name, function ($query) use ($name) {
+                return $query->where('name', 'like', '%' . $name . '%');
+            })
+            ->whereIn('hospital_id', $hospital_id)
+            ->whereIn('depart_id', $department_id)
+            ->paginate(20);
+
         return $list;
     }
 

@@ -53,7 +53,7 @@ class BackendController extends Controller
             $this->pageSize = 20;
 
             $admin_role = $this->admin_user->role->isNotEmpty() ? $this->admin_user->role->pluck('name')->toArray() : [];
-            $this->is_admin = in_array('超级管理员', $admin_role) ? true : false;
+            $this->is_admin = in_array('超级管理员', $admin_role)?true:false;
             view()->share('is_admin', $this->is_admin);
 
             //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据；管理员返回所有随访组数据
@@ -327,6 +327,21 @@ class BackendController extends Controller
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 return $query->where('hospital_id', $hospital_id);
             })
+            ->get();
+    }
+
+
+    /**
+     * 获取随访组下患者分组
+     */
+    public function getPatientGroups($followup_group_id = '')
+    {
+
+        return PatientGroup::query()
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->where('followup_group_id', $followup_group_id);
+            })
+            ->where('is_del',0)
             ->get();
     }
 

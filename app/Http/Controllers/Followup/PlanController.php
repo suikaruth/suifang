@@ -41,178 +41,47 @@ class PlanController extends BackendController
 
     public function index(Request $request)
     {
-        $where = $statusWhere = [];
-        $status = $request->input('status');
-        $this->assign('status', $status);
-        if ($status || $status == '0')
-            $where['status'] = $status;
-        $name = $request->input('name');
-        $this->assign('name', $name);
-        if ($name) {
-            $where[] = ['name', 'like', '%' . $name . '%'];
-            $statusWhere[] = ['name', 'like', '%' . $name . '%'];
-        }
-        $followup_group_id = $request->input('followup_group_id');
-        $patient_group_id = $request->input('patient_group_id');
-        $str = '';
-        if ($followup_group_id) {
-            $str = "(find_in_set(" . $followup_group_id . ",followup_group_id))";
-        }
-        if ($patient_group_id) {
-            if (!empty($str))
-                $str .= ' and ';
-            $str .= "(find_in_set(" . $patient_group_id . ",patient_group_id))";
-        }
-        /*$department_id = $request->input('department_id');//去除科室和病区查询 delete by xjl @20211012
-        if($department_id){
-            $where['department_id'] = $department_id;
-            $statusWhere['department_id'] = $department_id;
-        }else {
-            if($this->department_id) {
-                $where['department_id'] = $this->department_id;
-                $statusWhere['department_id'] = $this->department_id;
-            }
-        }
-        $hospital_id = $request->input('hospital_id');
-        if ($hospital_id){
-            $this->assign('hospital_id',$hospital_id);
-            $statusWhere['hospital_id'] = $where['hospital_id'] = $hospital_id;
-            $list = $this->logic->getList($where,[],['*'],10,[],$str);
+        $list = $this->logic->getList($request,$this->followup_group_id);
 
-            unset($where['status']);
-            $allCount = $this->logic->getCount($where,[],$str);
-            $statusWhere['status'] = 0;
-            $StartCount = $this->logic->getCount($statusWhere,[],$str);
-            $statusWhere['status'] = 1;
-            $StopCount = $this->logic->getCount($statusWhere,[],$str);
-
-        }elseif ($this->hospital_id){
-            $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
-            $list = $this->logic->getList($where,$whereIn,['*'],10,[],$str);
-
-            unset($where['status']);
-            $allCount = $this->logic->getCount($where,$whereIn,$str);
-            $statusWhere['status'] = 0;
-            $StartCount = $this->logic->getCount($statusWhere,$whereIn,$str);
-            $statusWhere['status'] = 1;
-            $StopCount = $this->logic->getCount($statusWhere,$whereIn,$str);
-
-        }else{
-            $list = $this->logic->getList($where,[],['*'],10,[],$str);
-
-            unset($where['status']);
-            $allCount = $this->logic->getCount($where,[],$str);
-            $statusWhere['status'] = 0;
-            $StartCount = $this->logic->getCount($statusWhere,[],$str);
-            $statusWhere['status'] = 1;
-            $StopCount = $this->logic->getCount($statusWhere,[],$str);
-        }*/
-        $list = $this->logic->getList($where, [], ['*'], 10, [], $str);
-
-        unset($where['status']);
-        $allCount = $this->logic->getCount($where, [], $str);
-        $statusWhere['status'] = 0;
-        $StartCount = $this->logic->getCount($statusWhere, [], $str);
-        $statusWhere['status'] = 1;
-        $StopCount = $this->logic->getCount($statusWhere, [], $str);
-
-        $followup_group_list = FollowupGroup::get();
-        $followup_group_list = array_column(json_decode(json_encode($followup_group_list), true), NULL, 'id');
-        $patent_group_list = PatientGroup::get();
-        $patent_group_list = array_column(json_decode(json_encode($patent_group_list), true), NULL, 'id');
-        foreach ($list as $key => $val) {
-            if ($key == 0) {
-                $plan_id_temp = $val['id'];
-            }
-        }
-        $this->assign('list', $list);
+        $allCount = count($list);
+        $StartCount = $list->where('status', 0)->count();
+        $StopCount = $list->where('status', 1)->count();
 
         $plan_id = $request->input('plan_id');
+        $plan_id = $plan_id ?: $list[0]['id'];
 
         $followup_list = $mission_list = [];
 
-        if ($plan_id || $plan_id_temp) {
-            if (!$plan_id)
-                $plan_id = $plan_id_temp;
-
-            $info = $this->logic->getInfo($plan_id);
-            if ($info) {
-                if ($info['plan_task']) {
-                    foreach ($info['plan_task'] as $key => $val) {
-                        if ($val['type'] == 1) {
-                            $followup_info = $this->followupLogic->getInfo($val['template_id']);
-                            $followup_list[$key] = $val;
-                            $followup_list[$key]['info'] = $followup_info;
-                        } elseif ($val['type'] == 2) {
-                            $mission_info = $this->missionLogic->getInfo($val['template_id']);
-                            $mission_list[$key] = $val;
-                            $mission_list[$key]['info'] = $mission_info;
-                        }
+        $info = $this->logic->getInfo($plan_id);
+        if ($info) {
+            if ($info['plan_task']) {
+                foreach ($info['plan_task'] as $key => $val) {
+                    if ($val['type'] == 1) {
+                        $followup_info = $this->followupLogic->getInfo($val['template_id']);
+                        $followup_list[$key] = $val;
+                        $followup_list[$key]['info'] = $followup_info;
+                    } elseif ($val['type'] == 2) {
+                        $mission_info = $this->missionLogic->getInfo($val['template_id']);
+                        $mission_list[$key] = $val;
+                        $mission_list[$key]['info'] = $mission_info;
                     }
                 }
-
-                $followup_group_id = explode(',', $info['followup_group_id']);
-                $followup_group = [];
-                foreach ($followup_group_id as $ke => $va) {
-                    $followup_group[] = $followup_group_list[$va]['name'];
-                }
-                $info['followup_group'] = implode(',', $followup_group);
-                $patient_group_id = explode(',', $info['patient_group_id']);
-                $patent_group = [];
-                foreach ($patient_group_id as $ke => $va) {
-                    $patent_group[] = $patent_group_list[$va]['name'];
-                }
-                $info['patient_group'] = implode(',', $patent_group);
             }
         }
 
-        $day_type_list = $this->dictLogic->getListByType('', 2);//modify by xjl 去除医院关联关系 @20211012
+        //modify by xjl 去除医院关联关系 @20211012
+        $day_type_list = $this->dictLogic->getListByType('', 2);
         $day_type_list = array_column(json_decode(json_encode($day_type_list), true), NULL, 'dict_id');
 
+        $patientgroup = [];
+        if($this->getPatientGroups($this->followup_group_id)->isNotEmpty()){
+            $patientgroup = $this->getPatientGroups($this->followup_group_id)->pluck('name','id')->toArray();
+        }
 
-        $this->getfollowupgroup();
-        $this->getpatientgroup();
-        $this->assign('day_type_list', $day_type_list);
-
-        $this->assign('status_array', $this->model->mp_status);
-        $this->assign('info', $info);
-        $this->assign('followup_list', $followup_list);
-        $this->assign('mission_list', $mission_list);
-        $this->assign('allCount', $allCount);
-        $this->assign('StartCount', $StartCount);
-        $this->assign('StopCount', $StopCount);
-        $this->assign('plan_id', $plan_id);
-        $list->appends($_GET);
-
-        return admin_view('plan.plan_index');
+        return admin_view('plan.plan_index',compact('list','plan_id','day_type_list','info',
+        'followup_list','mission_list','allCount','StartCount','StopCount','patientgroup'));
     }
 
-    public function editStatusStop($id)
-    {
-        $data['id'] = $id;
-        $data['status'] = 1;
-        $msg = $this->logic->edit($data);
-        $msg['url'] = '/followup/plan/index';
-        return $this->ajaxReturn($msg);
-    }
-
-    public function editStatusStart($id)
-    {
-        $data['id'] = $id;
-        $data['status'] = 0;
-        $msg = $this->logic->edit($data);
-        $msg['url'] = '/followup/plan/index';
-        return $this->ajaxReturn($msg);
-    }
-
-    public function taskEditStatus($id)
-    {
-        $data['id'] = $id;
-        $data['is_del'] = 1;
-        $msg = $this->planTaskLogic->edit($data);
-        $msg['url'] = '/followup/plan/index';
-        return $this->ajaxReturnWithQuery($msg);
-    }
 
     public function edit(Request $request, $id = 0)
     {
@@ -431,6 +300,34 @@ class PlanController extends BackendController
         $this->assign('is_canyu', $post['is_canyu'] ?? 2);
 
         return admin_view('plan.plan_edit_template');
+    }
+
+    /**
+     * 停用
+     * @param $id
+     * @return mixed
+     */
+    public function editStatusStop($id)
+    {
+        $data['id'] = $id;
+        $data['status'] = 1;
+        $msg = $this->logic->edit($data);
+        $msg['url'] = '/followup/plan/index';
+        return $this->ajaxReturn($msg);
+    }
+
+    /**
+     * 启用
+     * @param $id
+     * @return mixed
+     */
+    public function editStatusStart($id)
+    {
+        $data['id'] = $id;
+        $data['status'] = 0;
+        $msg = $this->logic->edit($data);
+        $msg['url'] = '/followup/plan/index';
+        return $this->ajaxReturn($msg);
     }
 
 }

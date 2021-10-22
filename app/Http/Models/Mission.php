@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/21
- * Time: 17:41
- */
 
 namespace App\Http\Models;
 

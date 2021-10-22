@@ -21,18 +21,31 @@ class PlanLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where=[],$whereIn=[],$field=['*'],$limit=10,$orWhere=[],$str=''){
-        $where['is_del'] = 0;
-        if (!empty($whereIn)){
-            return $this->model->when(!empty($str),function ($query) use ($str){
-                return $query->whereRaw($str);
-            })->where($where)->whereIn($whereIn[0],$whereIn[1])->orWhere($orWhere)->select($field)->simplepaginate($limit);
-        }else{
-            return $this->model->when(!empty($str),function ($query) use ($str){
-                return $query->whereRaw($str);
-            })->where($where)->orWhere($orWhere)->select($field)->simplepaginate($limit);
-        }
+    public function getList($request,$followup_group_id = '')
+    {
+        $name = $request->input('name');
+        $patient_group_id = $request->input('patient_group_id');
+        $status = $request->input('status')??0;
+
+        $list = $this->model
+            ->when($name, function ($query) use ($name) {
+                return $query->where('name', 'like', '%' . $name . '%');
+            })
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->where('followup_group_id', $followup_group_id);
+            })
+            ->when($patient_group_id, function ($query) use ($patient_group_id) {
+                return $query->whereRaw("find_in_set($patient_group_id,patient_group_id)");
+            })
+            ->when(is_numeric($status), function ($query) use ($status) {
+                return $query->where('status', $status);
+            })
+            ->where('is_del',0)
+            ->get();
+
+        return $list;
     }
+
 
     public function getInfo($id)
     {
