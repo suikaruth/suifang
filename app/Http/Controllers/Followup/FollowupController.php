@@ -20,7 +20,6 @@ class FollowupController extends BackendController
     {
         parent::__construct();
         $this->logic = new FollowupLogic();
-        $this->model = new Followup();
         $this->followupQuestionLogic = new FollowupQuestionLogic();
         $this->followupQuestionModel = new FollowupQuestion();
         $this->questionLogic = new QuestionLogic();
@@ -30,92 +29,114 @@ class FollowupController extends BackendController
 
     public function index(Request $request)
     {
+        $list = $this->logic->getList($request,$this->followup_group_id);
+
         $followup_id = $request->input('followup_id');
-        $followup_group_id = $request->input('followup_group_id');
-
-        $name = $request->input('name');
-        $this->assign('name', $name);
-
-        $where = [];
-        if ($name)
-            $where[] = ['name', 'like', '%' . $name . '%'];
-
-        if ($followup_group_id)
-            $where['followup_group_id'] = $followup_group_id;
-
-        $list = $this->logic->getList($where);
-
-        foreach ($list as $key => $val) {
-            if ($key == 0) {
-                $followup_id_temp = $val['id'];
-            }
-        }
-
-        $this->assign('list', $list);
-
-
-        if ($followup_id || $followup_id_temp) {
-            if (!$followup_id)
-                $followup_id = $followup_id_temp;
-
+        $followup_id = $followup_id ?: $list[0]['id'];
+        //获取表单详情数据
+        $info = [];
+        if($followup_id){
             $info = $this->logic->getInfo($followup_id);
-            if ($info) {
-                foreach ($info['followup_question'] as $key => $val) {
-                    $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-                    if (!empty($questionInfo)) {
-                        $info['followup_question'][$key]['question'] = $questionInfo['question'];
-                        $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                        $info['followup_question'][$key]['value'] = in_array($questionInfo['type'], [3, 4]) ? $questionInfo['value'] : explode(',', $questionInfo['value']);
-                    }
+
+            foreach ($info['followup_question'] as $key => $val) {
+                $questionInfo = $this->questionLogic->getInfo($val['question_id']);
+                if (!empty($questionInfo)) {
+                    $info['followup_question'][$key]['question'] = $questionInfo['question'];
+                    $info['followup_question'][$key]['type'] = $questionInfo['type'];
+                    $info['followup_question'][$key]['value'] = in_array($questionInfo['type'], [3, 4]) ? $questionInfo['value'] : explode(',', $questionInfo['value']);
                 }
-                $info['mp_type_text'] = $this->model->mp_type[$info['type']];
-                $info['mp_fangshi_text'] = $this->model->mp_fangshi[$info['fangshi']];
             }
-        } else {
-            $info = [];
         }
 
-        $this->assign('info', $info);
-        $this->assign('followup_id', $followup_id);
         $list->appends($_GET);
-        return admin_view('followup.followup_index');
+        return admin_view('followup.followup_index', compact('list', 'info','followup_id'));
     }
 
-    public function edit(Request $request, $id = 0)
+    public function add(Request $request)
     {
         if ($this->isPost()) {
             $post = $request->all();
-            $sort = $post['sort'];
-            $question_ids = $post['question_id'];
-            unset($post['sort']);
-            unset($post['question_id']);
-            DB::beginTransaction();
-            $msg = $this->logic->edit($post);
-            $this->followupQuestionModel->where('followup_id', $post['id'])->update(['is_del' => 1, 'updated_at' => date('Y-m-d H:i:s', time())]);
-            if ($post['id']) {
-                $data['followup_id'] = $post['id'];
-            } else {
-                $data['followup_id'] = $msg['id'];
-            }
-            unset($post['id']);
-            if (!empty($sort)) {
-                foreach ($sort as $key => $val) {
-                    $data['sort'] = $val;
-                    $data['question_id'] = $question_ids[$key];
-                    $data['created_at'] = date('Y-m-d H:i:s', time());
-                    $id = $this->followupQuestionModel->insertGetId($data);
-                    if ($id <= 0) {
-                        DB::rollback();
-                        $msg = ['msg' => '保存失败'];
-                        return $this->ajaxReturn($msg);
+
+            $followup = DB::transaction(function () use ($post) {
+
+                $post['followup_group_id'] = $this->followup_group_id;
+                $post['admin_id'] = $this->admin_id;
+                $followup = Followup::create($post);
+
+                $sort = $post['sort'];
+                $question_ids = $post['question_id'];
+
+                if($question_ids){
+                    foreach ($question_ids as $key => $question_id) {
+                        $insert[] = [
+                            'followup_id' => $followup->id,
+                            'question_id' => $question_id,
+                            'sort' => $sort[$key]??0,
+                            'created_at' => now()
+                        ];
                     }
+                    FollowupQuestion::insert($insert);
                 }
-            }
-            DB::commit();
-            $msg['url'] = '/followup/followup/index';
+
+                return $followup;
+            });
+
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => [],
+                'url'  => '/followup/followup/index',
+                'id'   => $followup->id,
+            ];
+
             return $this->ajaxReturnWithQuery($msg);
         }
-        $info = $this->logic->getInfo($id);
+
+        return admin_view('followup.add');
+    }
+
+    public function edit(Followup $info,Request $request)
+    {
+        if ($this->isPost()) {
+            $post = $request->all();
+
+
+            $followup = DB::transaction(function () use ($post,$info) {
+
+                $this->followupQuestionModel->where('followup_id', $info->id)->update(['is_del' => 1, 'updated_at' => date('Y-m-d H:i:s', time())]);
+
+                $post['admin_id'] = $this->admin_id;
+                $info->update($post);
+
+                $sort = $post['sort'];
+                $question_ids = $post['question_id'];
+
+                if($question_ids){
+                    foreach ($question_ids as $key => $question_id) {
+                        $insert[] = [
+                            'followup_id' => $info->id,
+                            'question_id' => $question_id,
+                            'sort' => $sort[$key]??0,
+                            'created_at' => now()
+                        ];
+                    }
+                    FollowupQuestion::insert($insert);
+                }
+
+                return $info;
+            });
+
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => [],
+                'url'  => '/followup/followup/index',
+                'id'   => $followup->id,
+            ];
+
+            return $this->ajaxReturnWithQuery($msg);
+        }
+
         $question_ids = [];
         if ($info)
             foreach ($info['followup_question'] as $key => $val) {
@@ -128,11 +149,32 @@ class FollowupController extends BackendController
                 $question_ids[] = $val['question_id'];
             }
 
-        $this->assign('question_ids', implode(',', $question_ids));
-        $this->assign('info', $info);
-        $this->assign('mp_type', $this->model->mp_type);
-        $this->assign('mp_fangshi', $this->model->mp_fangshi);
-        return admin_view('followup.followup_edit');
+        $question_ids = implode(',', $question_ids);
+
+        return admin_view('followup.followup_edit',compact('info','question_ids'));
+    }
+
+    /**
+     * 复制模板
+     * @param $id
+     * @return mixed
+     */
+    public function copy(Followup $info)
+    {
+        $info['name'] = $info['name'] . '(复制)';
+        foreach ($info['followup_question'] as $key => $val) {
+            $questionInfo = $this->questionLogic->getInfo($val['question_id']);
+            if (!empty($questionInfo)) {
+                $info['followup_question'][$key]['question'] = $questionInfo['question'];
+                $info['followup_question'][$key]['type'] = $questionInfo['type'];
+                $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
+            }
+            $question_ids[] = $val['question_id'];
+        }
+
+        $question_ids = implode(',', $question_ids);
+
+        return admin_view('followup.copy',compact('info','question_ids'));
     }
 
     public function questionSelect(Request $request)
@@ -180,30 +222,6 @@ class FollowupController extends BackendController
         $this->assign('list', $list);
 
         return admin_view('followup.followup_question_select');
-    }
-
-    public function copy($id)
-    {
-        $info = $this->logic->getInfo($id);
-
-        $info['name'] = $info['name'] . '(复制)';
-        unset($info['id']);
-
-        foreach ($info['followup_question'] as $key => $val) {
-            $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-            if (!empty($questionInfo)) {
-                $info['followup_question'][$key]['question'] = $questionInfo['question'];
-                $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
-            }
-            $question_ids[] = $val['question_id'];
-        }
-
-        $this->assign('info', $info);
-        $this->assign('mp_type', $this->model->mp_type);
-        $this->assign('mp_fangshi', $this->model->mp_fangshi);
-        $this->assign('question_ids', implode(',', $question_ids));
-        return admin_view('followup.followup_edit');
     }
 
     public function addQuestion(Request $request)

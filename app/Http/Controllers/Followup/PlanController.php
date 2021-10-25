@@ -207,8 +207,8 @@ class PlanController extends BackendController
         $type = $request->input('type');
         $where = [];
         $whereIn = [];
-        if (!empty($ids) && $ids != 'null')
-            $whereIn = ['followup_group_id', explode(',', $ids)];
+        if ($this->followup_group_id)
+            $whereIn = ['followup_group_id', [$this->followup_group_id]];
 
         $list = [];
         if ($type == 1) {
@@ -277,14 +277,13 @@ class PlanController extends BackendController
     {
         $post = $request->all();
         $type = $post['type'];
-        $hospital_id = $post['hospital_id'];
 
         if ($type == 1) {
             $info = $this->followupLogic->getInfo($post['template_id']);
         } elseif ($type == 2) {
             $info = $this->missionLogic->getInfo($post['template_id']);
         }
-        $day_type_list = $this->dictLogic->getListByType($hospital_id, 2);
+        $day_type_list = $this->dictLogic->getListByType($this->hospital_id, 2);
 
         $this->assign('day_type_list', $day_type_list);
         $this->assign('type', $type);

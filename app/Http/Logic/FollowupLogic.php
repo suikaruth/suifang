@@ -21,13 +21,20 @@ class FollowupLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where=[],$whereIn=[],$orderBy=['created_at','desc'],$field=['*'],$limit=10,$orWhere=[]){
-        $where['is_del'] = 0;
-        if (!empty($whereIn)){
-            return $this->model->where($where)->whereIn($whereIn[0],$whereIn[1])->orWhere($orWhere)->orderBy($orderBy[0],$orderBy[1])->select($field)->simplepaginate($limit);
-        }else{
-            return $this->model->where($where)->orWhere($orWhere)->orderBy($orderBy[0],$orderBy[1])->select($field)->simplepaginate($limit);
-        }
+    public function getList($request, $followup_group_id = '')
+    {
+        $name = $request->input('name');
+
+        return $this->model
+            ->when($name, function ($query) use ($name) {
+                return $query->where('name', 'like', '%' . $name . '%');
+            })
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->where('followup_group_id', $followup_group_id);
+            })
+            ->where('is_del', 0)
+            ->latest()
+            ->simplePaginate(10);
     }
 
     public function getInfo($id)

@@ -96,8 +96,7 @@
                 </script>
                 <div class="form-title">
                     <span style="font-size: 20px">随访计划</span>
-                    <a class="btn add_template" data-type="1" style="float:right;margin-right: 20px;"><i
-                                class="fa fa-plus"></i> 新 增</a>
+                    <a class="btn add_template" data-type="1" style="float:right;margin-right: 20px;"><i class="fa fa-plus"></i> 新 增</a>
                 </div>
                 <div class="form-group">
                     <table class="table table-bordered table-hover">
@@ -107,7 +106,6 @@
                             <th>随访表单</th>
                             <th>预计开始时间</th>
                             <th>预计结束时间</th>
-                            {{--                                <th>随访率</th>--}}
                             <th>操作</th>
                         </tr>
                         </thead>
@@ -118,7 +116,6 @@
                                     <th>{{$key+1}}</th>
                                     <th>{{$vo['info']['name']}}<input name="followup_id[]" style="display: none"
                                                                       value="{{$vo['info']['id']}}"></th>
-
                                     <th><span>{{$day_type_list[$vo['start_day_type']]['dict_name']}}{{$vo['start_day']}}天</span><input
                                                 name="followup_start_day[]" style="display: none"
                                                 value="{{$vo['start_day']}}"><input name="followup_start_day_type[]"
@@ -196,8 +193,6 @@
         });
 
         $('.add_template').click(function () {
-            var hospital_id = $("#hospital_id").val();
-            var department_id = $("#department_id").val();
 
             var mission_ids = $('#mission_ids').val();
             var followup_ids = $('#followup_group_id').val();
@@ -210,7 +205,7 @@
                     shade: 0.3,
                     area: ['60%', '60%'],
                     btn: ['确定', '关闭'],
-                    content: '/followup/plan/add_template?type=1&ids=' + followup_ids + '&hospital_id=' + hospital_id + '&department_id=' + department_id,
+                    content: '/followup/plan/add_template?type=1&ids=' + followup_ids,
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];
                         var data = iframeWin.getData();
@@ -267,7 +262,7 @@
                     shade: 0.3,
                     area: ['60%', '60%'],
                     btn: ['确定', '关闭'],
-                    content: '/followup/plan/add_template?type=2&ids=' + mission_ids + '&hospital_id=' + hospital_id,
+                    content: '/followup/plan/add_template?type=2&ids=' + mission_ids,
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];
                         var data = iframeWin.getData();
@@ -294,7 +289,6 @@
         $(".box").on("click", ".edit_template", function () {
             var type = $(this).attr('data-type');
             var template_id = $(this).attr('data-template-id');
-            var hospital_id = $("#hospital_id").val();
 
             var item = $(this).parent().parent();
 
@@ -321,7 +315,7 @@
                 shade: 0.3,
                 area: ['60%', '60%'],
                 btn: ['确定', '关闭'],
-                content: '/followup/plan/edit_template?type=' + type + '&template_id=' + template_id + '&hospital_id=' + hospital_id
+                content: '/followup/plan/edit_template?type=' + type + '&template_id=' + template_id
                     + '&start_day=' + start_day + '&start_day_type=' + start_day_type + '&end_day=' + end_day + '&end_day_type=' + end_day_type + '&start_day_type1=' + start_day_type1 + '&end_day_type1=' + end_day_type1 + '&is_canyu=' + is_canyu,
                 yes: function (index, layero) {
                     var iframeWin = window[layero.find('iframe')[0]['name']];

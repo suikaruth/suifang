@@ -41,7 +41,7 @@
 @section('content')
     <script src="{{ URL::asset('/followup/js/Sortable.js')}}" type="text/javascript"></script>
     <div class="box">
-        <form action="/followup/followup/edit" method="post" class="form_single">
+        <form action="{{ route('followup.edit',['id'=>$info->id]) }}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-title">
                     <span style="font-size: 20px">基本信息</span>
@@ -50,15 +50,15 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">模板名称：</span>
-                            <input name="name" class="form-control" value="@if($info){{$info['name']}}@endif" data-rule="required">
+                            <input name="name" class="form-control" value="{{$info['name']}}f" data-rule="required">
                         </div>
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">模板类型：</span>
-                            @foreach($mp_type as $key=>$vo)
+                            @foreach(\App\Http\Models\Followup::$mp_type as $key=>$vo)
                                 <div class="pretty circle primary">
-                                    <input type="radio" name="type" value="{{$key}}" @if($key==$info['type'] || $key == 1) checked @endif >
+                                    <input type="radio" name="type" value="{{$key}}" @if($key==$info['type']) checked @endif >
                                     <label><i class="default"></i>{{$vo}}</label>
                                 </div>
                             @endforeach
@@ -67,9 +67,9 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">随访方式：</span>
-                            @foreach($mp_fangshi as $key=>$vo)
+                            @foreach(\App\Http\Models\Followup::$mp_fangshi as $key=>$vo)
                                 <div class="pretty circle primary">
-                                    <input type="radio" name="fangshi" value="{{$key}}" @if($key==$info['fangshi'] || $key == 1) checked @endif >
+                                    <input type="radio" name="fangshi" value="{{$key}}" @if($key==$info['fangshi']) checked @endif >
                                     <label><i class="default"></i>{{$vo}}</label>
                                 </div>
                             @endforeach
@@ -82,7 +82,6 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="form-group" id="question">
-                            @if($info)
                                 @foreach($info['followup_question'] as $val)
                                     @if($val['type'] == 1)
                                         <div class="form-group question" >
@@ -133,7 +132,6 @@
                                         </div>
                                     @endif
                                 @endforeach
-                            @endif
                         </div>
                     </div>
                 </div>
@@ -143,9 +141,7 @@
                 <a class="btn add_new" ><i class="fa fa-plus"></i> 题库新增题目</a>
             </div>
             <div class="box-footer">
-                <input type="hidden" name="id" value="@if($info){{$info['id']}}@endif"/>
                 <input type="hidden" id="question_ids" value="@if($question_ids){{$question_ids}}@endif"/>
-                <input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
                 <button  type="submit" class="btn btn-primary ladda-button ajax-post" data-style="slide-up" target-form="form_single">
                     <span class="ladda-label">提 交</span>
                 </button>

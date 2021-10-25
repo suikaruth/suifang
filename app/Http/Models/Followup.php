@@ -1,28 +1,41 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/26
- * Time: 9:56
- */
 
 namespace App\Http\Models;
 
 
 class Followup extends Base
 {
+    const TYPE_COMMON   = 1;
+    const TYPE_SPECIAL  = 2;
+
+    const MODE_WX   = 1;
+    const MODE_TEL  = 2;
+
     protected $table = 'followup';
 
     protected $primarykey = 'id';
 
-    public $mp_type = [
-        1 => '常规随访',
-        2 => '专病随访'
+    public $timestamps = true;
+
+    protected $fillable = [
+        'followup_group_id',
+        'name',
+        'description',
+        'disease_id',
+        'admin_id',
+        'type',
+        'fangshi',
+        'is_del'
     ];
 
-    public $mp_fangshi = [
-        1 => '微信随访',
-        2 => '电话随访'
+    public static $mp_type = [
+        self::TYPE_COMMON => '常规随访',
+        self::TYPE_SPECIAL => '专病随访'
+    ];
+
+    public static $mp_fangshi = [
+        self::MODE_WX => '微信随访',
+        self::MODE_TEL => '电话随访'
     ];
 
     public function followup_question(){

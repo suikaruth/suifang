@@ -93,12 +93,13 @@ Route::group(['middleware' => ['web']], function () {
 
     /*随访模板*/
     Route::get('/followup/index',['uses' => 'FollowupController@index',]);
-    Route::any('/followup/edit/{id?}',['uses' => 'FollowupController@edit',]);
-    Route::get('/followup/drop/{id?}',['uses' => 'FollowupController@drop',]);
+    Route::any('/followup/add',['uses' => 'FollowupController@add','as'=>'followup.add']);
+    Route::any('/followup/edit/{info}',['uses' => 'FollowupController@edit','as'=>'followup.edit']);
+    Route::any('/followup/copy/{info}',['uses' => 'FollowupController@copy','as'=>'followup.copy']);
     Route::any('/followup/question_select',['uses' => 'FollowupController@questionSelect',]);
-    Route::post('/followup/getDisease',['uses' => 'FollowupController@getDisease',]);
-    Route::any('/followup/copy/{id?}',['uses' => 'FollowupController@copy',]);
     Route::any('/followup/add_question',['uses' => 'FollowupController@addQuestion',]);
+    Route::post('/followup/getDisease',['uses' => 'FollowupController@getDisease',]);
+    Route::get('/followup/drop/{id?}',['uses' => 'FollowupController@drop',]);
 
     /*患者管理*/
     Route::get('/patient/index',['uses' => 'PatientController@index']);

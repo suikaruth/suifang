@@ -6,10 +6,6 @@
 @endsection
 @section('content')
     <div class="box">
-        <div class="box-header">
-
-        </div>
-        <!-- /.box-header -->
         <div class="box-body" style="text-align: center">
             <div class="form-group">
                 <div class="input-group">
