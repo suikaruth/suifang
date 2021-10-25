@@ -38,39 +38,53 @@
     <div class="box">
         <script type="text/javascript" src="{{ asset('/followup/js/multiselect.min.js') }}"></script>
         <div class="box-body">
-            <div class="form-title">
-                <span style="font-size: 20px;float: left;">计划分派患者</span>
-            </div>
             <div class="row">
                 <div class="col-xs-12 form-group">
                     <div class="input-group">
-                        <span class="input-group-addon">随访组</span>
-                        <select name="followup_group_id" id="followup_group_id" class="form-control" data-msg="请选择医院">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control" disabled="disabled">
                             <option value="">请选择随访组</option>
-                            @if (!empty($followupGroupAllList))
-                                @foreach($followupGroupAllList as $followupGroup)
-                                    <option value="{{$followupGroup['id']}}" @if($get['followup_group_id'] == $followupGroup['id']) selected @endif>{{$followupGroup['name']}}</option>
+                            @foreach($select_group_admin as $followupGroup)
+                                <option value="{{$followupGroup['id']}}"
+                                        @if($current_group->id == $followupGroup['id']) selected @endif>{{$followupGroup['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}"
+                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="department_id" id="department_id" class="form-control">
+                            <option value="">请选择科室</option>
+                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
+                                @foreach($deps as $dep)
+                                    <option value="{{$dep['depart_id']}}"
+                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                                 @endforeach
                             @endif
                         </select>
                     </div>
                     <div class="input-group">
-                        <span class="input-group-addon">患者分组</span>
-                        <select name="patient_group_id" id="patient_group_id" class="form-control" data-msg="请选择医院" disabled>
+                        <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
+                            @foreach($patientgroups as $patientgroup)
+                                <option value="{{$patientgroup['id']}}"
+                                        @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
+                            @endforeach
                         </select>
                     </div>
-                    <a class="btn search" href="#"><i class="fa fa-search"></i> 搜索</a>
-                    <script>
-                        $('#followup_group_id').select2()
-                        $('#patient_group_id').select2()
-                    </script>
+                    <a class="btn search" href="javascript:void(0)"><i class="fa fa-search"></i> 搜索</a>
                 </div>
                 <div class="col-xs-5">
                     <select name="from[]" id="multi_d"  class="form-control" multiple="multiple" style="height: 100%;min-height: 150px;">
                         @if($noPlanPatientList)
                             @foreach($noPlanPatientList as $patient)
-                                <option value="{{$patient['patient_id']}}">{{$patient['patient']['name']}} -- @if ($patient['patient']['sex']==1)男@elseif ($patient['patient']['sex']==2)女@endif -- {{$patient['patient']['department_name']}}</option>
+                                <option value="{{$patient['patientid']}}">{{$patient['name']}} -- @if ($patient['sex']==1)男@elseif ($patient['sex']==2)女@endif -- {{$patient['department']['name']}}</option>
                             @endforeach
                         @endif
                     </select>
@@ -85,84 +99,50 @@
                     <select  name="to[]" id="multi_d_to" class="form-control" multiple="multiple" style="height: 100%;min-height: 150px;">
                         @if($patientPlanList)
                             @foreach($patientPlanList as $patient)
-                                <option value="{{$patient['patient_id']}}" @if ($patient['disabled'] == true) disabled @endif>{{$patient['patient']['name']}} -- @if ($patient['patient']['sex']==1)男@elseif ($patient['patient']['sex']==2)女@endif -- {{$patient['patient']['department_name']}}</option>
+                                <option value="{{$patient['patient_id']}}" @if ($patient['disabled'] == true) disabled @endif>{{$patient['patient']['name']}} -- @if ($patient['patient']['sex']==1)男@elseif ($patient['patient']['sex']==2)女@endif -- {{$patient['patient']['department']['name']}}</option>
                             @endforeach
                         @endif
                     </select>
                 </div>
             </div>
         </div>
-        {!! csrf_field() !!}
         <input type="hidden" name="patient_id_disabled" id="patient_id_disabled" value="{{$patientPlanPatientIdDisabled}}">
         <input type="hidden" name="patient_id_enabled" id="patient_id_enabled" value="{{$patientPlanPatientIdEnabled}}">
+        <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
         <script type="text/javascript">
             $('.search').click(function () {
-                var followup_group_id = $("#followup_group_id").val();
+
                 var patient_group_id = $("#patient_group_id").val();
                 var patient_id_enabled = $("#patient_id_enabled").val();
                 var patient_id_disabled = $("#patient_id_disabled").val();
-                var hospital_id = '{{$_GET['hospital_id']}}';
-                var department_id = '{{$_GET['department_id']}}';
+                var hospital_id = $("#hospital_id").val();
+                var department_id = $("#department_id").val();
                 var patient_ids = patient_id_disabled + ',' + patient_id_enabled;
-                if (patient_group_id){
-                    $.ajax({
-                        url: "/followup/patient_plan/by_patient_group",
-                        type: "post",
-                        data: {patient_ids: patient_ids,patient_group_id:patient_group_id},
-                        success: function (data) {
-                            $("#multi_d").find("option").remove();
-                            for (var item in data) {
-                                if (data[item]['patient']['sex']==1){
-                                    data[item]['patient']['sex'] = '男';
-                                }else if(data[item]['patient']['sex']==2) {
-                                    data[item]['patient']['sex'] = '女';
-                                }
-                                var html = '<option value="'+data[item]['patient_id']+'">'+data[item]['patient']['name']+' -- '+data[item]['patient']['sex']+' -- '+data[item]['patient']['department_name']+'</option>'
-                                $("#multi_d").append(html);
+
+                $.ajax({
+                    url: "/followup/patient_plan/getNoPlanPatient",
+                    type: "post",
+                    data: {
+                        patient_ids: patient_ids,
+                        hospital_id:hospital_id,
+                        department_id:department_id,
+                        patient_group_id:patient_group_id
+                    },
+                    success: function (data) {
+                        $("#multi_d").find("option").remove();
+                        for (var item in data) {
+                            if (data[item]['sex']==1){
+                                data[item]['sex'] = '男';
+                            }else if(data[item]['sex']==2) {
+                                data[item]['sex'] = '女';
                             }
+                            var html = '<option value="'+data[item]['patientid']+'">'+data[item]['name']+' -- '+data[item]['sex']+' -- '+data[item]['department']['name']+'</option>'
+                            $("#multi_d").append(html);
                         }
-                    });
-                }else{
-                    $.ajax({
-                        url: "/followup/patient_plan/by_followup_group",
-                        type: "post",
-                        data: {followup_group_id: followup_group_id,patient_ids:patient_ids,hospital_id:hospital_id,department_id:department_id},
-                        success: function (data) {
-                            $("#multi_d").find("option").remove();
-                            for (var item in data) {
-                                if (data[item]['patient']['sex']==1){
-                                    data[item]['patient']['sex'] = '男';
-                                }else if(data[item]['patient']['sex']==2) {
-                                    data[item]['patient']['sex'] = '女';
-                                }
-                                var html = '<option value="'+data[item]['patient_id']+'">'+data[item]['patient']['name']+' -- '+data[item]['patient']['sex']+' -- '+data[item]['patient']['department_name']+'</option>'
-                                $("#multi_d").append(html);
-                            }
-                        }
-                    });
-                }
+                    }
+                });
             });
-            
-            $("#followup_group_id").change(function() {
-                var followup_group_id = $("#followup_group_id").val();
-                $("#patient_group_id").find(".patient_group").remove();
-                if (followup_group_id=='' || followup_group_id == undefined){
-                    $('#patient_group_id').attr('disabled','disabled')
-                }else {
-                    $('#patient_group_id').removeAttr('disabled');
-                    $.ajax({
-                        url: "/followup/patient_plan/get_patient_group",
-                        type: "post",
-                        data: {followup_group_id: followup_group_id},
-                        success: function (data) {
-                            for (var item in data) {
-                                var html = '<option class="patient_group" value="'+data[item]['id']+'">'+data[item]['name']+'</option>'
-                                $("#patient_group_id").append(html);
-                            }
-                        }
-                    });
-                }
-            });
+
 
             $(document).ready(function($) {
                 $('#multi_d').multiselect({

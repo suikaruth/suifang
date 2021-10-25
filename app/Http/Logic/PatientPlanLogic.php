@@ -45,16 +45,17 @@ class PatientPlanLogic extends Base
      */
     public function getListByPlanId($id)
     {
-
-        return $this->model->join(env('DB_PREFIX') . 'patient', env('DB_PREFIX') . 'patient_plan.patient_id', '=', env('DB_PREFIX') . 'patient.patientid')
-            ->with(['patient'])
-            ->where(env('DB_PREFIX') . 'patient_plan.plan_id', $id)
-            ->where(env('DB_PREFIX') . 'patient_plan.is_del', 0)
-            ->where(env('DB_PREFIX') . 'patient.is_die', 0)
-            ->where(env('DB_PREFIX') . 'patient.is_del', 0)
-            ->groupBy(env('DB_PREFIX') . 'patient_plan.patient_id')
-            ->orderBy(env('DB_PREFIX') . 'patient_plan.start_time', 'asc')
+        return $this->model->with(['patient.department'])
+            ->from('zpd_patient_plan as pp')
+            ->join('zpd_patient as p', 'pp.patient_id', '=', 'p.patientid')
+            ->where('pp.plan_id', $id)
+            ->where( 'pp.is_del', 0)
+            ->where('p.is_die', 0)
+            ->where('p.is_del', 0)
+            ->groupBy('pp.patient_id')
+            ->orderBy('pp.start_time', 'asc')
             ->get();
+
     }
 
     public function getCountByPatient($patient_ids, $statusWhere = [], $where = [])

@@ -37,14 +37,10 @@ class FollowupController extends BackendController
         $info = [];
         if($followup_id){
             $info = $this->logic->getInfo($followup_id);
-
-            foreach ($info['followup_question'] as $key => $val) {
-                $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-                if (!empty($questionInfo)) {
-                    $info['followup_question'][$key]['question'] = $questionInfo['question'];
-                    $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                    $info['followup_question'][$key]['value'] = in_array($questionInfo['type'], [3, 4]) ? $questionInfo['value'] : explode(',', $questionInfo['value']);
-                }
+            foreach ($info['question'] as $key => $questionInfo) {
+                $info['followup_question'][$key]['question'] = $questionInfo['question'];
+                $info['followup_question'][$key]['type'] = $questionInfo['type'];
+                $info['followup_question'][$key]['value'] = in_array($questionInfo['type'], [3, 4]) ? $questionInfo['value'] : explode(',', $questionInfo['value']);
             }
         }
 
@@ -100,7 +96,6 @@ class FollowupController extends BackendController
         if ($this->isPost()) {
             $post = $request->all();
 
-
             $followup = DB::transaction(function () use ($post,$info) {
 
                 $this->followupQuestionModel->where('followup_id', $info->id)->update(['is_del' => 1, 'updated_at' => date('Y-m-d H:i:s', time())]);
@@ -110,7 +105,6 @@ class FollowupController extends BackendController
 
                 $sort = $post['sort'];
                 $question_ids = $post['question_id'];
-
                 if($question_ids){
                     foreach ($question_ids as $key => $question_id) {
                         $insert[] = [
@@ -122,7 +116,6 @@ class FollowupController extends BackendController
                     }
                     FollowupQuestion::insert($insert);
                 }
-
                 return $info;
             });
 
@@ -138,16 +131,12 @@ class FollowupController extends BackendController
         }
 
         $question_ids = [];
-        if ($info)
-            foreach ($info['followup_question'] as $key => $val) {
-                $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-                if (!empty($questionInfo)) {
-                    $info['followup_question'][$key]['question'] = $questionInfo['question'];
-                    $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                    $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
-                }
-                $question_ids[] = $val['question_id'];
-            }
+        foreach ($info['question'] as $key => $questionInfo) {
+            $info['followup_question'][$key]['question'] = $questionInfo['question'];
+            $info['followup_question'][$key]['type'] = $questionInfo['type'];
+            $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
+            $question_ids[] = $questionInfo['id'];
+        }
 
         $question_ids = implode(',', $question_ids);
 
@@ -162,14 +151,12 @@ class FollowupController extends BackendController
     public function copy(Followup $info)
     {
         $info['name'] = $info['name'] . '(复制)';
-        foreach ($info['followup_question'] as $key => $val) {
-            $questionInfo = $this->questionLogic->getInfo($val['question_id']);
-            if (!empty($questionInfo)) {
-                $info['followup_question'][$key]['question'] = $questionInfo['question'];
-                $info['followup_question'][$key]['type'] = $questionInfo['type'];
-                $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
-            }
-            $question_ids[] = $val['question_id'];
+        $question_ids = [];
+        foreach ($info['question'] as $key => $questionInfo) {
+            $info['followup_question'][$key]['question'] = $questionInfo['question'];
+            $info['followup_question'][$key]['type'] = $questionInfo['type'];
+            $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
+            $question_ids[] = $questionInfo['id'];
         }
 
         $question_ids = implode(',', $question_ids);

@@ -174,5 +174,6 @@
         window.onload = function () {
             setIframeHeight(document.getElementById('external-frame'));
         };
+
     </script>
 @endsection

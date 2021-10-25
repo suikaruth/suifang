@@ -105,7 +105,6 @@
                     <th>住院号</th>
                     <th>性别</th>
                     <th>年龄</th>
-                    <!--<th>科室</th>-->
                     <th>入院诊断</th>
                     <th>入院日期</th>
                     <th>出院日期</th>
@@ -121,7 +120,6 @@
                     <th>{{$vo['diagnosis']['zhuyuan_num']}}</th>
                     <th>@if ($vo['patient']['sex'] ==1 ) 男 @elseif ($vo['patient']['sex'] == 2) 女 @endif</th>
                     <th>{{$vo['patient']['age']}}</th>
-                    <!--<th>{{$vo['patient']['department_name']}}</th>-->
                     <th>{{$vo['diagnosis']['ruyuan_zhengduan']}}</th>
                     <th>{{$vo['diagnosis']['ruyuan_time']}}</th>
                     <th>{{$vo['diagnosis']['chuyuan_time']}}</th>
@@ -141,23 +139,20 @@
         <script>
             $('.edit').click(function () {
                 var id = $(this).attr('data-id');
-                //var hospital_id = '{{$info['hospital_id']}}';
-                //var department_id = '{{$info['department_id']}}';
                 layer.open({
                     type: 2,
-                    title: '计划分派',
+                    title: '计划分派患者',
                     shadeClose: false,
                     shade: 0.3,
                     area: ['80%', '80%'],
-                    //content: '/followup/patient_plan/edit?id='+id+'&hospital_id='+hospital_id+'&department_id='+department_id,
-                    content: '/followup/patient_plan/edit?id='+id,
+                    content: '/followup/patient_plan/edit/'+id,
                     btn: ['确定','关闭'],
                     yes: function (index, layero) {
                         var iframeWin = window[layero.find('iframe')[0]['name']];
                         var patient_id_disabled = iframeWin.$('#patient_id_disabled').val();
                         var patient_id_enabled = iframeWin.$('#patient_id_enabled').val();
                         $.ajax({
-                            url: "/followup/patient_plan/edit",
+                            url: "/followup/patient_plan/edit/"+id,
                             type: "post",
                             data: {patient_id_disabled:patient_id_disabled,patient_id_enabled: patient_id_enabled,plan_id:id},
                             success: function (data) {

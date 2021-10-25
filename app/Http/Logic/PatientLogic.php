@@ -224,6 +224,33 @@ class PatientLogic extends BaseLogic
         return [$total, $wx, $tel, $list->toArray()];
     }
 
+
+    /**
+     * 不在随访计划下患者数据
+     */
+    public function getNoPlanPatient($patient_group_id = [], $patientId = [], $hospital_id = [], $department_id = [])
+    {
+        return $this->model->with(['patientgroup','department'])
+            ->from('zpd_patient as p')
+            ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
+            ->when($patient_group_id, function ($query) use ($patient_group_id) {
+                return $query->whereIn('pgr.patient_group_id', $patient_group_id);
+            })
+            ->when($patientId, function ($query) use ($patientId) {
+                return $query->whereNotIn('p.patientid', $patientId);
+            })
+            ->whereIn('p.hospital_id', $hospital_id)
+            ->whereIn('p.department_id', $department_id)
+            ->where('p.is_del', 0)
+            ->where('pgr.is_del', 0)
+            ->select('p.*')
+            ->groupBy('p.patientid')
+            ->orderBy('p.patientid')
+            ->get();
+
+    }
+
+
     /**
      * djc 2021/07/15 详细信息 弹窗 病案记录 病程记录 手术信息等
      */

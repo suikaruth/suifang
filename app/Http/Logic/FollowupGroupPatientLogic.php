@@ -18,8 +18,4 @@ class FollowupGroupPatientLogic extends BaseLogic
         $this->model = new FollowupGroupPatient();
     }
 
-    public function getNoPlanPatientByFollowupGroup($followupGroupId,$patientPlanPatientId){
-        return $this->model->with(['patient'])->whereIn('followup_group_id',$followupGroupId)->whereNotIn('patient_id',$patientPlanPatientId)->where('is_del',0)->get();
-    }
-
 }

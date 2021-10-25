@@ -131,10 +131,8 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/patientgroup/batchDrop',['uses' => 'PatientGroupController@batchDrop']);
 
     Route::get('/patient_plan/index',['uses' => 'PatientPlanController@index',]);
-    Route::any('/patient_plan/edit/{id?}',['uses' => 'PatientPlanController@edit',]);
-    Route::post('/patient_plan/get_patient_group',['uses' => 'PatientPlanController@getPatientGroupByFollowupGroup',]);
-    Route::post('/patient_plan/by_patient_group',['uses' => 'PatientPlanController@getNoPlanPatientByPatientGroup',]);
-    Route::post('/patient_plan/by_followup_group',['uses' => 'PatientPlanController@getNoPlanPatientByFollowupGroup',]);
+    Route::any('/patient_plan/edit/{plan}',['uses' => 'PatientPlanController@edit',]);
+    Route::post('/patient_plan/getNoPlanPatient',['uses' => 'PatientPlanController@getNoPlanPatient',]);
     Route::any('/patient_plan/detail',['uses' => 'PatientPlanController@detail',]);
 
 

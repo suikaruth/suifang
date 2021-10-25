@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/26
- * Time: 9:57
- */
 
 namespace App\Http\Logic;
 
@@ -40,7 +34,7 @@ class FollowupLogic extends BaseLogic
     public function getInfo($id)
     {
         return $this->model
-            ->with(['followup_question'])
+            ->with(['followup_question','question'])
             ->where('id',$id)
             ->first();
     }
