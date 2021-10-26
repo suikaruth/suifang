@@ -51,7 +51,7 @@ class ScheduleController extends BackendController
 
             return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
         }
-        $this->getfollowup($patient['hospital_id']);
+        $this->getfollowup();
         $dicts = (new Dict())->selectData(['hospital_id' => $patient['hospital_id'], 'dict_type' => 2]);
 
         return admin_view('schedule.add', compact('dicts', 'patient'));

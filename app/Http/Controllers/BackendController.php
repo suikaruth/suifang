@@ -159,16 +159,11 @@ class BackendController extends Controller
     /**
      * 获取随访表单
      */
-    public function getfollowup($hospital_id = 0)
+    public function getfollowup()
     {
-        $where = [];
-        if ($this->admin_id != 1 && !$hospital_id) {
-            $where['hospital_id'] = $this->hospital_id;
-        } elseif ($hospital_id) {
-            $where['hospital_id'] = $hospital_id;
-        }
-        if ($this->department_id)
-            $where['department_id'] = $this->department_id;
+        if ($this->followup_group_id)
+            $where['followup_group_id'] = $this->followup_group_id;
+
         $followupModel = new Followup();
         $followups = $followupModel->selectData($where);
         $this->assign('followups', $followups);

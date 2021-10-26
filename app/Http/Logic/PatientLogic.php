@@ -241,6 +241,7 @@ class PatientLogic extends BaseLogic
             })
             ->whereIn('p.hospital_id', $hospital_id)
             ->whereIn('p.department_id', $department_id)
+            ->where('p.is_die', 0)
             ->where('p.is_del', 0)
             ->where('pgr.is_del', 0)
             ->select('p.*')

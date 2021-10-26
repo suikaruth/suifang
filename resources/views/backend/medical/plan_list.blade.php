@@ -1,7 +1,7 @@
 <div class="title">
     <span>{{$patient['name']}}基本信息</span>
     &nbsp;
-    <a href="javascript:void(0);" data-title="详细信息-{{$patient->name}}" data-width="90%" data-height="90%"
+    <a href="javascript:void(0);" data-title="详细信息-{{$patient->name}}" data-width="95%" data-height="95%"
        data-url="{{ route('patient.detail', ['patient' => $patient->patientid])}}"
        class="btn btn-sm ajax-dialog">详细信息
     </a>
@@ -62,12 +62,12 @@
 <div class="title">
     <span>随访反馈</span>&nbsp;&nbsp;
     @if($patient['followup_status'] != 2 && $patient_id)
-        <a href="javascript:void(0);" data-title="添加随访表单" data-width="60%" data-height="82%"
+        <a href="javascript:void(0);" data-title="添加随访表单" data-width="55%" data-height="55%"
            data-url="{{ route('schedule.add', ['patient' => $patient->patientid])}}"
            class="btn btn-sm ajax-dialog"><i class="fa fa-plus"></i>添加随访表单
         </a>
     @endif
-    <a href="javascript:void(0);" data-title="转随访方式" data-width="50%" data-height="50%"
+    <a href="javascript:void(0);" data-title="转随访方式" data-width="55%" data-height="55%"
        data-url="{{ route('schedule.batch_change', ['patient' => $patient->patientid])}}"
        class="btn btn-sm ajax-dialog">批量转换随访方式
     </a>

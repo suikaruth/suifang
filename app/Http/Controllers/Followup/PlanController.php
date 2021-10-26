@@ -1,13 +1,6 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/28
- * Time: 10:21
- */
 
 namespace App\Http\Controllers\Followup;
-
 
 use App\Http\Controllers\BackendController;
 use App\Http\Logic\DictLogic;
@@ -41,11 +34,18 @@ class PlanController extends BackendController
 
     public function index(Request $request)
     {
-        $list = $this->logic->getList($request,$this->followup_group_id);
+        $original_list = $list = $this->logic->getList($request,$this->followup_group_id);
 
-        $allCount = count($list);
-        $StartCount = $list->where('status', 0)->count();
-        $StopCount = $list->where('status', 1)->count();
+        $allCount = count($original_list);
+        $StartCount = $original_list->where('status', 0)->count();
+        $StopCount = $original_list->where('status', 1)->count();
+
+        $status = $request->input('status');
+
+        //过滤选中状态的计划数据
+        if (is_numeric($status)) {
+            $list = $original_list->where('status', $status);
+        }
 
         $plan_id = $request->input('plan_id');
         $plan_id = $plan_id ?: $list[0]['id'];

@@ -68,47 +68,28 @@ class PatientPlanController extends BackendController
     {
         $plan_id = $request->input('plan_id');
 
-        $followup_group_list = FollowupGroup::get();
-        $followup_group_list = array_column(json_decode(json_encode($followup_group_list), true), NULL, 'id');
-        $patent_group_list = PatientGroup::get();
-        $patent_group_list = array_column(json_decode(json_encode($patent_group_list), true), NULL, 'id');
         $info = $this->planLogic->getInfo($plan_id);
         if ($info) {
-            $followup_group_id = explode(',', $info['followup_group_id']);
-            $followup_group = [];
-            foreach ($followup_group_id as $ke => $va) {
-                $followup_group[] = $followup_group_list[$va]['name'];
-            }
-            $info['followup_group'] = implode(',', $followup_group);
             $patient_group_id = explode(',', $info['patient_group_id']);
-            $patent_group = [];
-            foreach ($patient_group_id as $ke => $va) {
-                $patent_group[] = $patent_group_list[$va]['name'];
-            }
-            $info['patient_group'] = implode(',', $patent_group);
+
+            $patent_group_list = PatientGroup::query()
+                ->whereIn('id', $patient_group_id)
+                ->pluck('name')->toArray();
+
+            $info['patient_group'] = implode(',', $patent_group_list);
         }
 
         $patientPlanList = $this->logic->getList(['zpd_patient_plan.plan_id' => $plan_id], 'patient_id');
 
         foreach ($patientPlanList as &$val) {
-            $departmentInfo = $this->departmentLogic->getOne(['depart_id' => $val['patient']['department_id']]);
-            $val['patient']['department_name'] = $departmentInfo['name'];
-            $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($val['patient']['id']);
-            if (!empty($diagnosisInfo)) {
-                $val['patient']['zhuyuan_num'] = $diagnosisInfo['zhuyuan_num'];
-            } else {
-                $val['patient']['zhuyuan_num'] = '';
+            $val['patient']['zhuyuan_num'] = $val['patient']['diagnosis']['zhuyuan_num']??'';
+            $val['patient_group_name'] = '';
+            if($val['patient']['patientgroup']->isNotEmpty()){
+                $val['patient_group_name'] = implode(',', $val['patient']['patientgroup']->pluck('name')->toArray());
             }
-            $pgInfo = $this->patientGroupRelationLogic->getInfoByPatientId($val['patient_id']);
-            $val['patient_group_name'] = $pgInfo['patientgroup']['name'];
         }
 
-        $this->assign('status_array', $this->planModel->mp_status);
-        $this->assign('info', $info);
-        $this->assign('patientPlanList', $patientPlanList);
-        $this->assign('plan_id', $plan_id);
-
-        return admin_view('patient_plan.patient_plan_detail');
+        return admin_view('patient_plan.patient_plan_detail',compact('info','plan_id','patientPlanList'));
     }
 
     public function edit(Plan $plan,Request $request)
@@ -190,27 +171,10 @@ class PatientPlanController extends BackendController
         }
 
         //查询当前随访组下的患者分组
-        if($this->getPatientGroups($this->followup_group_id)->isNotEmpty()){
-            $patientgroup = $this->getPatientGroups($this->followup_group_id)->pluck('name','id')->toArray();
-        }
+        $patientgroup = $this->getPatientGroups($this->followup_group_id)->pluck('id')->toArray();
 
         //获取不在随访计划下的患者数据
-        $noPlanPatientList = $this->patientLogic->getNoPlanPatient(array_keys($patientgroup),$patientPlanPatientId,$this->hospital_id,$this->department_id )->toArray();
-
-        $tmp = [];
-        foreach ($noPlanPatientList as $key => $val) {
-            if ($val['is_die'] == 1) {
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if (in_array($val['patientid'], $tmp)) {
-                unset($noPlanPatientList[$key]);
-                continue;
-            } else {
-                $tmp[] = $val['patientid'];
-            }
-
-        }
+        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patientgroup,$patientPlanPatientId,$this->hospital_id,$this->department_id )->toArray();
         sort($noPlanPatientList);
 
         $patientPlanPatientIdDisabled = implode(',', $patientPlanPatientIdDisabled);
@@ -240,21 +204,8 @@ class PatientPlanController extends BackendController
         }
 
         $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_group_ids,$patient_ids,$this->hospital_id,$this->department_id )->toArray();
-        $tmp = [];
-        foreach ($noPlanPatientList as $key => $val) {
-            if ($val['is_die'] == 1) {
-                unset($noPlanPatientList[$key]);
-                continue;
-            }
-            if (in_array($val['patientid'], $tmp)) {
-                unset($noPlanPatientList[$key]);
-                continue;
-            } else {
-                $tmp[] = $val['patientid'];
-            }
-
-        }
         sort($noPlanPatientList);
+
         return $this->ajaxReturn($noPlanPatientList);
     }
 

@@ -108,8 +108,8 @@
                             <td>{{$val->plan_name}}</td>
                             <td>{{$val->created_at}}</td>
                             <td>{{$val->fromname}}</td>
-                            <td>{{$statusMap[$val->status]}}</td>
-                            <td>{{$modeMap[$val->followup_mode]}}</td>
+                            <td>{{\App\Http\Models\PatientPlan::$statusMap[$val->status]}}</td>
+                            <td>{{\App\Http\Models\PatientPlan::$modeMap[$val->followup_mode]}}</td>
                             <td>{{$val->start_time > 0 ? $val->start_time : ''}}</td>
                             <td>{{$val->end_time > 0 ? $val->end_time : ''}}</td>
                             <td>{{$val->finish_time > 0 ? $val->finish_time : ''}}</td>
