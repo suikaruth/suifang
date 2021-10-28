@@ -21,7 +21,7 @@ class PlanLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$followup_group_id = '')
+    public function getList($request,$followup_group_id = '',$status = '')
     {
         $name = $request->input('name');
         $patient_group_id = $request->input('patient_group_id');
@@ -37,11 +37,10 @@ class PlanLogic extends BaseLogic
             ->when($patient_group_id, function ($query) use ($patient_group_id) {
                 return $query->whereRaw("find_in_set($patient_group_id,patient_group_id)");
             })
-//            ->when(is_numeric($status), function ($query) use ($status) {
-//                return $query->where('status', $status);
-//            })
+            ->when(is_numeric($status), function ($query) use ($status) {
+                return $query->where('status', $status);
+            })
             ->where('is_del',0)
-            ->where('status',0)
             ->latest()
             ->get();
 
