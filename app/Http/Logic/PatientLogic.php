@@ -191,15 +191,11 @@ class PatientLogic extends BaseLogic
                 return $query->whereDate('pp.start_time', '<=', $start_time)
                     ->whereDate('pp.end_time', '>=', $start_time);
             })
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('p.hospital_id', $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->where('p.department_id', $department_id);
-            })
             ->when($name, function ($query) use ($name) {
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
+            ->whereIn('p.hospital_id', $hospital_id)
+            ->whereIn('p.department_id', $department_id)
             ->where('p.is_del', 0)
             ->where('pp.is_del', 0);
 
