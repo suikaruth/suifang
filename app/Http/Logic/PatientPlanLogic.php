@@ -121,8 +121,8 @@ class PatientPlanLogic extends Base
             ->when($start_time, function ($query) use ($start_time) {
                 list($startTime, $endTime) = explode(' - ', $start_time);
 
-                $query->whereDate('a.start_time', '>=', $startTime)
-                    ->whereDate('a.end_time', '<=', $endTime . ' 23:59:59');
+                $query->whereDate('a.end_time', '>=', $startTime)
+                    ->whereDate('a.start_time', '<=', $endTime . ' 23:59:59');
 
                 $query->whereRaw("IF(a.status = 5,date(a.resulted_at) >= '" . $startTime . "' and date(a.resulted_at) <= '" . $endTime . "',1=1)");
             })

@@ -16,6 +16,9 @@
         .pointer{
             cursor: pointer;
         }
+        .table tr td {
+            text-align: center;
+        }
     </style>
 @endsection
 @section('js')
@@ -72,7 +75,9 @@
                     <th>所属科室</th>
                     <th>随访人数</th>
                     <th>随访次数</th>
+                    <th>已完成随访数</th>
                     <th class="position-relative sfwcl pointer" onclick="showInfo('sfwcl');">随访完成率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
+                    <th>待反馈随访数</th>
                     <th class="position-relative sfl pointer" onclick="showInfo('sfl');">失访率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
                     <th>返院人数</th>
                     <th class="position-relative fyl pointer" onclick="showInfo('fyl');">返院率<span class="glyphicon glyphicon-question-sign position-absolute" aria-hidden="true"></span></th>
@@ -88,7 +93,9 @@
                             <td>{{$val['department_name']}}</td>
                             <td class="pointer" onclick="totalList('patient', '{{$val['hospital_id']}}', '{{$val['department_id']}}');"><a href="javascript:void(0);">{{$val['totalUser']}}</a></td>
                             <td class="pointer" onclick="totalList('num', '{{$val['hospital_id']}}', '{{$val['department_id']}}');"><a href="javascript:void(0);">{{$val['totalNum']}}</a></td>
+                            <td>{{$val['totalOksfNum']}}</td>
                             <td>{{$val['totalOksfNum_lv']}}%</td>
+                            <td>{{$val['totalNosfNum']}}</td>
                             <td>{{$val['totalNosfNum_lv']}}%</td>
                             <td>{{$val['totalfysfNum']}}</td>
                             <td>{{$val['totalfysfNum_lv']}}%</td>

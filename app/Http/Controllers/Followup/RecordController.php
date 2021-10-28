@@ -16,8 +16,8 @@ class RecordController extends BackendController
     public function __construct()
     {
         parent::__construct();
-        $this->patientPlan      = new PatientPlan();
-        $this->followupGroup    = new FollowupGroup();
+        $this->patientPlan = new PatientPlan();
+        $this->followupGroup = new FollowupGroup();
         $this->PatientPlanLogic = new PatientPlanLogic();
     }
 
@@ -26,14 +26,14 @@ class RecordController extends BackendController
      * User: logic
      * DateTime: 2021/7/15 上午11:12
      */
-    public function statisticslist(PatientPlan $patientPlan,Request $request)
+    public function statisticslist(PatientPlan $patientPlan, Request $request)
     {
 
-        $list = $this->PatientPlanLogic->getRecordStatisticslistForToday($request,$this->hospital_id,$this->department_id);
+        $list = $this->PatientPlanLogic->getRecordStatisticslistForToday($request, $this->hospital_id, $this->department_id);
 
         $list->appends($_GET);
 
-        return admin_view('record.statisticslist',compact('list'));
+        return admin_view('record.statisticslist', compact('list'));
     }
 
     /**
@@ -44,12 +44,12 @@ class RecordController extends BackendController
     public function alreadyStatistics(Request $request)
     {
 
-        $list = $this->PatientPlanLogic->getAlreadyRecordStatistics($request,$this->hospital_id,$this->department_id);
+        $list = $this->PatientPlanLogic->getAlreadyRecordStatistics($request, $this->hospital_id, $this->department_id);
 
-        $data = self::algorithmStatistics($list,$request);
-        $data= self::algorithmCountTotal($data);
+        $data = self::algorithmStatistics($list, $request);
+        $data = self::algorithmCountTotal($data);
 
-        return admin_view('record.alreadyStatistics',compact('data'));
+        return admin_view('record.alreadyStatistics', compact('data'));
     }
 
     /**
@@ -61,11 +61,11 @@ class RecordController extends BackendController
     {
 
 
-        $list = $this->PatientPlanLogic->getNoStartRecordStatistics($request,$this->hospital_id,$this->department_id);
+        $list = $this->PatientPlanLogic->getNoStartRecordStatistics($request, $this->hospital_id, $this->department_id);
 
         $list->appends($_GET);
 
-        return admin_view('record.nostatisticslist',compact('list'));
+        return admin_view('record.nostatisticslist', compact('list'));
     }
 
 
@@ -75,24 +75,24 @@ class RecordController extends BackendController
      * DateTime: 2021/7/28 上午10:04
      * @param Request $request
      */
-    public function totalPatientList(PatientPlan $patientPlan,Request $request)
+    public function totalPatientList(PatientPlan $patientPlan, Request $request)
     {
         $type = $request->input('type');
 
-        if($type) {
-            $list = $this->PatientPlanLogic->getRecordStatisticslist($request,$this->hospital_id,$this->department_id);
+        if ($type) {
+            $list = $this->PatientPlanLogic->getRecordStatisticslist($request, $this->hospital_id, $this->department_id);
 
             $data = [];
             switch ($type) {
                 case 'patient' :
-                    foreach($list as $k => $v){
+                    foreach ($list as $k => $v) {
                         $data[$v->patientid][] = $v;
                     }
-                    $this->assign('list',$data);
+                    $this->assign('list', $data);
                     return admin_view('record.totalPatientList');
                     break;
                 case 'num' :
-                    $this->assign('list',$list);
+                    $this->assign('list', $list);
                     return admin_view('record.totalNumList');
                     break;
                 default:
@@ -108,61 +108,57 @@ class RecordController extends BackendController
      * DateTime: 2021/7/21 下午4:41
      * @param $data
      */
-    protected function algorithmStatistics($data,$request)
+    protected function algorithmStatistics($data, $request)
     {
         $hosdepart = [];
-        $depart_ids= [];
-        foreach($data as $k => $v) {
+        $depart_ids = [];
+        foreach ($data as $k => $v) {
             $depart_ids[$v->depart_id] = $v->depart_id;
             // 初始化数据信息
-            $hosdepart[$v->hospital_id.'_'.$v->depart_id] = [
-                'hospital_name'     => $v->hospital_name,
-                'department_name'   => $v->department_name,
-                'hospital_id'       => $v->hospital_id,
-                'department_id'     => $v->depart_id,
-                'totalUser'         => 0,
-                'totalNum'          => 0,
-                'totalOksfNum'      => 0,
-                'totalNosfNum'      => 0,
-                'totalfysfNum'      => 0,
-                'totalswsfNum'      => 0,
-                // 'allCountTotalNum'  => $this->PatientPlanLogic->getCountTotalNum($v->depart_id),
-                // 'allCountUsersNum'  => $this->PatientPlanLogic->allCountUsersNum($v->depart_id),
-                'allCountTotalNum'  => 0,
-                'allCountUsersNum'  => 0
+            $hosdepart[$v->hospital_id . '_' . $v->depart_id] = [
+                'hospital_name' => $v->hospital_name,
+                'department_name' => $v->department_name,
+                'hospital_id' => $v->hospital_id,
+                'department_id' => $v->depart_id,
+                'totalUser' => 0,
+                'totalNum' => 0,
+                'totalOksfNum' => 0,
+                'totalNosfNum' => 0,
+                'totalfysfNum' => 0,
+                'totalswsfNum' => 0,
+                'allCountTotalNum' => 0,
+                'allCountUsersNum' => 0
             ];
         }
         $hosdepart['heji'] = [
-            'hospital_name'     => '合计',
-            'department_name'   => '',
-            'hospital_id'       => '',
-            'department_id'     => '',
-            'totalUser'         => 0,
-            'totalNum'          => 0,
-            'totalOksfNum'      => 0,
-            'totalNosfNum'      => 0,
-            'totalfysfNum'      => 0,
-            'totalswsfNum'      => 0,
-            'allCountTotalNum'  => 0,
-            'allCountUsersNum'  => 0,
+            'hospital_name' => '合计',
+            'department_name' => '',
+            'hospital_id' => '',
+            'department_id' => '',
+            'totalUser' => 0,
+            'totalNum' => 0,
+            'totalOksfNum' => 0,
+            'totalNosfNum' => 0,
+            'totalfysfNum' => 0,
+            'totalswsfNum' => 0,
+            'allCountTotalNum' => 0,
+            'allCountUsersNum' => 0,
         ];
-        $hosdepart = self::getDepartTotal($hosdepart,$depart_ids,$request);
+        $hosdepart = self::getDepartTotal($hosdepart, $depart_ids, $request);
 
-        if(!$data->isEmpty()) {
+        if (!$data->isEmpty()) {
             $totalUserArr = [];
             foreach ($data as $k => $v) {
                 if (!empty($v->hospital_id)) {
                     // 统计随访总人数
                     $implode_k = $v->hospital_id . '_' . $v->depart_id;
-                    $totalUser = !empty($hosdepart[$implode_k]['totalUser']) ? $hosdepart[$implode_k]['totalUser'] : 1;
+                    $totalUser = $hosdepart[$implode_k]['totalUser'] ?? 1;
                     if (empty($totalUserArr[$implode_k][$v->patient_id])) {
-                        $totalUser = $hosdepart[$implode_k]['totalUser'];
                         $totalUser++;
                         $totalUserArr[$implode_k][$v->patient_id] = true;
                         $hosdepart['heji']['totalUser']++;
                     }
                     $hosdepart[$implode_k]['totalUser'] = $totalUser;
-
 
                     if ($v->status) {
                         $field = '';
@@ -184,11 +180,14 @@ class RecordController extends BackendController
                                 $field = 'totalswsfNum';
                                 break;
                         }
+
                         if ($field) {
                             $hosdepart = self::algorithmTotal($hosdepart, $v->hospital_id, $v->depart_id, $v->patient_id, $field);
                         }
                     }
+
                     $hosdepart = self::algorithmTotal($hosdepart, $v->hospital_id, $v->depart_id, '', 'totalNum');
+
                 }
             }
 
@@ -206,27 +205,24 @@ class RecordController extends BackendController
      * @param $depart_id
      * @param $field
      */
-    protected function algorithmTotal(&$hosdepart,$hospital_id,$depart_id,$patient_id = '',$field)
+    protected function algorithmTotal(&$hosdepart, $hospital_id, $depart_id, $patient_id = '', $field)
     {
-        $num = 1;
         static $uniquePatient = [];
-        if($patient_id != ''){
-            if(empty($uniquePatient[$hospital_id.'_'.$depart_id.'_'.$patient_id][$field])){
-                if(!empty($hosdepart[$hospital_id.'_'.$depart_id][$field])) {
-                    $num = $hosdepart[$hospital_id.'_'.$depart_id][$field];
-                    $num++;
-                    $hosdepart['heji'][$field] ++;
-                }
-                $hosdepart[$hospital_id.'_'.$depart_id][$field] = $num;
-                $uniquePatient[$hospital_id.'_'.$depart_id.'_'.$patient_id][$field] = 1;
-            }
+
+        if ($patient_id && !$uniquePatient[$hospital_id . '_' . $depart_id . '_' . $patient_id][$field]) {
+
+            $num = $hosdepart[$hospital_id . '_' . $depart_id][$field] ?? 1;
+            $num++;
+            $hosdepart[$hospital_id . '_' . $depart_id][$field] = $num;
+            $hosdepart['heji'][$field]++;
+
+            $uniquePatient[$hospital_id . '_' . $depart_id . '_' . $patient_id][$field] = 1;
+
         } else {
-            if(!empty($hosdepart[$hospital_id.'_'.$depart_id][$field])) {
-                $num = $hosdepart[$hospital_id.'_'.$depart_id][$field];
-                $num++;
-            }
-            $hosdepart[$hospital_id.'_'.$depart_id][$field] = $num;
-            $hosdepart['heji'][$field] ++;
+            $num = $hosdepart[$hospital_id . '_' . $depart_id][$field] ?? 1;
+            $num++;
+            $hosdepart[$hospital_id . '_' . $depart_id][$field] = $num;
+            $hosdepart['heji'][$field]++;
         }
 
         return $hosdepart;
@@ -238,18 +234,18 @@ class RecordController extends BackendController
      * DateTime: 2021/7/22 上午10:51
      * @param $data
      */
-    protected function algorithmCountTotal($data=[])
+    protected function algorithmCountTotal($data = [])
     {
-        if(!empty($data)) {
-            foreach($data as $k => $v) {
+        if (!empty($data)) {
+            foreach ($data as $k => $v) {
                 // 随访完成率
-                $data[$k]['totalOksfNum_lv'] = $v['totalNum']?number_format(($v['totalOksfNum'] / $v['totalNum']) * 100, 2):0;
+                $data[$k]['totalOksfNum_lv'] = $v['totalNum'] ? number_format(($v['totalOksfNum'] / $v['totalNum']) * 100, 2) : 0;
                 // 失访率
-                $data[$k]['totalNosfNum_lv'] = $v['totalNum']?number_format(($v['totalNosfNum'] / $v['totalNum']) * 100, 2):0;
+                $data[$k]['totalNosfNum_lv'] = $v['totalNum'] ? number_format(($v['totalNosfNum'] / $v['totalNum']) * 100, 2) : 0;
                 // 返院率
-                $data[$k]['totalfysfNum_lv'] = $v['totalUser']?number_format(($v['totalfysfNum'] / $v['totalUser']) * 100, 2):0;
+                $data[$k]['totalfysfNum_lv'] = $v['totalUser'] ? number_format(($v['totalfysfNum'] / $v['totalUser']) * 100, 2) : 0;
                 // 死亡率
-                $data[$k]['totalswsfNum_lv'] = $v['totalUser']?number_format(($v['totalswsfNum'] / $v['totalUser']) * 100, 2):0;
+                $data[$k]['totalswsfNum_lv'] = $v['totalUser'] ? number_format(($v['totalswsfNum'] / $v['totalUser']) * 100, 2) : 0;
             }
         }
         return $data;
@@ -263,32 +259,33 @@ class RecordController extends BackendController
      * @param $hosdepart
      * @param $depart_ids
      */
-    protected function getDepartTotal($hosdepart = [],$depart_ids = [],$request) {
-        if($hosdepart && $depart_ids) {
+    protected function getDepartTotal($hosdepart = [], $depart_ids = [], $request)
+    {
+        if ($hosdepart && $depart_ids) {
             $depart_ids = array_values($depart_ids);
             // 统计总人数、统计总次数
-            list($totalOne,$totalTwo) = $this->PatientPlanLogic->getDepartTotalNum($depart_ids,$request);
+            list($totalOne, $totalTwo) = $this->PatientPlanLogic->getDepartTotalNum($depart_ids, $request);
 
-            $totalOnes= [];
-            $totalTwos= [];
-            if($totalOne) {
-                foreach($totalOne as $k=>$v) {
+            $totalOnes = [];
+            $totalTwos = [];
+            if ($totalOne) {
+                foreach ($totalOne as $k => $v) {
                     $totalOnes[$v][] = $k;
                 }
             }
 
-            if($totalTwo) {
-                foreach($totalTwo as $k=>$v) {
+            if ($totalTwo) {
+                foreach ($totalTwo as $k => $v) {
                     $totalTwos[$v][] = $k;
                 }
             }
 
-            foreach($hosdepart as $k => $v) {
-                if(isset($totalOnes[$v['department_id']])) {
+            foreach ($hosdepart as $k => $v) {
+                if (isset($totalOnes[$v['department_id']])) {
                     $hosdepart[$k]['allCountUsersNum'] = count($totalOnes[$v['department_id']]);
                     $hosdepart['heji']['allCountUsersNum'] += count($totalOnes[$v['department_id']]);
                 }
-                if(isset($totalTwos[$v['department_id']])) {
+                if (isset($totalTwos[$v['department_id']])) {
                     $hosdepart[$k]['allCountTotalNum'] = count($totalTwos[$v['department_id']]);
                     $hosdepart['heji']['allCountTotalNum'] += count($totalTwos[$v['department_id']]);
                 }
