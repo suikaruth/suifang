@@ -338,9 +338,10 @@ class ScheduleController extends BackendController
                 if($diff_old_ids){
                     //获取患者所属随访组&&所属分组的计划数据
                     $plan_ids = DB::table('zpd_plan as p')
-                        ->leftJoin('zpd_followup_group_patient as fr', function ($join) {
-                            $join->whereRaw("find_in_set(fr.followup_group_id,p.followup_group_id)");
-                        })
+//                        ->leftJoin('zpd_followup_group_patient as fr', function ($join) {
+//                            $join->whereRaw("find_in_set(fr.followup_group_id,p.followup_group_id)");
+//                        })
+                        ->leftJoin('zpd_followup_group_patient as fr', 'fr.followup_group_id', '=', 'p.followup_group_id')
                         ->leftJoin('zpd_patient_group_relation as pr', function ($join) {
                             $join->whereRaw("find_in_set(pr.patient_group_id,p.patient_group_id)");
                         })
@@ -378,8 +379,7 @@ class ScheduleController extends BackendController
         }
 
         $groups = PatientGroup::query()
-            ->where('hospital_id', $patient->hospital_id)
-            ->where('department_id', $patient->department_id)
+            ->where('followup_group_id', $this->followup_group_id)
             ->where('is_del', 0)
             ->pluck('name', 'id');
         return admin_view('schedule.group', compact('patient', 'groups'));

@@ -44,7 +44,7 @@ class PlanController extends BackendController
 
         //过滤选中状态的计划数据
         if (is_numeric($status)) {
-            $list = $original_list->where('status', $status);
+            $list = $original_list->where('status', $status)->values();
         }
 
         $plan_id = $request->input('plan_id');

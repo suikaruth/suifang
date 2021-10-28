@@ -41,6 +41,7 @@ class PlanLogic extends BaseLogic
 //                return $query->where('status', $status);
 //            })
             ->where('is_del',0)
+            ->where('status',0)
             ->latest()
             ->get();
 

@@ -120,7 +120,7 @@
                 var patient_ids = patient_id_disabled + ',' + patient_id_enabled;
 
                 $.ajax({
-                    url: "/followup/patient_plan/getNoPlanPatient",
+                    url: "/followup/ajax/getNoPlanPatient",
                     type: "post",
                     data: {
                         patient_ids: patient_ids,

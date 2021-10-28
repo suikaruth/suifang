@@ -132,7 +132,7 @@ Route::group(['middleware' => ['web']], function () {
 
     Route::get('/patient_plan/index',['uses' => 'PatientPlanController@index',]);
     Route::any('/patient_plan/edit/{plan}',['uses' => 'PatientPlanController@edit',]);
-    Route::post('/patient_plan/getNoPlanPatient',['uses' => 'PatientPlanController@getNoPlanPatient',]);
+    Route::post('/ajax/getNoPlanPatient',['uses' => 'PatientPlanController@getNoPlanPatient',]);
     Route::any('/patient_plan/detail',['uses' => 'PatientPlanController@detail',]);
 
 
