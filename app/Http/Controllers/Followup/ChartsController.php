@@ -67,29 +67,18 @@ class ChartsController extends BackendController
 
     public function chartsByAdminId(Request $request)
     {
-        $start_time = $request->input('start_time');
-        if ($start_time != '') {
-            $where[] = ['start_time', '>=', strtotime(substr($start_time, 0, 10) . ' 00:00:00')];
-            $where[] = ['start_time', '<=', strtotime(substr($start_time, -10) . ' 23:59:59')];
-        }
-        $where['admin_id'] = $this->admin_id;
-        $where['status'] = 2;
-        $where['type'] = 1;
-        $followupFinishCount = $this->patientPlanLogic->getCountByAdminId($where);
-        $where['type'] = 2;
-        $missionFinishCount = $this->patientPlanLogic->getCountByAdminId($where);
-        unset($where['status']);
-        $where[] = ['status', '<>', 2];
-        $where['type'] = 1;
-        $followupUnfinishCount = $this->patientPlanLogic->getCountByAdminId($where);
-        $where['type'] = 2;
-        $missionUnfinishCount = $this->patientPlanLogic->getCountByAdminId($where);
 
-        $this->assign('followupFinishCount', $followupFinishCount);
-        $this->assign('missionFinishCount', $missionFinishCount);
-        $this->assign('followupUnfinishCount', $followupUnfinishCount);
-        $this->assign('missionUnfinishCount', $missionUnfinishCount);
-        return admin_view('charts.charts_by_admin_id');
+        $original_data = $this->patientPlanLogic->getListByfollowup($request, $this->hospital_id, $this->department_id);
+
+        $followupFinishCount = $original_data->where('type',1)->where('status',5)->count();
+        $followupUnfinishCount = $original_data->where('type',1)->where('status','<>', 5)->count();
+        $missionFinishCount = $original_data->where('type',2)->where('status',5)->count();
+        $missionUnfinishCount = $original_data->where('type',2)->where('status','<>', 5)->count();
+        
+        return admin_view('charts.charts_by_admin_id',
+            compact('followupFinishCount','followupUnfinishCount',
+                            'missionFinishCount','missionUnfinishCount')
+        );
     }
 
 }

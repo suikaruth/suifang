@@ -70,6 +70,33 @@ class PatientPlanLogic extends Base
 
 
     /**
+     * 当前随访组下的患者随访数据
+     */
+    public function getListByfollowup($request, $hospital_id = '', $department_id = '')
+    {
+        $start_time = $request->input('start_time');
+
+        return $this->model
+            ->from('zpd_patient_plan as pp')
+            ->leftJoin('zpd_patient as p', 'pp.patient_id', '=', 'p.patientid')
+            ->when($start_time, function ($query) use ($start_time) {
+                list($startTime, $endTime) = explode(' - ', $start_time);
+
+                $query->whereDate('pp.start_time', '>=', $startTime)
+                    ->whereDate('pp.start_time', '<=', $endTime);
+            })
+            ->whereIn('p.hospital_id', $hospital_id)
+            ->whereIn('p.department_id', $department_id)
+            ->where('p.is_del', 0)
+            ->where('pp.is_del', 0)
+            ->select('pp.*')
+            ->get();
+
+    }
+
+
+
+    /**
      * 获取患者随访计划数据
      * @param $patient_id
      * @return PatientPlan[]|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
@@ -162,7 +189,7 @@ class PatientPlanLogic extends Base
                 list($startTime, $endTime) = explode(' - ', $start_time);
 
                 $query->whereDate('a.start_time', '>=', $startTime)
-                    ->whereDate('a.end_time', '<=', $endTime . ' 23:59:59');
+                    ->whereDate('a.end_time', '<=', $endTime);
 
             })
             ->whereIn('e.hospital_id', $hospital_id)

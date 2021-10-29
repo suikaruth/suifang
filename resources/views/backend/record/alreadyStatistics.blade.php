@@ -264,7 +264,7 @@
                 ],
                 series: [
                     {
-                        name: '直接访问',
+                        name: '',
                         type: 'bar',
                         barWidth: '60%',
                         data: seriesData
