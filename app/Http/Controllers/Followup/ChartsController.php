@@ -37,6 +37,7 @@ class ChartsController extends BackendController
             $where['type'] = $type;
 
         $start_time = $request->input('start_time');
+
         if ($start_time != '') {
             $where[] = ['start_time', '>=', strtotime(substr($start_time, 0, 10) . ' 00:00:00')];
             $where[] = ['start_time', '<=', strtotime(substr($start_time, -10) . ' 23:59:59')];
@@ -44,11 +45,11 @@ class ChartsController extends BackendController
 
         foreach ($list as $key => $val) {
             $statusWhere = [];
-            $statusWhere['status'] = 2;
-            $list[$key]['finish'] = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'id'), $statusWhere, $where);
+            $statusWhere['status'] = 5;
+            $list[$key]['finish'] = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'patientid'), $statusWhere, $where);
             $statusWhere = [];
-            $statusWhere[] = ['status', '<>', 2];
-            $list[$key]['unfinish'] = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'id'), $statusWhere, $where);
+            $statusWhere[] = ['status', '<>', 5];
+            $list[$key]['unfinish'] = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'patientid'), $statusWhere, $where);
             if ($list[$key]['finish'] && $list[$key]['unfinish']) {
                 $list[$key]['finish_rate'] = round($list[$key]['finish'] / ($list[$key]['finish'] + $list[$key]['unfinish']), 2) * 100;
             } else {

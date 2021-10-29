@@ -60,7 +60,12 @@ class PatientPlanLogic extends Base
 
     public function getCountByPatient($patient_ids, $statusWhere = [], $where = [])
     {
-        return $this->model->whereIn('patient_id', $patient_ids)->where($statusWhere)->where($where)->where('is_del', 0)->count();
+        return $this->model
+            ->whereIn('patient_id', $patient_ids)
+            ->where($statusWhere)
+            ->where($where)
+            ->where('is_del', 0)
+            ->count();
     }
 
     public function getCountByAdminId($where = [])

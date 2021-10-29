@@ -1,9 +1,4 @@
 <?php
-/**
- * 科室
- * @author alan
- * Date: 18/11/22
- */
 
 namespace App\Http\Logic;
 

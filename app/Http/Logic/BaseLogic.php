@@ -1,10 +1,5 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: alan
- * Date: 17/5/2
- * Time: 上午9:34
- */
+
 namespace App\Http\Logic;
 
 

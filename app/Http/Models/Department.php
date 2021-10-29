@@ -22,7 +22,7 @@ class Department extends Base {
     }
 
     public function patient(){
-        return $this->hasMany(Patient::class,'department_id','id')->where('is_del',0);
+        return $this->hasMany(Patient::class,'department_id','depart_id')->where('is_del',0);
     }
 
     public function hospital(){
