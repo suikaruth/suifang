@@ -1,15 +1,9 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/23
- * Time: 13:50
- */
 
 namespace App\Http\Logic;
 
-
 use App\Http\Models\Question;
+use Illuminate\Support\Facades\DB;
 
 class QuestionLogic extends BaseLogic
 {
@@ -40,6 +34,30 @@ class QuestionLogic extends BaseLogic
                 return $query->whereRaw($str);
             })->where($where)->orWhere($orWhere)->select($field)->paginate($limit);
         }
+
+    }
+
+
+
+    /**
+     * 题库列表
+     */
+    public function getLists($request,$page = 20)
+    {
+
+        $question = $request->input('question');
+        $type = $request->input('type');
+
+        return $this->model
+            ->when($question, function ($query) use ($question) {
+                return $query->where('question', 'like', '%' . $question . '%');
+            })
+            ->when($type, function ($query) use ($type) {
+                return $query->where('type', $type);
+            })
+            ->where('is_del', 0)
+            ->latest()
+            ->paginate($page);
 
     }
 

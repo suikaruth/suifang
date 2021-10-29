@@ -132,7 +132,7 @@ class RecordController extends BackendController
         }
         $hosdepart['heji'] = [
             'hospital_name' => '合计',
-            'department_name' => '',
+            'department_name' => '合计',
             'hospital_id' => '',
             'department_id' => '',
             'totalUser' => 0,

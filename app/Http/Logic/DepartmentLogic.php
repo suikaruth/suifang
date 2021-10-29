@@ -38,9 +38,13 @@ class DepartmentLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getListByHospital($hospital_ids = [])
+    public function getListByHospital($hospital_ids = [],$department_id = [])
     {
-        $list = $this->model->with(['patient', 'hospital'])->whereIn('hospital_id', $hospital_ids)->get();
+        $list = $this->model
+            ->with(['patient', 'hospital'])
+            ->whereIn('hospital_id', $hospital_ids)
+            ->whereIn('depart_id', $department_id)
+            ->get();
         return $list;
     }
 

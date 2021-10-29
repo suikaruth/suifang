@@ -30,38 +30,12 @@
         <div class="box">
             <div class="box-body">
                 <div class="row">
-                    {{--@if($is_admin)
-                    <div class="col-md-10">
-                        <div class="form-group">
-                            <label>所属医院：</label>
-                            <select name="hospital_id" id="hospital_id" class="form-control"  disabled="disabled"  data-rule="required">
-                                <option value="">请选择医院</option>
-                                @foreach($hospitals as $hospital)
-                                    <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    @else
-                        <input type="hidden" name="hospital_id" id="hospital_id" value="{{$hospital_id}}"/>
-                    @endif
-                    <div class="col-md-10">
-                        <label>科室</label>
-                        <div class="form-group">
-                            <select name="department_id" id="department_id" class="form-control" disabled="disabled"   data-rule="required">
-                                <option value="">请选择科室</option>
-                                @foreach($deps as $dep)
-                                    <option value="{{$dep['depart_id']}}" @if($info['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题型分类：</label>
                             <select name="type" id="type" class="form-control"  disabled="disabled"  data-rule="required">
                                 <option disabled value="" selected>请选择题型</option>
-                                @foreach($type_array as $key => $type)
+                                @foreach(\App\Http\Models\Question::$typeMap as $key => $type)
                                     <option value="{{$key}}" @if($info['type'] == $key) selected @endif>{{$type}}</option>
                                 @endforeach
                             </select>
@@ -71,16 +45,13 @@
                         <div class="form-group">
                             <label>诊断：</label>
                             <select name="disease_id[]" id="disease_id" multiple disabled="disabled"  class="form-control">
-                                @if($hospital_id || $info['hospital_id'])
-                                    @foreach($disease_list as $key => $val)
-                                        <option value="{{$key}}">{{$val['dict_name']}}</option>
-                                    @endforeach
-                                @endif
+                                @foreach($disease_list as $key => $val)
+                                    <option value="{{$key}}">{{$val}}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
                     <script type="text/javascript">
-                        $("#department_id").select2();
                         $("#disease_id").select2();
                         var disease_id ='{{$info['disease_id']}}';
                         $("#disease_id").val(disease_id.split(',')).trigger('change');

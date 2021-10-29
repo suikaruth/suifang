@@ -28,7 +28,7 @@ class ChartsController extends BackendController
     public function chartsByDepartment(Request $request)
     {
 
-        $list = $this->departmentLogic->getListByHospital($this->hospital_id)->toArray();
+        $list = $this->departmentLogic->getListByHospital($this->hospital_id,$this->department_id)->toArray();
 
         $where = [];
 

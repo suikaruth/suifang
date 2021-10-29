@@ -90,7 +90,7 @@
                     @foreach($data as $key => $val)
                         <tr>
                             <td>{{$val['hospital_name']}}</td>
-                            <td>{{$val['department_name']}}</td>
+                            <td>{{($val['department_name'] == '合计')?'':$val['department_name']}}</td>
                             <td class="pointer" onclick="totalList('patient', '{{$val['hospital_id']}}', '{{$val['department_id']}}');"><a href="javascript:void(0);">{{$val['totalUser']}}</a></td>
                             <td class="pointer" onclick="totalList('num', '{{$val['hospital_id']}}', '{{$val['department_id']}}');"><a href="javascript:void(0);">{{$val['totalNum']}}</a></td>
                             <td>{{$val['totalOksfNum']}}</td>

@@ -1,13 +1,6 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/11/23
- * Time: 13:52
- */
 
 namespace App\Http\Controllers\Followup;
-
 
 use App\Http\Controllers\BackendController;
 use App\Http\Logic\DictLogic;
@@ -31,54 +24,25 @@ class QuestionController extends BackendController
      */
     public function index(Request $request)
     {
-        $where = [];
-        $question = $request->input('question');
-        if ($question)
-            $where[] = ['question', 'like', '%' . $question . '%'];
-        $type = $request->input('type');
-        if ($type) {
-            $where['type'] = $type;
-        }
-        /*$department_id = $request->input('department_id');//去除科室和医院查询 modify by xjl @20211012
-        if($department_id){
-            $where['department_id'] = $department_id;
-        }else {
-            if ($this->department_id)
-                $where['department_id'] = $this->department_id;
-        }*/
 
-        $type_array = $this->model->mp_type;
-        $this->assign('type_array', $type_array);
-        /*$hospital_id = $request->input('hospital_id');
-        if ($hospital_id){
-            $this->assign('hospital_id',$hospital_id);
-            $where['hospital_id'] = $hospital_id;
-            $list = $this->logic->getList('',$where);
-        }elseif ($this->hospital_id){
-            $whereIn = ['hospital_id',explode(',',$this->hospital_id)];
-            $list = $this->logic->getList('',$where,'',$whereIn);
-        }else{
-            $list = $this->logic->getList('',$where);
-        }*/
-        $list = $this->logic->getList('', $where);
-        $disease_list = $this->dictLogic->getListByType('', 1);//去除医院查询 modify by xjl @20211012
-        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
-        $this->assign('disease_list', $disease_list);
+        $list = $this->logic->getLists($request);
+
+        $disease_list = $this->dictLogic->getListByType('', 1);
+        $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         foreach ($list as $key => $val) {
-            $list[$key]['type'] = $type_array[$val['type']];
+
             $disease_id = explode(',', $val['disease_id']);
             $disease = [];
-            foreach ($disease_id as $ke => $va) {
-                $disease[] = $disease_list[$va]['dict_name'];
+            foreach ($disease_id as $va) {
+                $disease[] = $disease_list[$va]??'';
             }
             $list[$key]['disease'] = implode(',', $disease);
         }
 
         $list->appends($_GET);
-        $this->assign('list', $list);
 
-        return view('backend.question.question_index');
+        return admin_view('question.question_index', compact('list'));
     }
 
     /**
@@ -133,30 +97,19 @@ class QuestionController extends BackendController
         $info = $this->logic->getInfo($id);
 
         if ($info['xuanjiao']) {
-
             $info['xuanjiao'] = json_decode($info['xuanjiao'], true);
         }
 
         $info['value'] = explode(',', $info['value']);
 
-        $this->assign('info', $info);
-        $type_array = $this->model->mp_type;
-        $this->assign('type_array', $type_array);
-        if (!empty($info)) {
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'], 1, $info['department_id']);
-        } else {
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $info['department_id']);
-        }
-        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
+        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1);
+        $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
-        $this->assign('disease_list', $disease_list);
-        return view('backend.question.question_edit');
+        return view('backend.question.question_edit',compact('info','disease_list'));
     }
 
-    public function detail(Request $request, $id = 0)
+    public function detail(Question $info, Request $request)
     {
-        //$id = $request->input('id');
-        $info = $this->logic->getInfo($id);
 
         if ($info['xuanjiao']) {
 
@@ -165,18 +118,11 @@ class QuestionController extends BackendController
 
         $info['value'] = explode(',', $info['value']);
 
-        $this->assign('info', $info);
-        $type_array = $this->model->mp_type;
-        $this->assign('type_array', $type_array);
-        if (!empty($info)) {
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'], 1, $info['department_id']);
-        } else {
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $info['department_id']);
-        }
-        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
+        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1);
+        $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         $this->assign('disease_list', $disease_list);
-        return view('backend.question.question_detail');
+        return view('backend.question.question_detail',compact('info','disease_list'));
     }
 
     public function getDisease(Request $request)

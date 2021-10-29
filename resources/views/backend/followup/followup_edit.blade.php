@@ -50,7 +50,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">模板名称：</span>
-                            <input name="name" class="form-control" value="{{$info['name']}}f" data-rule="required">
+                            <input name="name" class="form-control" value="{{$info['name']}}" data-rule="required">
                         </div>
                     </div>
                     <div class="col-md-10">

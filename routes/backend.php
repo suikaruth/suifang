@@ -82,7 +82,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/question/index',['uses' => 'QuestionController@index',]);
     Route::any('/question/edit/{id?}',['uses' => 'QuestionController@edit',]);
     Route::get('/question/drop/{ids}',['uses' => 'QuestionController@drop']);
-    Route::get('/question/detail/{id?}',['uses' => 'QuestionController@detail',]);
+    Route::get('/question/detail/{info}',['uses' => 'QuestionController@detail',]);
     Route::post('/question/getDisease',['uses' => 'QuestionController@getDisease',]);
 
     /*数据字典*/
