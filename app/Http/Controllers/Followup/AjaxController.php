@@ -129,7 +129,7 @@ class AjaxController extends Controller
         $data = [];
         $group = FollowupGroup::query()->with(['departments' => function ($query) use ($hospital_id) {
             $query->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('hospital_id', $hospital_id);
+                return $query->where('hospital_id', $hospital_id)->latest('sort');
             });
         }])
             ->where('id', $this->current_group->id)
@@ -165,6 +165,7 @@ class AjaxController extends Controller
                  return $query->where('hospital_id', $hospital_id);
              })
             ->where('is_del', 0)
+            ->latest('sort')
             ->get();
 
         array_push($data, [
