@@ -123,6 +123,7 @@ class BackendController extends Controller
             ->when($depart_ids, function ($query) use ($depart_ids) {
                 return $query->whereIn('depart_id', $depart_ids);
             })
+            ->latest('sort')
             ->get()->toArray();
 
         $this->assign('deps', $deps);
@@ -322,6 +323,7 @@ class BackendController extends Controller
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 return $query->where('hospital_id', $hospital_id);
             })
+            ->latest('sort')
             ->get();
     }
 

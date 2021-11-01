@@ -1,4 +1,16 @@
 @extends('backend.layouts.admin')
+@section('css')
+    <style>
+        .followup-group .msg-box{
+            float: right;
+            margin-left: 5px;
+        }
+        .followup-group .msg-box .msg-wrap{
+            margin-left: 6px!important;
+            margin-top: 5px!important;
+        }
+    </style>
+@endsection
 @section('content')
     <div class="box">
         <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/edit')}}" method="post" class="form_single">
@@ -11,7 +23,7 @@
                 </div>
                 <div class="form-group clearfix">
                     <label class="col-sm-2">随访组</label>
-                    <div class="col-sm-6">
+                    <div class="col-sm-6 followup-group">
                         <select name="followup_group_id" id="followup_group_id" @if(!empty($info))disabled="disabled"@endif class="form-control" data-rule="required" data-msg="请选择随访组" >
                             <option value="">请选择随访组</option>
                             @foreach($select_group_admin as $patientgroup)
