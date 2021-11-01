@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
 use App\Http\Logic\DepartmentLogic;
+use App\Http\Models\Department;
 use Illuminate\Http\Request;
 
 class DepartmentController extends BackendController
@@ -25,14 +26,21 @@ class DepartmentController extends BackendController
     /**
      * 编辑、添加
      */
-    public function edit(Request $request,$id = 0){
+    public function edit(Department $info, Request $request){
         if($this->isPost()){
             $post = $request->all();
-            $msg = $this->logic->edit($post);
-            $msg['url'] = '/followup/department/index';
+            $info->update($post);
+
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => [],
+                'url'  => '/followup/department/index',
+                'id'   => $info->id,
+            ];
+
             return $this->ajaxReturnWithQuery($msg);
         }
-        $info = $this->logic->getInfo($id);
 
         //获取负责人列表
         $this->getAdmins($info->hospital_id);

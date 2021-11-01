@@ -14,8 +14,7 @@
             <div class="searchbar">
                 <form method="get">
                     <div class="input-group">
-                        <span class="input-group-addon">随访组名称</span>
-                        <input class="form-control" name="name" value="{{$get['name']}}">
+                        <input class="form-control" name="name" placeholder="随访组名称" value="{{$get['name']}}" autocomplete="off">
                     </div>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
@@ -57,7 +56,6 @@
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
                                 <a href="javascript:void(0)" data-id="{{$item->id}}"
-                                   data-url="{{url('/followup/followupgroup/drop',['id'=>$item->id])}}"
                                    class="btn btn-danger delete">
                                     <i class="fa fa-trash-o"></i> 删 除
                                 </a>
@@ -79,7 +77,22 @@
             {!! $list->render() !!}
         </div>
         <script type="text/javascript">
-            $(".batchDelete").click(function () {
+            $(document).on("click", ".delete", function () {
+                var id = $(this).data('id');
+                layer.confirm("随访组下的所属患者分组也会被删除，是否确定删除？", {icon: 3}, function () {
+                    $.post('/followup/followupgroup/delete/' + id, {id: id}, function (data) {
+                        if (data.code == 200) {
+                            obalert(data);
+                            window.location.reload();
+                        } else {
+                            obalert(data);
+                            return;
+                        }
+                    });
+                })
+            });
+
+            $(document).on("click", ".batchDelete", function () {
                 var isSelected = false;
                 var ids = [];
                 $("input[name^=ids]").each(function () {
@@ -90,73 +103,23 @@
                 });
 
                 if (!isSelected) {
-                    alert("无选择项");
+                    layer.msg("暂未勾选随访组数据",{icon:2, time: 2000});
                     return false;
                 }
-                $.post('/followup/followupgroup/batchDelete', {ids: ids, check: 1}, function (data) {
-                    var confirm = false;
-                    if (data.code == 100) {
-                        confirm = true
-                    }
-                    if (confirm) {
-                        layer.confirm("随访组下的所属患者分组也会被删除，是否确定删除？", {icon: 3}, function () {
-                            $.post('/followup/followupgroup/batchDelete', {ids: ids}, function (data) {
-                                if (data.code == 200) {
-                                    obalert(data);
-                                    window.location.reload();
-                                } else {
-                                    obalert(data);
-                                    return;
-                                }
-                            });
-                        })
-                    } else {
-                        $.post('/followup/followupgroup/batchDelete', {ids: ids}, function (data) {
-                            if (data.code == 200) {
-                                obalert(data);
-                                window.location.reload();
-                            } else {
-                                obalert(data);
-                                return;
-                            }
-                        });
-                    }
-                });
-            })
-            $(".delete").each(function () {
-                $(this).click(function () {
-                    var ids = $(this).data('id');
-                    $.post('/followup/followupgroup/delete', {ids: ids, check: 1}, function (data) {
-                        var confirm = false;
-                        if (data.code == 100) {
-                            confirm = true
-                        }
-                        if (confirm) {
-                            layer.confirm("随访组下的所属患者分组也会被删除，是否确定删除？", {icon: 3}, function () {
-                                $.post('/followup/followupgroup/delete', {ids: ids}, function (data) {
-                                    if (data.code == 200) {
-                                        obalert(data);
-                                        window.location.reload();
-                                    } else {
-                                        obalert(data);
-                                        return;
-                                    }
-                                });
-                            })
+
+                layer.confirm("随访组下的所属患者分组也会被删除，是否确定删除？", {icon: 3}, function () {
+                    $.post('/followup/followupgroup/batchDelete', {ids: ids}, function (data) {
+                        if (data.code == 200) {
+                            obalert(data);
+                            window.location.reload();
                         } else {
-                            $.post('/followup/followupgroup/delete', {ids: ids}, function (data) {
-                                if (data.code == 200) {
-                                    obalert(data);
-                                    window.location.reload();
-                                } else {
-                                    obalert(data);
-                                    return;
-                                }
-                            });
+                            obalert(data);
+                            return;
                         }
                     });
-                });
-            });
+                })
+
+            })
         </script>
     </div>
 @endsection

@@ -1,9 +1,4 @@
 <?php
-/**
- * 字典
- * @author alan
- * Date: 18/11/22
- */
 
 namespace App\Http\Logic;
 
@@ -32,13 +27,19 @@ class DictLogic extends BaseLogic
     public function getListByType($hospital_id, $type, $department_id = '')
     {
         $where['dict_type'] = $type;
-        if ($department_id)
-            $where['depart_id'] = $department_id;
-        if ($hospital_id) {
-            $list = $this->model->where($where)->whereIn('hospital_id',  $hospital_id)->orderBy('sort', 'asc')->where('is_del', 0)->get();
-        } else {
-            $list = $this->model->where($where)->orderBy('sort', 'asc')->where('is_del', 0)->get();
-        }
+
+        $list = $this->model
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query ->whereIn('hospital_id',  $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('depart_id', $department_id);
+            })
+            ->where($where)
+            ->where('is_del', 0)
+            ->orderBy('sort', 'asc')
+            ->get();
+
         foreach ($list as &$item) {
             $item['format_dict_type'] = $this->model->mp_dict_type[$item['dict_type']];
         }

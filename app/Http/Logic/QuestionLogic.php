@@ -44,7 +44,8 @@ class QuestionLogic extends BaseLogic
      */
     public function getLists($request,$page = 20)
     {
-
+        $question_ids = $request->input('question_ids');
+        $disease_id = $request->input('disease_id');
         $question = $request->input('question');
         $type = $request->input('type');
 
@@ -54,6 +55,12 @@ class QuestionLogic extends BaseLogic
             })
             ->when($type, function ($query) use ($type) {
                 return $query->where('type', $type);
+            })
+            ->when($disease_id, function ($query) use ($disease_id) {
+                return $query->whereRaw("find_in_set($disease_id,disease_id)");
+            })
+            ->when($question_ids, function ($query) use ($question_ids) {
+                return $query->whereNotIn('id', explode(',', $question_ids));
             })
             ->where('is_del', 0)
             ->latest()

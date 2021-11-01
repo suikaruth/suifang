@@ -133,7 +133,7 @@
                 title: '新增问题',
                 shadeClose: false,
                 shade: 0.3,
-                area: ['80%', '70%'],
+                area: ['80%', '95%'],
                 btn: ['确定', '关闭'],
                 content: '/followup/followup/question_select?question_ids=' + question_ids ,
                 yes: function (index, layero) {

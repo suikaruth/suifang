@@ -25,33 +25,32 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" >
-                    <i class="fa fa-search fa-lg"></i>
+{{--                    <i class="fa fa-search fa-lg"></i>--}}
                     <div class="input-group">
-                        <span class="input-group-addon">题目</span>
-                        <input class="form-control" name="question" value="{{$get['question']}}">
-                    </div>
-                    <div class="input-group">
-                        <span class="input-group-addon">诊断</span>
                         <select name="disease_id" id="disease_id" class="form-control">
                             <option value="">请选择诊断</option>
                             @foreach($disease_list as $key => $type)
-                                <option value="{{$key}}" @if($get['disease_id'] == $key) selected @endif>{{$type['dict_name']}}</option>
+                                <option value="{{$key}}" @if($get['disease_id'] == $key) selected @endif>{{$type}}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="input-group">
-                        <span class="input-group-addon">题型分类</span>
                         <select name="type" id="type" class="form-control">
                             <option value="">请选择题型</option>
-                            @foreach($type_array as $key => $type)
+                            @foreach(\App\Http\Models\Question::$typeMap as $key => $type)
                                 <option value="{{$key}}" @if($get['type'] == $key) selected @endif>{{$type}}</option>
                             @endforeach
                         </select>
                     </div>
-                    <input class="form-control" name="question_ids" value="{{$get['question_ids']}}" style="display: none">
-                    <input class="form-control hidden" name="hospital_id" value="{{$get['hospital_id']}}">
-                    <input class="form-control hidden" name="department_id" value="{{$get['department_id']}}">
-                    <input type="submit" class="btn" value="搜索" />
+                    <div class="input-group">
+                        <input class="form-control" name="question" placeholder="题目" autocomplete="off" value="{{$get['question']}}">
+                    </div>
+                    <input class="form-control" type="hidden" name="question_ids" value="{{$get['question_ids']}}">
+                    <input class="form-control" type="hidden" name="hospital_id" value="{{$get['hospital_id']}}">
+                    <input class="form-control" type="hidden" name="department_id" value="{{$get['department_id']}}">
+                    <div class="input-group">
+                        <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
+                    </div>
                 </form>
             </div>
             <script type="text/javascript">
@@ -77,7 +76,7 @@
                             <td><input type="checkbox" name="ids" value="{{$vo['id']}}" /></td>
                             <th>{{$vo['question']}}</th>
                             <th>{{$vo['disease']}}</th>
-                            <th>{{$type_array[$vo['type']]}}</th>
+                            <th>{{\App\Http\Models\Question::$typeMap[$vo['type']]}}</th>
                             <th>
                                 <a class="btn detail" data-id="{{$vo['id']}}"> 查 看</a>
                             </th>
@@ -105,9 +104,9 @@
                 title: '查看内容',
                 shadeClose: false,
                 shade: 0.3,
-                area: ['40%', '40%'],
+                area: ['50%', '50%'],
                 btn:['关闭'],
-                content: '/followup/question/detail?id='+id,
+                content: '/followup/question/detail/'+id,
             })
         });
 

@@ -45,7 +45,7 @@ Route::group(['middleware' => ['web']], function () {
 
     /*部门管理*/
     Route::get('/department/index',['uses' => 'DepartmentController@index']);
-    Route::any('/department/edit/{id?}',['uses' => 'DepartmentController@edit']);
+    Route::any('/department/edit/{info}',['uses' => 'DepartmentController@edit']);
     Route::get('/department/drop/{ids}',['uses' => 'DepartmentController@drop']);
     Route::post('/department/batchDrop',['uses' => 'DepartmentController@batchDrop']);
 
@@ -55,7 +55,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/followupgroup/addadmin/{info}',['uses' => 'FollowupGroupController@addadmin','as'=>'group.addadmin']);
     Route::any('/followupgroup/add',['uses' => 'FollowupGroupController@add','as'=>'group.add']);
     Route::any('/followupgroup/edit/{info}',['uses' => 'FollowupGroupController@edit','as'=>'group.edit']);
-    Route::post('/followupgroup/delete',['uses' => 'FollowupGroupController@delete']);
+    Route::any('/followupgroup/delete/{info}',['uses' => 'FollowupGroupController@delete']);
     Route::post('/followupgroup/batchDelete',['uses' => 'FollowupGroupController@batchDelete']);
     Route::any('/followupgroup/changeFollowupGroup',['uses' => 'FollowupGroupController@getChangeFollowupGroup']);
     Route::any('/followupgroup/checkName',['uses' => 'FollowupGroupController@checkName','as'=>'group.checkName']);
@@ -82,7 +82,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/question/index',['uses' => 'QuestionController@index',]);
     Route::any('/question/edit/{id?}',['uses' => 'QuestionController@edit',]);
     Route::get('/question/drop/{ids}',['uses' => 'QuestionController@drop']);
-    Route::get('/question/detail/{info}',['uses' => 'QuestionController@detail',]);
+    Route::get('/question/detail/{info}',['uses' => 'QuestionController@detail','as'=>'question.detail']);
     Route::post('/question/getDisease',['uses' => 'QuestionController@getDisease',]);
 
     /*数据字典*/

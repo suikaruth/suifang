@@ -1,4 +1,4 @@
-@extends('backend.layouts.admin')
+@extends('backend.layouts.adminNoHead')
 @section('css')
     <style>
         .col-md-11,.col-md-1 {
@@ -130,8 +130,11 @@
                 </div>
             </div>
             <div class="box-footer">
-                <a class="btn" onclick="javascript:history.back(-1);return false;"> 返 回</a>
+{{--                <button type="button" class="btn ladda-button btn-cancel">--}}
+{{--                    <span class="ladda-label">返回</span>--}}
+{{--                </button>--}}
             </div>
+
         </div>
     </form>
 @endsection

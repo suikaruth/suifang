@@ -12,9 +12,25 @@ class Department extends Base {
 
     protected $primarykey = 'id';
 
+    public $timestamps = true;
+
+    protected $fillable = [
+        'hospital_id',
+        'depart_id',
+        'name',
+        'admin_id',
+        'sort',
+        'is_del'
+    ];
+
     public function getKeyName()
     {
         return 'depart_id';
+    }
+
+    public function getRouteKeyName()
+    {
+        return 'id';
     }
 
     public function admin(){

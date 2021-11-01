@@ -153,29 +153,25 @@ class FollowupGroupController extends BackendController
      * 软删除
      * @param $ids
      */
-    public function delete(Request $request)
+    public function delete(FollowupGroup $info,Request $request)
     {
-        $ids = $request->input('ids');
-        $check = $request->input('check');
-        if ($check == 1) {
+        DB::transaction(function () use ($info) {
+
+            $info->doDelete(['id' => $info->id]);
+
+            //同步删除患者分组
             $patientgroupModel = new PatientGroup();
-            $total = $patientgroupModel->getCount(['followup_group_id' => $ids]);
-            if ($total > 0) {
-                return $this->ajaxReturn(['code' => 100, 'msg' => '']);
-            } else {
-                return $this->ajaxReturn(['code' => 200, 'msg' => '']);
-            }
-        }
+            $patientgroupModel->where(['followup_group_id' => $info->id])->update(['is_del' => 1]);
 
-        if (is_string($ids)) {
-            $ids = explode(',', $ids);
-        }
-        $msg = $this->logic->drop($ids);
-        $msg['url'] = '/followup/' . CONTROLLER_NAME . '/index';
+        });
 
-        //同步删除患者分组
-        $patientgroupModel = new PatientGroup();
-        $patientgroupModel->where(['followup_group_id' => $ids])->update(['is_del' => 1]);
+        $msg = [
+            'code' => 200,
+            'msg'  => '操作成功',
+            'data' => [],
+            'url'  => '/followup/'.CONTROLLER_NAME.'/index',
+            'id'   => $info->id,
+        ];
 
         return $this->ajaxReturn($msg);
     }
@@ -188,31 +184,24 @@ class FollowupGroupController extends BackendController
     {
 
         $ids = $request->input('ids');
-        $check = $request->input('check');
-        if ($check == 1) {
-            if ($ids) {
-                foreach ($ids as $id) {
-                    $patientgroupModel = new PatientGroup();
-                    $total = $patientgroupModel->getCount(['followup_group_id' => $id]);
-                    if ($total > 0) {
-                        return $this->ajaxReturn(['code' => 100, 'msg' => '']);
-                    } else {
-                        return $this->ajaxReturn(['code' => 200, 'msg' => '']);
-                    }
-                }
-            }
-        }
 
-        $msg = $this->logic->drop($ids);
-        $msg['url'] = '/followup/' . CONTROLLER_NAME . '/index';
+        DB::transaction(function () use ($ids) {
 
-        //同步删除患者分组
-        if ($ids) {
-            foreach ($ids as $id) {
-                $patientgroupModel = new PatientGroup();
-                $patientgroupModel->where(['followup_group_id' => $ids])->update(['is_del' => 1]);
-            }
-        }
+            FollowupGroup::query()->whereIn('id',$ids)->delete();
+
+            //同步删除患者分组
+            $patientgroupModel = new PatientGroup();
+            $patientgroupModel->whereIn('followup_group_id',$ids)->update(['is_del' => 1]);
+
+        });
+
+        $msg = [
+            'code' => 200,
+            'msg'  => '操作成功',
+            'data' => [],
+            'url'  => '/followup/'.CONTROLLER_NAME.'/index',
+            'id'   => '',
+        ];
 
         return $this->ajaxReturn($msg);
     }

@@ -51,7 +51,9 @@
                             <th>{{$vo['disease']}}</th>
                             <th>{{\App\Http\Models\Question::$typeMap[$vo['type']]}}</th>
                             <th>
-                                <a class="btn" href="{{url('/followup/question/detail', array('id' => $vo['id']))}}"><img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 查 看</a>
+                                <a href="javascript:void(0);" class="btn ajax-dialog" data-title="查看" data-width="70%" data-height="85%"
+                                   data-url="{{ route('question.detail', ['info' => $vo['id']])}}">
+                                    <img src="{{ URL::asset('/followup/img/detail.png') }}" style="width: 16px;height: 14px;"> 查 看</a>
                                 <a class="btn" href="{{url('/followup/question/edit', array('id' => $vo['id']))}}"><i class="fa fa-edit"></i> 编 辑</a>
                                 <a class="btn btn-danger confirm ajax-get"  href="{{url('/followup/question/drop', array('id' => $vo['id']))}}"><i class="fa fa-trash-o"></i> 删 除</a>
                             </th>

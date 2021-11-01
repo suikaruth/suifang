@@ -166,49 +166,28 @@ class FollowupController extends BackendController
 
     public function questionSelect(Request $request)
     {
-        $where = $whereNotIn = [];
+
         $question_ids = $request->input('question_ids');
 
-        $this->assign('question_ids', $question_ids);
-        $question = $request->input('question');
-        if ($question)
-            $where[] = ['question', 'like', '%' . $question . '%'];
-        $type = $request->input('type');
-        $disease_id = $request->input('disease_id');
-
-        if ($type) {
-            $where['type'] = $type;
-        }
-        if ($question_ids) {
-            $whereNotIn = ['id', explode(',', $question_ids)];
-        }
-        $str = '';
-        if ($disease_id)
-            $str = "(find_in_set(" . $disease_id . " ,disease_id))";
-
-        $type_array = $this->questionModel->mp_type;
-        $this->assign('type_array', $type_array);
-
-        $list = $this->questionLogic->getList($str, $where, $whereNotIn, [], ['id', 'question', 'value', 'type']);
+        $list = $this->questionLogic->getLists($request);
 
         $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $this->department_id);
-        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
-        $this->assign('disease_list', $disease_list);
+        $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
+
         foreach ($list as $key => $val) {
             $list[$key]['value'] = $val['type'] == 3 ? $val['value'] : explode(',', $val['value']);
 
             $disease_id = explode(',', $val['disease_id']);
             $disease = [];
-            foreach ($disease_id as $ke => $va) {
-                $disease[] = $disease_list[$va]['dict_name'];
+            foreach ($disease_id as $va) {
+                $disease[] = $disease_list[$va]??'';
             }
             $list[$key]['disease'] = implode(',', $disease);
         }
 
-        $list->appends($_GET);
-        $this->assign('list', $list);
+        $list->appends($disease_list);
 
-        return admin_view('followup.followup_question_select');
+        return admin_view('followup.followup_question_select',compact('list','disease_list','question_ids'));
     }
 
     public function addQuestion(Request $request)
@@ -222,14 +201,11 @@ class FollowupController extends BackendController
             $msg = $this->logic->edit($post);
         }
         $hospital_id = $request->input('hospital_id');
-        $type_array = $this->questionModel->mp_type;
-        $this->assign('type_array', $type_array);
-        $disease_list = $this->dictLogic->getListByType($hospital_id, 1);
-        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
 
-        $this->assign('hospital_id', $hospital_id);
-        $this->assign('disease_list', $disease_list);
-        return admin_view('followup.followup_add_question');
+        $disease_list = $this->dictLogic->getListByType($hospital_id, 1,$this->department_id);
+        $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
+
+        return admin_view('followup.followup_add_question',compact('hospital_id','disease_list'));
     }
 
 }

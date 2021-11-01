@@ -1,5 +1,10 @@
 @extends('backend.layouts.admin')
 @section('css')
+    <style>
+        .table tr td{
+            text-align: center;
+        }
+    </style>
 @endsection
 @section('js')
 @endsection
@@ -20,11 +25,11 @@
                     <div class="input-group">
                         <input class="form-control" name="name" value="{{$get['name']}}" placeholder="科室名称">
                     </div>
-                        <div class="input-group">
-                            <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
-                        </div>
-{{--                        <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit') }}"><i class="fa fa-plus"></i> 新 增</a>--}}
-{{--                        <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>--}}
+                    <div class="input-group">
+                        <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
+                    </div>
+                    {{--                        <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit') }}"><i class="fa fa-plus"></i> 新 增</a>--}}
+                    {{--                        <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>--}}
                 </form>
             </div>
         </div>
@@ -33,43 +38,37 @@
             <table class="table table-bordered table-hover">
                 <thead>
                 <tr>
-                    <th><input type="checkbox" class="selectAll" data-select="0"/></th>
+{{--                    <th><input type="checkbox" class="selectAll" data-select="0"/></th>--}}
                     <th>ID</th>
-                    @if($is_admin)
-                        <th>所属医院</th>
-                    @endif
+                    <th>所属医院</th>
                     <th>科室名称</th>
                     <th>科室负责人</th>
-                    @if($is_admin)
-                        <th>排序号</th>
-                        <th>创建时间</th>
-                        <th>操作</th>
-                    @endif
+                    <th>排序号</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
                 </tr>
                 </thead>
                 @if (!empty($list))
                     <tbody>
                     @foreach($list as $item)
                         <tr>
-                            <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
+{{--                            <td><input type="checkbox" name="ids[]" value="{{$item->id}}"/></td>--}}
                             <td>{{ $item->id }}</td>
-                            @if($is_admin)
-                                <td>{{ $item->hospital->hospital_name }}</td>
-                            @endif
+                            <td>{{ $item->hospital->hospital_name }}</td>
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->admin->realname }}</td>
-                            @if($is_admin)
-                                <td>{{ $item->sort }}</td>
-                                <td>{{ $item->created_at }}</td>
-                                <td>
-                                    <a href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}" class="btn">
-                                        <i class="fa fa-edit"></i> 编 辑
-                                    </a>
-                                    <a href="{{url('/followup/'.$CONTROLLER_NAME.'/drop',['id'=>$item->id])}}" class="btn btn-danger confirm ajax-get">
-                                        <i class="fa fa-trash-o"></i> 删 除
-                                    </a>
-                                </td>
-                            @endif
+                            <td>{{ $item->sort }}</td>
+                            <td>{{ $item->created_at }}</td>
+                            <td>
+                                <a href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$item->id])}}"
+                                   class="btn">
+                                    <i class="fa fa-edit"></i> 编 辑
+                                </a>
+                                <a href="{{url('/followup/'.$CONTROLLER_NAME.'/drop',['id'=>$item->id])}}"
+                                   class="btn btn-danger confirm ajax-get">
+                                    <i class="fa fa-trash-o"></i> 删 除
+                                </a>
+                            </td>
                         </tr>
                     @endforeach
                     </tbody>

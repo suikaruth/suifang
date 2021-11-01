@@ -6,7 +6,7 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2">分组名称</label>
                     <div class="col-sm-6">
-                        <input type="text" class="form-control" name="name" placeholder="分组名称" value="@if(!empty($info)){{ $info->name }}@endif" data-rule="required">
+                        <input type="text" class="form-control" name="name" placeholder="分组名称" value="@if(!empty($info)){{ $info->name }}@endif" data-rule="required" autocomplete="off">
                     </div>
                 </div>
                 <div class="form-group clearfix">
