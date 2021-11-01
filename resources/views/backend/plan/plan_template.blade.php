@@ -65,17 +65,17 @@
                     <div class="col-md-6">
                         <span style="font-size: 15px">模板名称：@if($info){{$info['name']}}@endif</span>
                     </div>
+                    <div class="col-md-6">
+                        <span style="font-size: 15px">所属随访组：{{$current_group->name}}</span>
+                    </div>
                     @if($type == 2)
                     <div class="col-md-6">
                         <span style="font-size: 15px">模板类型：@if($info){{$info['type']}}@endif</span>
                     </div>
-                    @endif
                     <div class="col-md-6">
                         <span style="font-size: 15px">疾病分类：@if($info){{$info['disease']}}@endif</span>
                     </div>
-                    <div class="col-md-6">
-                        <span style="font-size: 15px">所属医院：@if($info){{$info['hospital']['hospital_name']}}@endif</span>
-                    </div>
+                    @endif
                 </div>
                 <div class="form-title">
                     <h4>表单详情</h4>

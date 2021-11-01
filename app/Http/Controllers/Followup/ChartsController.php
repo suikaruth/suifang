@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: 葛灬先生
- * Date: 2018/12/24
- * Time: 14:31
- */
 
 namespace App\Http\Controllers\Followup;
 
@@ -44,18 +38,14 @@ class ChartsController extends BackendController
         }
 
         foreach ($list as $key => $val) {
-            $statusWhere = [];
-            $statusWhere['status'] = 5;
-            $list[$key]['finish'] = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'patientid'), $statusWhere, $where);
-            $statusWhere = [];
-            $statusWhere[] = ['status', '<>', 5];
-            $list[$key]['unfinish'] = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'patientid'), $statusWhere, $where);
-            if ($list[$key]['finish'] && $list[$key]['unfinish']) {
-                $list[$key]['finish_rate'] = round($list[$key]['finish'] / ($list[$key]['finish'] + $list[$key]['unfinish']), 2) * 100;
-            } else {
-                $list[$key]['finish_rate'] = 0;
+
+            $original_data = $this->patientPlanLogic->getCountByPatient(array_column($val['patient'], 'patientid'), $where);
+            $finishCount = $original_data->where('status',5)->count();
+            $list[$key]['finish_rate'] = 0;
+
+            if ($finishCount) {
+                $list[$key]['finish_rate'] = round($finishCount / ($original_data->count()), 2) * 100;
             }
-            $list[$key]['hospital_name'] = $val['hospital']['hospital_name'];
         }
         array_multisort(array_column($list, 'finish_rate'), SORT_DESC, $list);
 

@@ -58,14 +58,13 @@ class PatientPlanLogic extends Base
 
     }
 
-    public function getCountByPatient($patient_ids, $statusWhere = [], $where = [])
+    public function getCountByPatient($patient_ids, $where = [])
     {
         return $this->model
             ->whereIn('patient_id', $patient_ids)
-            ->where($statusWhere)
             ->where($where)
             ->where('is_del', 0)
-            ->count();
+            ->get();
     }
 
     public function getCountByAdminId($where = [])
@@ -405,7 +404,7 @@ class PatientPlanLogic extends Base
             ->when($name, function ($query) use ($name) {
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
-            ->when($name, function ($query) use ($bingan_hao) {
+            ->when($bingan_hao, function ($query) use ($bingan_hao) {
                 return $query->where('p.bingan_hao', 'like', '%' . $bingan_hao . '%');
             })
 //            ->when($time, function ($query) use ($request) {

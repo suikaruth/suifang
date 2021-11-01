@@ -229,9 +229,6 @@ class PlanController extends BackendController
         $template_id = $request->input('template_id');
         $type = $request->input('type');
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1);
-        $disease_list = array_column(json_decode(json_encode($disease_list), true), NULL, 'dict_id');
-
         $info = [];
         if ($type == 1) {
             $info = $this->followupLogic->getInfo($template_id);
@@ -244,26 +241,21 @@ class PlanController extends BackendController
                         $info['followup_question'][$key]['value'] = $questionInfo['type'] == 3 ? $questionInfo['value'] : explode(',', $questionInfo['value']);
                     }
                 }
-
-                $disease_id = explode(',', $info['disease_id']);
-                $disease = [];
-                foreach ($disease_id as $ke => $va) {
-                    $disease[] = $disease_list[$va]['dict_name'];
-                }
-                $info['disease'] = implode(',', $disease);
             }
         } elseif ($type == 2) {
             $info = $this->missionLogic->getInfo($template_id);
             if ($info) {
                 $info['type'] = $this->model->mp_type[$info['type']];
-
-                $disease_id = explode(',', $info['disease_id']);
-                $disease = [];
-                foreach ($disease_id as $ke => $va) {
-                    $disease[] = $disease_list[$va]['dict_name'];
-                }
-                $info['disease'] = implode(',', $disease);
             }
+            $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1,$this->department_id);
+            $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
+
+            $disease_id = explode(',', $info['disease_id']);
+            $disease = [];
+            foreach ($disease_id as $ke => $va) {
+                $disease[] = $disease_list[$va]??'';
+            }
+            $info['disease'] = implode(',', $disease);
         }
 
         $this->assign('info', $info);

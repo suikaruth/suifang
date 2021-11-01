@@ -10,7 +10,10 @@
             <div class="searchbar">
                 <form method="get"  action="{{url('/followup/charts/charts_by_department')}}" style="display:inline;">
                     <div class="input-group">
-                        <span class="input-group-addon">所属医院</span>
+                        <span class="add-on input-group-addon"><i class="glyphicon glyphicon-calendar fa fa-calendar"></i></span>
+                        <input type="text" style="width: 200px" name="start_time" id="start_time" class="form-control" value="{{$get['start_time']}}" autocomplete="off"/>
+                    </div>
+                    <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control" data-msg="请选择医院">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
@@ -19,7 +22,6 @@
                         </select>
                     </div>
                     <div class="input-group">
-                        <span class="input-group-addon">表单类型</span>
                         <select name="type" id="type" class="form-control" data-msg="请选择表单类型">
                             <option value="">请选择表单类型</option>
                             @foreach($type_arr as $key => $type)
@@ -27,10 +29,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="input-group">
-                        <span class="add-on input-group-addon"><i class="glyphicon glyphicon-calendar fa fa-calendar"></i></span>
-                        <input type="text" style="width: 200px" name="start_time" id="start_time" class="form-control" value="{{$get['start_time']}}" autocomplete="off"/>
-                    </div>
+
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
