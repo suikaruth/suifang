@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
 use App\Http\Models\Admin;
-use App\Http\Models\Department;
-use App\Http\Models\Hospital;
+use App\Http\Models\PatientGroup;
 use Illuminate\Http\Request;
 use App\Http\Logic\AdminLogic;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends BackendController
 {
@@ -136,6 +136,29 @@ class UserController extends BackendController
             $data['status'] = 1;
         }
         $msg = $this->logic->edit($data);
+        return $this->ajaxReturn($msg);
+    }
+
+
+    /**
+     * 软删除
+     * @param $ids
+     */
+    public function delete(Request $request)
+    {
+        $ids = $request->input('ids');
+        $ids = is_array($ids) ? $ids : [$ids];
+
+        Admin::query()->whereIn('id',$ids)->update(['is_del' => 1]);
+
+        $msg = [
+            'code' => 200,
+            'msg'  => '操作成功',
+            'data' => [],
+            'url'  => '/followup/'.CONTROLLER_NAME.'/index',
+            'id'   => '',
+        ];
+
         return $this->ajaxReturn($msg);
     }
 

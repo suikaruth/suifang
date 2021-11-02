@@ -31,8 +31,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/user/index',['uses' => 'UserController@index',]);
     Route::any('/user/add',['uses' => 'UserController@add','as'=>'user.add']);
     Route::any('/user/edit/{user}',['uses' => 'UserController@edit','as'=>'user.edit']);
-    Route::get('/user/drop/{ids}',['uses' => 'UserController@drop']);
-    Route::post('/user/batchDrop',['uses' => 'UserController@batchDrop']);
+    Route::post('/user/delete',['uses' => 'UserController@delete']);
     Route::get('/user/paswordReset/{id}',['uses' => 'UserController@paswordReset']);
     Route::get('/user/changeStatus/{id}',['uses' => 'UserController@changeStatus']);
     Route::any('/user/checkUsername',['uses' => 'UserController@checkUsername','as'=>'user.checkUsername']);
@@ -46,8 +45,7 @@ Route::group(['middleware' => ['web']], function () {
     /*部门管理*/
     Route::get('/department/index',['uses' => 'DepartmentController@index']);
     Route::any('/department/edit/{info}',['uses' => 'DepartmentController@edit']);
-    Route::get('/department/drop/{ids}',['uses' => 'DepartmentController@drop']);
-    Route::post('/department/batchDrop',['uses' => 'DepartmentController@batchDrop']);
+    Route::post('/department/delete',['uses' => 'DepartmentController@delete']);
 
     /*随访组*/
     Route::get('/followupgroup/index',['uses' => 'FollowupGroupController@index']);

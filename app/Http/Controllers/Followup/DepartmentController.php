@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Followup;
 use App\Http\Controllers\BackendController;
 use App\Http\Logic\DepartmentLogic;
 use App\Http\Models\Department;
+use App\Http\Models\FollowupGroup;
+use App\Http\Models\PatientGroup;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DepartmentController extends BackendController
 {
@@ -47,5 +50,27 @@ class DepartmentController extends BackendController
         return admin_view('department.edit')->with('info',$info);
     }
 
+    /**
+     * 软删除
+     * @param $ids
+     */
+    public function delete(Department $info,Request $request)
+    {
+
+        Department::query()->where('id',$info->id)->update([
+            'is_del' => 0,
+            'updated_at' => now()
+        ]);
+
+        $msg = [
+            'code' => 200,
+            'msg'  => '操作成功',
+            'data' => [],
+            'url'  => '/followup/'.CONTROLLER_NAME.'/index',
+            'id'   => $info->id,
+        ];
+
+        return $this->ajaxReturn($msg);
+    }
 
 }

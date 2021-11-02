@@ -9,8 +9,7 @@
             <div class="searchbar">
                 <form method="get">
                     <div class="input-group">
-                        <span class="input-group-addon">角色名称</span>
-                        <input class="form-control" name="name" value="{{$get['name']}}">
+                        <input class="form-control" name="name" placeholder="角色名称" autocomplete="off" value="{{$get['name']}}">
                     </div>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>

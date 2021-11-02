@@ -23,25 +23,8 @@ class DictController extends BackendController
 
     public function index(Request $request)
     {
-        $where = [];
-        if ($this->admin_id != 1){
-            $where['hospital_id'] = $this->hospital_id;
-        }elseif($request->input('hospital_id')){
-            $where['hospital_id'] = $request->input('hospital_id');
-        }
 
-        $name = $request->input('name');
-        $dict_type = $request->input('dict_type');
-        if ($name){
-            $where[] = ['dict_name','like',"%".$name."%"];
-        }
-        if ($dict_type){
-            $where[] = ['dict_type','=',$dict_type];
-        }
-        if($this->department_id)
-            $where['depart_id'] = $this->department_id;
-
-        $list = $this->logic->getList($where);
+        $list = $this->logic->getList($request, $this->hospital_id, $this->department_id);
 
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
         return admin_view('dict.index',compact('list'));

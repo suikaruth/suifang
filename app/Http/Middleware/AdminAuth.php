@@ -6,7 +6,6 @@ use App\Http\Logic\MenuLogic;
 use App\Http\Models\AdminLog;
 use App\Http\Models\Menu;
 use App\Http\Models\Role;
-use App\Http\Models\RoleMp;
 use Closure;
 use Illuminate\Support\Facades\Auth;
 
@@ -30,8 +29,6 @@ class AdminAuth
         $adminId = Auth::id();
         $adminInfo = Auth::user();
 
-        $roleModel = new Role();
-        $role = $roleModel->getInfo($adminInfo['role_id']);
 
         $adminLogModel = new AdminLog();
         $log = $adminLogModel->selectOne(['admin_id'=>$adminId],['id'=>'DESC']);
@@ -39,7 +36,9 @@ class AdminAuth
             $adminInfo['login_time'] = $log['created_at'];
         }
         view()->share('adminInfo', $adminInfo);
-        $rules = explode(',',$role['rules']);
+
+        $role_rules = implode(',',$adminInfo->role->pluck('rules')->toArray());
+        $rules = explode(',',$role_rules);
 
         $menuModel = new Menu();
         //获取当前菜单信息
@@ -55,7 +54,7 @@ class AdminAuth
             '/followup/index/dashboard',
         ];
 
-        if((!in_array($currentMenu['id'],$rules) || empty($role) ) && $adminId != 1 && CONTROLLER_NAME != 'ajax' && !in_array(BASE_URI,$allowMenus) && !$this->shouldPassThrough($request)){
+        if((!in_array($currentMenu['id'],$rules) ||collect($adminUser->role)->isEmpty() ) && CONTROLLER_NAME != 'ajax' && !in_array(BASE_URI,$allowMenus) && !$this->shouldPassThrough($request)){
             if($isAjax){
                 return response()->json(['code'=>100,'msg'=>'您没有权限操作']);
             }else{
@@ -63,15 +62,16 @@ class AdminAuth
             }
         }
 
-        $menuModel = new Menu();
-        $menuLogic = new MenuLogic();
-        if($adminId != 1 && $role['id'] != 1){
-            $menus = $menuModel->selectData(['is_hide'=>0],['sort'=>'DESC'])->whereIN('id',$rules)->toArray();
-        }else{
-            $menus = $menuModel->selectData(['is_hide'=>0],['sort'=>'DESC'])->toArray();
-        }
+        $menus = $menuModel->selectData(['is_hide'=>0],['sort'=>'DESC'])
+            ->when($rules, function ($query) use ($rules) {
+                return $query->whereIn('id',$rules);
+            })
+            ->toArray();
+
         // 获取过滤后的菜单树
         $menuTree = list_to_tree($menus,'id','pid','child');
+
+        $menuLogic = new MenuLogic();
         // 菜单转换为视图
         $menuView = $menuLogic->menuToView($menuTree);
         // 菜单自动选择

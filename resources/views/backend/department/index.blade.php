@@ -33,7 +33,7 @@
                 </form>
             </div>
         </div>
-        <!-- /.box-header -->
+
         <div class="box-body">
             <table class="table table-bordered table-hover">
                 <thead>
@@ -64,8 +64,8 @@
                                    class="btn">
                                     <i class="fa fa-edit"></i> 编 辑
                                 </a>
-                                <a href="{{url('/followup/'.$CONTROLLER_NAME.'/drop',['id'=>$item->id])}}"
-                                   class="btn btn-danger confirm ajax-get">
+                                <a href="javascript:void(0)" data-id="{{$item->id}}"
+                                   class="btn btn-danger delete">
                                     <i class="fa fa-trash-o"></i> 删 除
                                 </a>
                             </td>
@@ -81,11 +81,25 @@
                 @endif
             </table>
         </div>
-        <!-- /.box-body -->
-
         <div class="box-footer clearfix text-center">
             {!! $list->render() !!}
         </div>
+        <script type="text/javascript">
+            $(document).on("click", ".delete", function () {
+                var id = $(this).data('id');
+                layer.confirm("是否确定删除？", {icon: 3}, function () {
+                    $.post('/followup/department/delete', {ids: id}, function (data) {
+                        if (data.code == 200) {
+                            obalert(data);
+                            window.location.reload();
+                        } else {
+                            obalert(data);
+                            return;
+                        }
+                    });
+                })
+            });
+        </script>
 
     </div>
 @endsection

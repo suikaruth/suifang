@@ -15,13 +15,31 @@ class DictLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($where = [], $field = ['*'], $orderBy = ['sort' => 'asc', 'created_at' => 'desc'], $limit = 20, $groupBy = '')
+    public function getList($request, $hospital_id = '', $department_id = '',$page = 20)
     {
-        $list = $this->model->pageData($where, $field, $orderBy, $limit, $groupBy);
-        foreach ($list as &$item) {
-            $item['format_dict_type'] = $this->model->mp_dict_type[$item['dict_type']];
-        }
+
+        $dict_type = $request->input('dict_type');
+        $name = $request->input('name');
+
+        $list = $this->model
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query ->whereIn('hospital_id',  $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('depart_id', $department_id);
+            })
+            ->when($dict_type, function ($query) use ($dict_type) {
+                return $query ->whereIn('dict_type',  $dict_type);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('dict_name', 'like', '%' . $name . '%');
+            })
+            ->where('is_del', 0)
+            ->oldest('sort')
+            ->paginate($page);
+
         return $list;
+
     }
 
     public function getListByType($hospital_id, $type, $department_id = '')

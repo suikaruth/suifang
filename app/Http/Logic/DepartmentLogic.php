@@ -25,6 +25,7 @@ class DepartmentLogic extends BaseLogic
             })
             ->whereIn('hospital_id', $hospital_id)
             ->whereIn('depart_id', $department_id)
+            ->where('is_del',0)
             ->oldest('sort')
             ->paginate(20);
 

@@ -14,10 +14,6 @@
             <div class="searchbar">
                 <form method="get">
                     <div class="input-group">
-                        <span class="input-group-addon">用户名</span>
-                        <input class="form-control" name="name" value="{{$get['name']}}">
-                    </div>
-                    <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
                             @foreach($hospitals as $hospital)
@@ -36,10 +32,14 @@
                         </select>
                     </div>
                     <div class="input-group">
+                        <input class="form-control" name="name" placeholder="用户名" autocomplete="off"
+                               value="{{$get['name']}}">
+                    </div>
+                    <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                     <a class="btn" href="{{ url('/followup/user/add') }}"><i class="fa fa-plus"></i> 新 增</a>
-                    <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i
+                    <a class="btn btn-danger batchDelete" data-controllerName="{{$CONTROLLER_NAME}}"><i
                                 class="fa fa-close"></i> 删 除</a>
                 </form>
             </div>
@@ -84,8 +84,8 @@
                                 <a href="{{ url('/followup/user/paswordReset',['id'=>$res->id])}}" class="btn ajax-get">
                                     <i class="fa fa-key"></i> 密码重置
                                 </a>
-                                <a href="{{url('/followup/user/drop',['id'=>$res->id])}}"
-                                   class="btn btn-danger confirm ajax-get">
+                                <a href="javascript:void(0)" data-id="{{$res->id}}"
+                                   class="btn btn-danger delete">
                                     <i class="fa fa-trash-o"></i> 删 除
                                 </a>
                             </td>
@@ -152,6 +152,51 @@
                     }
                 })
             }
+
+            $(document).on("click", ".delete", function () {
+                var id = $(this).data('id');
+                layer.confirm("是否确定删除？", {icon: 3}, function () {
+                    $.post('/followup/user/delete', {ids: id}, function (data) {
+                        if (data.code == 200) {
+                            obalert(data);
+                            window.location.reload();
+                        } else {
+                            obalert(data);
+                            return;
+                        }
+                    });
+                })
+            });
+
+            $(document).on("click", ".batchDelete", function () {
+                var isSelected = false;
+                var ids = [];
+                $("input[name^=ids]").each(function () {
+                    if ($(this).is(":checked")) {
+                        ids.push($(this).val());
+                        isSelected = true;
+                    }
+                });
+
+                if (!isSelected) {
+                    layer.msg("暂未勾选用户数据", {icon: 2, time: 2000});
+                    return false;
+                }
+
+                layer.confirm("是否确定删除？", {icon: 3}, function () {
+                    $.post('/followup/user/delete', {ids: ids}, function (data) {
+                        if (data.code == 200) {
+                            obalert(data);
+                            window.location.reload();
+                        } else {
+                            obalert(data);
+                            return;
+                        }
+                    });
+                })
+
+            })
+
         </script>
 
     </div>

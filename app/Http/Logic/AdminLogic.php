@@ -37,6 +37,7 @@ class AdminLogic extends BaseLogic
             ->when($name, function ($query) use ($name) {
                 return $query->where('realname', 'like', '%' . $name . '%');
             })
+            ->where('is_del',0)
             ->paginate($page);
 
         return $list;

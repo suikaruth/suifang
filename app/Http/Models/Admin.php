@@ -1,10 +1,5 @@
 <?php
-/**
- * 后台管理员
- * User: alan
- * Date: 17/5/2
- * Time: 上午11:26
- */
+
 namespace App\Http\Models;
 
 use Illuminate\Auth\Authenticatable;

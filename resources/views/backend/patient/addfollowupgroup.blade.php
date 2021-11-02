@@ -75,7 +75,7 @@
              */
             function deletemember(patient_id, group_id,confirm) {
                 if (confirm){
-                    layer.confirm("确定要删除吗？",{icon:3},function(index){
+                    layer.confirm("是否确定删除？",{icon:3},function(index){
                         //删除随访组
                         $("input[name^=group_ids]").each(function () {
                             if ($(this).val() == group_id){

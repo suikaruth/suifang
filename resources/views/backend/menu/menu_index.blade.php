@@ -9,17 +9,15 @@
             <div class="searchbar">
                 <form method="get">
                     <div class="input-group">
-                        <span class="input-group-addon">名称</span>
-                        <input class="form-control" name="name" value="">
-                    </div>
-                    <div class="input-group">
-                        <span class="input-group-addon">菜单</span>
                         <select name="pid" id="pid" class="form-control">
-                            <option value="">请选择菜单</option>
+                            <option value="">请选择菜单模块</option>
                             @foreach($menu_select as $menu)
                                 <option value="{{ $menu['id']  }}" @if($get['pid'] == $menu['id']) selected @endif>{{ $menu['name']  }}</option>
                             @endforeach
                         </select>
+                    </div>
+                    <div class="input-group">
+                        <input class="form-control" name="name" placeholder="名称" autocomplete="off" value="{{$get['name']}}">
                     </div>
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
