@@ -30,7 +30,7 @@
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属随访组</label>
                     <div class="col-sm-6 col-xs-12">
-                        <select name="followup_group_id[]" id="followup_group_id" class="form-control"  multiple="multiple">
+                        <select name="followup_group_id[]" id="followup_group_id_user" class="form-control"  multiple="multiple">
                             <option value="">请选择随访组</option>
                             @foreach($select_group_admin as $group)
                                 <option value="{{$group['id']}}">{{$group['name']}}</option>
@@ -97,5 +97,10 @@
         $("#role_id").select2({
             placeholder: "请选择角色"
         });
+
+        $("#followup_group_id_user").select2({
+            placeholder: "请选择随访组"
+        });
+
     </script>
 @endsection
