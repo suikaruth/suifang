@@ -63,6 +63,12 @@ $(function () {
     });
 
     $("#hospital_id").change(function () {
+
+        if (!$("#hospital_id").val()) {
+            $("#department_id").empty();
+            return;
+        }
+
         var dataList = [];
         $.ajax({
             type: "get",

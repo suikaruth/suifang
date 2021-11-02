@@ -54,9 +54,10 @@ class UserController extends BackendController
             ];
             return $this->ajaxReturnWithQuery($msg);
         }
-
+        $hospitals = $this->getHospitals();
+        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
         $this->getRoles();
-        return admin_view('user.add');
+        return admin_view('user.add', compact('hospitals','deps'));
     }
 
     /**
