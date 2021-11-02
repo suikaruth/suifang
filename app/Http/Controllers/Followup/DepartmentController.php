@@ -29,8 +29,7 @@ class DepartmentController extends BackendController
     public function edit(Department $info, Request $request){
         if($this->isPost()){
             $post = $request->all();
-            $info->update($post);
-
+            Department::query()->where('id',$info->id)->update($post);
             $msg = [
                 'code' => 200,
                 'msg'  => '操作成功',

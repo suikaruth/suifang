@@ -76,7 +76,6 @@
                     </div>
                 </div>
             </div>
-            {!! csrf_field() !!}
             <input type="hidden" name="id" value="@if(!empty($info)){{ $info->id }}@endif">
             <div class="box-footer">
                 <button type="submit" class="btn ladda-button ajax-post" data-style="slide-up"
