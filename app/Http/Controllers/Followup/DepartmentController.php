@@ -58,7 +58,7 @@ class DepartmentController extends BackendController
     {
 
         Department::query()->where('id',$info->id)->update([
-            'is_del' => 0,
+            'is_del' => 1,
             'updated_at' => now()
         ]);
 

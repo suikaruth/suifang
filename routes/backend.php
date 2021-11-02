@@ -45,7 +45,7 @@ Route::group(['middleware' => ['web']], function () {
     /*部门管理*/
     Route::get('/department/index',['uses' => 'DepartmentController@index']);
     Route::any('/department/edit/{info}',['uses' => 'DepartmentController@edit']);
-    Route::post('/department/delete',['uses' => 'DepartmentController@delete']);
+    Route::any('/department/delete/{info}',['uses' => 'DepartmentController@delete']);
 
     /*随访组*/
     Route::get('/followupgroup/index',['uses' => 'FollowupGroupController@index']);

@@ -88,7 +88,7 @@
             $(document).on("click", ".delete", function () {
                 var id = $(this).data('id');
                 layer.confirm("是否确定删除？", {icon: 3}, function () {
-                    $.post('/followup/department/delete', {ids: id}, function (data) {
+                    $.post('/followup/department/delete/'+id, {id: id}, function (data) {
                         if (data.code == 200) {
                             obalert(data);
                             window.location.reload();
