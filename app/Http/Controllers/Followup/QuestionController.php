@@ -102,7 +102,7 @@ class QuestionController extends BackendController
 
         $info['value'] = explode(',', $info['value']);
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1);
+        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1,$this->department_id);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         return view('backend.question.question_edit',compact('info','disease_list'));
