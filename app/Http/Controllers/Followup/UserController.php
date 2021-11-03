@@ -90,7 +90,7 @@ class UserController extends BackendController
     /**
      * 校验用户名
      */
-    public function checkUserame(Request $request)
+    public function checkUsername(Request $request)
     {
         $post = $request->all();
         $id = $post['id'];
