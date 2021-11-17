@@ -99,7 +99,7 @@
             var dataList = [];
             $.ajax({
                 type: "get",
-                url: "/followup/ajax/getDepartment",
+                url: "/followup/ajax/getDepartmentNotGroup",
                 data: {
                     hospital_id: $("#hospital_id").val(),
                 },

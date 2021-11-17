@@ -5,6 +5,8 @@ namespace App\Http\Models;
 
 class Plan extends Base
 {
+    use Traits\HospitalTrait;
+
     const STATUS_ENABLE   = 0;
     const STATUS_DISABLE  = 1;
 

@@ -11,6 +11,8 @@ namespace App\Http\Models;
 
 class Question extends Base
 {
+    use Traits\HospitalTrait;
+
     //问题类型
     const TYPE_SELECT     = 1;
     const TYPE_CHECKBOX   = 2;
@@ -35,11 +37,4 @@ class Question extends Base
         4 => '主观题'
     ];
 
-    public function hospital(){
-        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
-    }
-
-    public function department(){
-        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
-    }
 }

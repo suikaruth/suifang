@@ -164,8 +164,15 @@ $(function () {
             }
 
             $('.'+target_form).isValid(function () {
+
+                if( typeof afterSubmit == "function" ){
+                    var aftervaliate = afterSubmit();
+                    if (!aftervaliate) return false;
+                }
+
                 var is_ladda_button = $(that).hasClass('ladda-button');
                 is_ladda_button ? button.start('.ladda-button') : $(that).addClass('disabled').attr('autocomplete', 'off').prop('disabled', true);
+
                 $.post(target, query).success(function (data) {
 
                     if ($("#dialog").val() == 1) {

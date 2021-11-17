@@ -27,7 +27,17 @@ class PlanLogic extends BaseLogic
         $patient_group_id = $request->input('patient_group_id');
 //        $status = $request->input('status')??0;
 
+        $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
+
+
         $list = $this->model
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->where('department_id', $department_id);
+            })
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
             })
@@ -51,7 +61,7 @@ class PlanLogic extends BaseLogic
     public function getInfo($id)
     {
         return $this->model
-            ->with(['plan_task'])
+            ->with(['plan_task','department','hospital'])
             ->where('is_del',0)
             ->where('id',$id)
             ->first();

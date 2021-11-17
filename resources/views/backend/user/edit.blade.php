@@ -106,5 +106,31 @@
         $("#followup_group_id_user").select2({
             placeholder: "请选择随访组"
         });
+
+        /**
+         * 具有医院权限的角色时 医院必选
+         * @returns {boolean}
+         */
+        function afterSubmit() {
+            var role = $('#role_id').val();
+            var hospital_id = $('#hospital_id').val();
+            var flag = true;
+            $.ajax({
+                type : "post",
+                url : "/followup/user/checkUserRole",
+                data : {role: role,hospital_id:hospital_id},
+                async : false,
+                success : function(res){
+                    if (res.code == 100) {
+                        flag = false;
+                        layer.msg(res.msg, {icon: 2,time:2000});
+                        return false;
+                    }
+                }
+            });
+
+            return flag;
+        }
+
     </script>
 @endsection

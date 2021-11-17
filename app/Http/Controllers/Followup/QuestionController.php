@@ -100,7 +100,10 @@ class QuestionController extends BackendController
             $info['xuanjiao'] = json_decode($info['xuanjiao'], true);
         }
 
-        $info['value'] = explode(',', $info['value']);
+        if($info['value']){
+            $info['value'] = explode(',', $info['value']);
+        }
+
 
         $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1,$this->department_id);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();

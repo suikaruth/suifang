@@ -100,6 +100,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/patient_plan/index')}}" style="display:inline;">
+                    @include('backend.search_common.hospital')
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
@@ -124,7 +125,7 @@
                         @if (count($list) > 0)
                             @foreach($list as $vo)
                                 <li>
-                                    <a href="?plan_id={{$vo['id']}}&name={{$name}}&patient_group_id={{$get['patient_group_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
+                                    <a href="?plan_id={{$vo['id']}}&name={{$name}}&patient_group_id={{$get['patient_group_id']}}&hospital_id={{$get['hospital_id']}}&department_id={{$get['department_id']}}" @if($vo['id'] == $plan_id) class="active" @endif>
                                         <p>{{$vo['name']}}</p>
                                     </a>
                                 </li>

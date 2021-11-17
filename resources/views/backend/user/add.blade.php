@@ -13,7 +13,7 @@
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">登录账号</label>
                     <div class="col-sm-6">
-                        <input type="text"
+                        <input type="text" autocomplete="off"
                                class="form-control"
                                name="user_number"
                                placeholder="登录账号"
@@ -24,7 +24,7 @@
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">真实姓名</label>
                     <div class="col-sm-6">
-                        <input type="text" class="form-control" name="realname" value="" data-rule="required"  />
+                        <input type="text" class="form-control" name="realname" value="" data-rule="required" autocomplete="off"/>
                     </div>
                 </div>
                 <div class="form-group clearfix">
@@ -37,9 +37,19 @@
                             @endforeach
                         </select>
                     </div>
-                    <div id="hospital_error"></div>
                 </div>
-
+                <div class="form-group clearfix">
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">角色</label>
+                    <div class="col-sm-6 col-xs-12">
+                        <select name="role_id[]" id="role_id" class="form-control" data-rule="required" data-msg="请选择角色" data-ok="ok" data-target="#role_error" multiple="multiple">
+                            <option value="">请选择角色</option>
+                            @foreach($roles as $role)
+                                <option value="{{$role['id']}}">{{$role['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div id="role_error"></div>
+                </div>
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属医院</label>
                     <div class="col-sm-6 col-xs-12">
@@ -61,21 +71,9 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">角色</label>
-                    <div class="col-sm-6 col-xs-12">
-                        <select name="role_id[]" id="role_id" class="form-control" data-rule="required" data-msg="请选择角色" data-ok="ok" data-target="#role_error" multiple="multiple">
-                            <option value="">请选择角色</option>
-                            @foreach($roles as $role)
-                                <option value="{{$role['id']}}">{{$role['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div id="role_error"></div>
-                </div>
-                <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label">状态</label>
                     <div class="col-sm-6">
-                        <select name="status"  id="status" class="form-control"  @if($user) disabled @endif  data-rule="required" data-msg="请选择状态" data-ok="ok" data-target="#status_error">
+                        <select name="status"  id="status" class="form-control" data-rule="required" data-msg="请选择状态" data-ok="ok" data-target="#status_error">
                             @foreach(\App\Http\Models\Admin::$mp_status as $key=>$status_name)
                                 <option value="{{$key}}" @if($user['status'] == $key) selected @endif>{{$status_name}}</option>
                             @endforeach
@@ -101,6 +99,31 @@
         $("#followup_group_id_user").select2({
             placeholder: "请选择随访组"
         });
+
+        /**
+         * 具有医院权限的角色时 医院必选
+         * @returns {boolean}
+         */
+        function afterSubmit() {
+            var role = $('#role_id').val();
+            var hospital_id = $('#hospital_id').val();
+            var flag = true;
+            $.ajax({
+                type : "post",
+                url : "/followup/user/checkUserRole",
+                data : {role: role,hospital_id:hospital_id},
+                async : false,
+                success : function(res){
+                    if (res.code == 100) {
+                        flag = false;
+                        layer.msg(res.msg, {icon: 2,time:2000});
+                        return false;
+                    }
+                }
+            });
+
+            return flag;
+        }
 
     </script>
 @endsection

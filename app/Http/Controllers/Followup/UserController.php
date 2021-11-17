@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Followup;
 
 use App\Http\Controllers\BackendController;
 use App\Http\Models\Admin;
-use App\Http\Models\PatientGroup;
+use App\Http\Models\Role;
 use Illuminate\Http\Request;
 use App\Http\Logic\AdminLogic;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +40,8 @@ class UserController extends BackendController
         if ($this->isPost()) {
             $post = $request->all();
             $post['password'] = 'a123456';
+            $post['hospital_id'] = $post['hospital_id']??0;
+            $post['department_id'] = $post['department_id']??'';
             $user = Admin::create($post);
             //更新用户关联数据
             $user->group()->sync($post['followup_group_id']);
@@ -107,6 +109,30 @@ class UserController extends BackendController
         } else {
             return $this->ajaxReturn(['ok' => '检查通过']);
         }
+    }
+
+    /**
+     * 校验用户角色数据
+     */
+    public function checkUserRole(Request $request)
+    {
+        $role = $request->role;
+        $hospital_id = $request->hospital_id;
+        //查询医院权限角色数据
+        $all_role = Role::query()->whereIn('id',$role)->get();
+
+        $group_count = $all_role->where('type',1)->count();
+        $hospital_count = $all_role->where('type',2)->count();
+
+        if ($hospital_count > 0 && $group_count > 0) {
+            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择相同数据权限的角色']);
+        }
+
+        if($hospital_count > 0 && !$hospital_id){
+            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择所属医院']);
+        }
+
+        return $this->ajaxReturn(['code'=>200]);
     }
 
     /**

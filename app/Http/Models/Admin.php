@@ -11,6 +11,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 class Admin extends Base implements AuthenticatableContract, CanResetPasswordContract
 {
     use Authenticatable, CanResetPassword;
+    use Traits\HospitalTrait;
 
     const STATUS_USE   = 1;
     const STATUS_DISABLE  = 2;
@@ -40,13 +41,6 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
         'remember_token',
     ];
 
-    public function department(){
-        return $this->hasOne(Department::class,'depart_id','department_id')->where('is_del',0);
-    }
-
-    public function hospital(){
-        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
-    }
 
     /**
      * 获取所属随访组数据

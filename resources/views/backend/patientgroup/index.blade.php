@@ -16,6 +16,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" style="display:inline;">
+                    @include('backend.search_common.hospital')
                     <div class="input-group">
                         <input class="form-control" name="name" value="{{$get['name']}}" placeholder="分组名称">
                     </div>
@@ -32,7 +33,6 @@
                         <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i class="fa fa-close"></i> 删 除</a>
                     </div>
                 </form>
-                <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
             </div>
         </div>
         <div class="box-body">
@@ -40,6 +40,8 @@
                 <thead>
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
+                    <th>所属医院</th>
+                    <th>科室</th>
                     <th>随访组</th>
                     <th>分组名称</th>
                     <th>分组患者</th>
@@ -51,6 +53,8 @@
                     @foreach($list as $item)
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
+                            <th>{{ $item->hospital->hospital_name }}</th>
+                            <th>{{ $item->department->name }}</th>
                             <td>{{ $item->followupgroup->name }}</td>
                             <td>{{ $item->name }}</td>
                             <td>

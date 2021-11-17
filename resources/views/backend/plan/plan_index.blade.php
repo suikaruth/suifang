@@ -118,7 +118,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/plan/index')}}" style="display:inline;">
-
+                    @include('backend.search_common.hospital')
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
@@ -209,7 +209,12 @@
                                     </span>
                                 </label>
                             </li>
-
+                            <li class="col-md-6">
+                                <label>所属医院：<span style="color: #303133">{{$info['hospital']['hospital_name']}}</span></label>
+                            </li>
+                            <li class="col-md-6">
+                                <label>所属科室：<span style="color: #303133">{{$info['department']['name']}}</span></label>
+                            </li>
                         </ul>
                     </div>
                     <div class="form-title">

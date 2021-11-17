@@ -5,6 +5,8 @@ namespace App\Http\Models;
 
 class Followup extends Base
 {
+    use Traits\HospitalTrait;
+
     const TYPE_COMMON   = 1;
     const TYPE_SPECIAL  = 2;
 
@@ -19,6 +21,8 @@ class Followup extends Base
 
     protected $fillable = [
         'followup_group_id',
+        'hospital_id',
+        'department_id',
         'name',
         'description',
         'disease_id',
@@ -42,16 +46,8 @@ class Followup extends Base
         return $this->hasMany(FollowupQuestion::class,'followup_id','id')->where('is_del',0);
     }
 
-    public function hospital(){
-        return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
-    }
-
     public function followupgroup(){
         return $this->belongsTo(FollowupGroup::class,'followup_group_id','id')->where('is_del',0);
-    }
-
-    public function department(){
-        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
     }
 
 

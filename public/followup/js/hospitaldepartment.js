@@ -8,11 +8,17 @@ $(function () {
             placeholder: "请选择随访组"
         });
     }
+    if ($("#hospital_id").length > 0) {
+        $("#hospital_id").select2();
+    }
 
-    $("#hospital_id").select2();
-    $("#department_id").select2();
-    $("#patient_group_id").select2();
+    if ($("#department_id").length > 0) {
+        $("#department_id").select2();
+    }
 
+    if ($("#patient_group_id").length > 0) {
+        $("#patient_group_id").select2();
+    }
 
     $("#followup_group_id").change(function () {
         if (!$("#followup_group_id").val()) {
@@ -72,7 +78,7 @@ $(function () {
         var dataList = [];
         $.ajax({
             type: "get",
-            url: "/followup/ajax/getDepartment",
+            url: "/followup/ajax/getDepartmentNotGroup",
             data: {
                 hospital_id: $("#hospital_id").val(),
             },
@@ -93,6 +99,36 @@ $(function () {
             language: "zh-CN",
             allowClear: true
         })
+    });
+
+    if ($("#followup_group_id_with_patient").length > 0) {
+        $("#followup_group_id_with_patient").select2({
+            placeholder: "请选择随访组"
+        });
+    }
+
+    $("#followup_group_id_with_patient").change(function () {
+        $.ajax({
+            type: "get",
+            url: "/followup/ajax/getPatientGroup",
+            data: {
+                followup_group_id: $("#followup_group_id_with_patient").val(),
+            },
+            dataType: "json",
+            async: false,
+            contentType: "application/json",
+            success: function (data) {
+                $("#patient_group_id").empty();
+                $("#patient_group_id").select2({
+                    data: data,
+                    placeholder: '请选择随访组',//默认文字提示
+                    language: "zh-CN",//汉化
+                    allowClear: true//允许清空
+                })
+            },
+            error: function (data) {
+            }
+        });
     });
 
 });

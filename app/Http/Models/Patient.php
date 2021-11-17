@@ -4,6 +4,8 @@ namespace App\Http\Models;
 
 class Patient extends Base
 {
+    use Traits\HospitalTrait;
+
     const SEX_MALE   = 1;
     const SEX_FEMALE  = 2;
 
@@ -54,15 +56,6 @@ class Patient extends Base
     public function diagnosis()
     {
         return $this->belongsTo(Diagnosis::class, 'patientid', 'patient_id')->where('is_del', 0);
-    }
-
-    public function department(){
-        return $this->belongsTo(Department::class,'department_id','depart_id')->where('is_del',0);
-    }
-
-    public function hospital()
-    {
-        return $this->belongsTo(Hospital::class, 'hospital_id', 'id')->where('is_del', 0);
     }
 
     public function followupgroup()

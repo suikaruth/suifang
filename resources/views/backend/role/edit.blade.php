@@ -18,6 +18,16 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">数据权限类型</label>
+                    <div class="col-sm-6">
+                        <select name="type"  id="type" class="form-control">
+                            @foreach(\App\Http\Models\Role::$type as $key=>$type)
+                                <option value="{{$key}}" @if($role['type'] == $key) selected @endif>{{$type}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group clearfix">
                     <label class="col-sm-2">权限</label>
                     <div class="col-sm-6">
                         <div>

@@ -35,6 +35,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/user/paswordReset/{id}',['uses' => 'UserController@paswordReset']);
     Route::get('/user/changeStatus/{id}',['uses' => 'UserController@changeStatus']);
     Route::any('/user/checkUsername',['uses' => 'UserController@checkUsername','as'=>'user.checkUsername']);
+    Route::any('/user/checkUserRole',['uses' => 'UserController@checkUserRole','as'=>'user.checkUserRole']);
 
     /*角色管理*/
     Route::get('/role/index',['uses' => 'RoleController@index']);

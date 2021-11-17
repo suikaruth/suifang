@@ -18,8 +18,16 @@ class FollowupLogic extends BaseLogic
     public function getList($request, $followup_group_id = '')
     {
         $name = $request->input('name');
+        $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
 
         return $this->model
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->where('hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->where('department_id', $department_id);
+            })
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
             })
@@ -34,7 +42,7 @@ class FollowupLogic extends BaseLogic
     public function getInfo($id)
     {
         return $this->model
-            ->with(['followup_question','question'])
+            ->with(['followup_question','question','department','hospital'])
             ->where('id',$id)
             ->first();
     }

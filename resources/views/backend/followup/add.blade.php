@@ -75,7 +75,27 @@
                             @endforeach
                         </div>
                     </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>所属医院：</label>
+                            <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
+                                <option value="">请选择医院</option>
+                                @foreach($hospitals as $hospital)
+                                    <option value="{{$hospital['id']}}">{{$hospital['hospital_name']}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>科室：</label>
+                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                                <option value="">请选择科室</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
+
                 <div class="form-title">
                     <span style="font-size: 20px">表单详情</span>
                 </div>
@@ -100,6 +120,7 @@
             </div>
         </form>
     </div>
+    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
 
         var question = document.getElementById('question');

@@ -101,6 +101,8 @@ class PlanController extends BackendController
             $plan_data['admin_id'] = $this->admin_id;
             $plan_data['followup_group_id'] = implode(',', $post['followup_group_id']);
             $plan_data['patient_group_id'] = implode(',', $post['patient_group_id']);
+            $plan_data['hospital_id'] = $post['hospital_id'];
+            $plan_data['department_id'] = $post['department_id'];
 
             $followup_id_array = $post['followup_id'];
             $followup_start_day_array = $post['followup_start_day'];

@@ -32,6 +32,31 @@
                 <div class="row">
                     <div class="col-md-10">
                         <div class="form-group">
+                            <label>所属医院：</label>
+                            <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
+                                <option value="">请选择医院</option>
+                                @foreach($hospitals as $hospital)
+                                    <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <label>科室</label>
+                        <div class="form-group">
+                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                                <option value="">请选择科室</option>
+                                @if($info && $info['department_id'])
+                                    @foreach($deps as $dep)
+                                        <option value="{{$dep['depart_id']}}"
+                                                @if($info['department_id'] == $dep['depart_id'] || $department_id == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
                             <label>题型分类：</label>
                             <select name="type" id="type" class="form-control" data-rule="required">
                                 <option disabled value="" selected>请选择题型</option>
@@ -81,7 +106,7 @@
                             <label>选项：</label>
                             <a class="btn btn-sm add" style="float:right;"><i class="fa fa-plus"></i> 新 增</a>
                         </div>
-                        @if(count($info['value']) > 0)
+                        @if($info && count($info['value']) > 0)
                             @foreach($info['value'] as $key => $val)
                                 <div class="value-item">
                                     <div class="col-md-11" style="padding-left: 0px;">
@@ -139,6 +164,8 @@
     </form>
 
     <script type="text/javascript">
+        $("#hospital_id").select2();
+        $("#department_id").select2();
         $("#disease_id").select2();
         var disease_id ='{{$info['disease_id']}}';
         $("#disease_id").val(disease_id.split(',')).trigger('change');
@@ -190,7 +217,7 @@
             $("#xuanjiao-value").val(xuanjiao_con);
         }
 
-        /*$("#hospital_id").change(function() {
+        $("#hospital_id").change(function() {
             var hospital_id = $("#hospital_id").val();
             if (hospital_id=='' || hospital_id == undefined){
                 $("#disease_id").find("option").remove();
@@ -199,7 +226,7 @@
                 $('#disease_id').removeAttr('disabled');
                 $.ajax({
                     type:"get",
-                    url:"/followup/ajax/getDepartment",
+                    url:"/followup/ajax/getDepartmentNotGroup",
                     data:{
                         hospital_id: hospital_id
                     },
@@ -242,7 +269,8 @@
                     }
                 }
             })
-        })*/
+        });
+
         $(".del").click(function(){
             $(this).parent().parent().remove();
         });

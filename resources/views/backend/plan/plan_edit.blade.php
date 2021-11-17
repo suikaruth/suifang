@@ -34,6 +34,31 @@
                 </div>
                 <div class="row">
                     <div class="col-md-10">
+                            <div class="form-group">
+                                <span style="font-size: 16px">所属医院：</span>
+                                <select name="hospital_id" id="hospital_id" class="form-control">
+                                    <option value="">请选择医院</option>
+                                    @foreach($hospitals as $hospital)
+                                        <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <label>科室：</label>
+                            <select name="department_id" id="department_id" class="form-control">
+                                <option value="">请选择科室</option>
+                                @if($info && $info['department_id'])
+                                    @foreach($deps as $des)
+                                        <option value="{{$des['depart_id']}}"
+                                                @if($info['department_id'] == $des['depart_id'] || $department_id == $des['depart_id']) selected @endif>{{$des['name']}}</option>
+                                    @endforeach
+                                @endif
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">计划名称：</span>
                             <input name="name" class="form-control" value="@if($info){{$info['name']}}@endif"
@@ -43,7 +68,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px">所属随访组：</span>
-                            <select name="followup_group_id[]" id="followup_group_id" class="form-control"
+                            <select name="followup_group_id[]" id="followup_group_id_with_patient" class="form-control"
                                     data-rule="required" multiple="multiple">
                                 @foreach($groups as $key => $val)
                                     <option value="{{$val['id']}}"
@@ -67,33 +92,6 @@
                         </div>
                     </div>
                 </div>
-                <script type="text/javascript">
-                    $("#followup_group_id").select2();
-                    $("#patient_group_id").select2();
-                    $("#followup_group_id").change(function () {
-                        $.ajax({
-                            type: "get",
-                            url: "/followup/ajax/getPatientGroup",
-                            data: {
-                                followup_group_id: $("#followup_group_id").val(),
-                            },
-                            dataType: "json",
-                            async: false,
-                            contentType: "application/json",
-                            success: function (data) {
-                                $("#patient_group_id").empty();
-                                $("#patient_group_id").select2({
-                                    data: data,
-                                    placeholder: '请选择随访组',//默认文字提示
-                                    language: "zh-CN",//汉化
-                                    allowClear: true//允许清空
-                                })
-                            },
-                            error: function (data) {
-                            }
-                        });
-                    });
-                </script>
                 <div class="form-title">
                     <span style="font-size: 20px">随访计划</span>
                     <a class="btn add_template" data-type="1" style="float:right;margin-right: 20px;"><i class="fa fa-plus"></i> 新 增</a>
@@ -160,8 +158,8 @@
             </div>
         </form>
     </div>
+    <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
-
 
         $(".box").on("click", ".del_followup", function () {
             var followup_ids = $('#followup_ids').val();

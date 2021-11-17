@@ -139,8 +139,9 @@ class FollowupController extends BackendController
         }
 
         $question_ids = implode(',', $question_ids);
+        $deps = $info['hospital_id']?$this->getDepartments($info['hospital_id']):[];
 
-        return admin_view('followup.followup_edit',compact('info','question_ids'));
+        return admin_view('followup.edit',compact('info','question_ids','deps'));
     }
 
     /**

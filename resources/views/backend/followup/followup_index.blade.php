@@ -116,6 +116,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/followup/index')}}" style="display:inline;">
+                    @include('backend.search_common.hospital')
                     <div class="input-group">
                         <input type="text" name="name" id="name" class="form-control" placeholder="表单名称"
                                value="{{$get['name']}}">
@@ -138,7 +139,7 @@
                         @if (count($list) > 0)
                             @foreach($list as $vo)
                                 <li>
-                                    <a href="?followup_id={{$vo['id']}}&name={{$get['name']}}&page={{$get['page']}}"
+                                    <a href="?followup_id={{$vo['id']}}&name={{$get['name']}}&hospital_id={{$get['hospital_id']}}&department_id={{$get['department_id']}}&page={{$get['page']}}"
                                        @if($vo['id'] == $followup_id)class="active"@endif>
                                         <p>{{$vo['name']}}</p>
                                     </a>
@@ -176,6 +177,12 @@
                                 <li class="col-md-6">
                                     <label>随访方式：<span
                                                 style="color: #303133">{{\App\Http\Models\Followup::$mp_fangshi[$info['fangshi']]}}</span></label>
+                                </li>
+                                <li class="col-md-6">
+                                    <label>所属医院：<span style="color: #303133">{{$info['hospital']['hospital_name']}}</span></label>
+                                </li>
+                                <li class="col-md-6">
+                                    <label>所属科室：<span style="color: #303133">{{$info['department']['name']}}</span></label>
                                 </li>
                             </ul>
                         </div>

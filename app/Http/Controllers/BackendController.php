@@ -37,6 +37,7 @@ class BackendController extends Controller
     protected $current_group;
     protected $group_depars;
     protected $depart_ids;
+    protected $admin_role;
     protected $is_admin;
 
     public function __construct()
@@ -52,8 +53,8 @@ class BackendController extends Controller
             $this->http_domain = env('API_URL');
             $this->pageSize = 20;
 
-            $admin_role = $this->admin_user->role->isNotEmpty() ? $this->admin_user->role->pluck('name')->toArray() : [];
-            $this->is_admin = in_array('超级管理员', $admin_role)?true:false;
+            $this->admin_role = $this->admin_user->role->isNotEmpty() ? $this->admin_user->role->pluck('type', 'name')->toArray() : [];
+            $this->is_admin = in_array('超级管理员', array_keys($this->admin_role))?true:false;
             view()->share('is_admin', $this->is_admin);
 
             //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据；管理员返回所有随访组数据
@@ -69,17 +70,21 @@ class BackendController extends Controller
 
             //modify by Hex@20211012 for viewcomposer 引起多次查询 调整至中间件请求
             $group_depars = $this->current_group->departments;
-            $this->group_depars = $group_depars ? $group_depars->toArray() : [];
-            $this->depart_ids = array_pluck($this->group_depars, 'depart_id');
+//            $this->group_depars = $group_depars ? $group_depars->toArray() : [];
+//            $this->depart_ids = array_pluck($this->group_depars, 'depart_id');
             $this->followup_group_id = $this->current_group->id;
 
+            //modify by Hex@20211115 for 医院、科室数据作为tag保存 暂无随访组条件的限制
             $hospitals = Hospital::query()
                 //获取随访组下的医院数据，管理员暂定返回所有医院
-                ->when($group_depars && $group_depars->isNotEmpty(), function ($query) use ($group_depars) {
-                    return $query->whereIn('id', $group_depars->pluck('hospital_id')->toArray());
-                })
-                ->when($group_depars && $group_depars->isEmpty(), function ($query) {
-                    return $query->whereIn('id', []);
+//                ->when($group_depars && $group_depars->isNotEmpty(), function ($query) use ($group_depars) {
+//                    return $query->whereIn('id', $group_depars->pluck('hospital_id')->toArray());
+//                })
+//                ->when($group_depars && $group_depars->isEmpty(), function ($query) {
+//                    return $query->whereIn('id', []);
+//                })
+                ->when(in_array(Role::TYPE_HOSPITAL, $this->admin_role), function ($query) {
+                    return $query->whereIn('id', [$this->admin_user->hospital_id]);
                 })
                 ->get();
 
@@ -87,9 +92,17 @@ class BackendController extends Controller
 
             $this->hospital_id = $this->department_id = [];
 
-            if ($group_depars && $group_depars->isNotEmpty()) {
-                $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
-                $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
+            //随访组数据权限 返回随访组下的医院数据
+            if (in_array(Role::TYPE_GROUP, $this->admin_role)) {
+                if ($group_depars && $group_depars->isNotEmpty()) {
+                    $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
+                    $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
+                }
+            }
+
+            //医院组数据权限 返回登录账号所属医院
+            if (in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
+                $this->hospital_id = [$this->admin_user->hospital_id];
             }
 
             if ($_REQUEST['hospital_id'] ?? '') {
@@ -114,15 +127,15 @@ class BackendController extends Controller
      */
     public function getDeps($hospital_id = 0)
     {
-        $hospital_id = $this->hospital_id;
+        $hospital_id = $hospital_id?:$this->hospital_id;
         $depart_ids = $this->depart_ids;
         $deps = Department::query()
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 return $query->whereIn('hospital_id', $hospital_id);
             })
-            ->when($depart_ids, function ($query) use ($depart_ids) {
-                return $query->whereIn('depart_id', $depart_ids);
-            })
+//            ->when($depart_ids, function ($query) use ($depart_ids) {
+//                return $query->whereIn('depart_id', $depart_ids);
+//            })
             ->where('is_del',0)
             ->oldest('sort')
             ->get()
@@ -311,7 +324,11 @@ class BackendController extends Controller
      */
     public function getHospitals()
     {
-        return Hospital::where('is_del', 0)->get();
+        return Hospital::query()
+            ->when(in_array(Role::TYPE_HOSPITAL, $this->admin_role), function ($query) {
+                return $query->whereIn('id', [$this->admin_user->hospital_id]);
+            })
+            ->where('is_del', 0)->get();
     }
 
     /**

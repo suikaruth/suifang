@@ -13,24 +13,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    <div class="input-group">
-                        <select name="hospital_id" id="hospital_id" class="form-control">
-                            <option value="">请选择医院</option>
-                            @foreach($hospitals as $hospital)
-                                <option value="{{$hospital['id']}}"
-                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <select name="department_id" id="department_id" class="form-control">
-                            <option value="">请选择科室</option>
-                            @foreach($deps as $dep)
-                                <option value="{{$dep['depart_id']}}"
-                                        @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    @include('backend.search_common.hospital')
                     <div class="input-group">
                         <input class="form-control" name="name" placeholder="用户名" autocomplete="off"
                                value="{{$get['name']}}">
