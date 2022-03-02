@@ -109,9 +109,9 @@
             <li role="presentation" class="cuttab" data-type="hualiao">
                 <a data-toggle="tab" href="#list">化疗</a>
             </li>
-            <li role="presentation">
-                <a data-toggle="tab" href="#yd">ces</a>
-            </li>
+{{--            <li role="presentation">--}}
+{{--                <a data-toggle="tab" href="#yd">ces</a>--}}
+{{--            </li>--}}
         </ul>
         <div class="tab-content tab-content-lb">
             <div class="tab-pane fade in active" id="bingan">
