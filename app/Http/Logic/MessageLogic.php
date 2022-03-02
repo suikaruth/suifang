@@ -29,12 +29,17 @@ class MessageLogic extends BaseLogic
     public function getListArr($request,$hospital_id = [], $department_id = [],$limit=20)
     {
 
+        $status = $request->input('status');
+
         $list = $this->model->with(['hospital','department','group'])
                 ->where('type', 1)
                 ->where('terminal_type', 2)
                 ->where('is_del', 0)
                 ->whereIn('hospital_id', $hospital_id)
                 ->whereIn('department_id', $department_id)
+                ->when(is_numeric($status), function ($query) use ($status) {
+                    return $query->where('remind_flag', $status);
+                })
                 ->orderBy('id','desc')
                 ->paginate($limit);
 

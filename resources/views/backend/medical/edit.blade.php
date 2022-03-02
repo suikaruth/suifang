@@ -32,9 +32,9 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">放疗时间</label>
+                    <label class="col-sm-2">首次放疗时间</label>
                     <div class="col-sm-6">
-                        <input type="text" class="form-control fangliao_time" name="fangliao_time" placeholder="放疗时间" value="{{\Carbon\Carbon::parse($patient->diagnosis->fangliao_time)->format('Y-m-d H:i')}}" data-rule="required" style="width: 550px;" readonly>
+                        <input type="text" class="form-control fangliao_time" name="fangliao_time" placeholder="首次放疗时间" value="{{\Carbon\Carbon::parse($patient->diagnosis->fangliao_time)->format('Y-m-d H:i')}}" data-rule="required" style="width: 550px;" readonly>
                     </div>
                 </div>
             </div>
@@ -82,8 +82,7 @@
                 var $inittime = Date.parse(init_time);
                 var $currenttime = Date.parse($('.fangliao_time').val());
                 if ($inittime !==  $currenttime) {
-                    // layer.msg('放疗时间发生变化，放疗计划将重新生成，请确认！', {icon: 5, time: 800});
-                    layer.confirm('放疗时间发生变化，放疗计划将重新生成，请确认！', {
+                    layer.confirm('首次放疗时间发生变化，放疗计划将重新生成，请确认！', {
                         btn: ['确认']
                     });
                 }

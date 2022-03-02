@@ -109,6 +109,9 @@
             <li role="presentation" class="cuttab" data-type="hualiao">
                 <a data-toggle="tab" href="#list">化疗</a>
             </li>
+            <li role="presentation">
+                <a data-toggle="tab" href="#yd">ces</a>
+            </li>
         </ul>
         <div class="tab-content tab-content-lb">
             <div class="tab-pane fade in active" id="bingan">
@@ -149,6 +152,9 @@
             </div>
             <div class="tab-pane fade" id="list">
                 
+            </div>
+            <div class="tab-pane fade" id="yd">
+                <iframe id="iframe1"  frameborder="0" style="height: 565px; width: 100%;" src="http://localhost/YizhuManage/Yizhuguanli/showYizhuZhixingRecord/key/医嘱执行单(长|临)/tab_flag/doctors_orders_main/yizhu_plan_date/system/zhuyuan_id/98084_0_1?is_history=no&from=full_course_management&tag=hospitalization&is_external=yes"></iframe>
             </div>
         </div>
     </div>

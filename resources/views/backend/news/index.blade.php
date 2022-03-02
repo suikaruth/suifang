@@ -123,6 +123,16 @@
                         </select>
                     </div>
                     <div class="input-group">
+                        <select name="status" id="status" class="form-control">
+                            <option value="">请选择消息状态</option>
+                            <option value="全部" @if(($get['status']??'') && $get['status'] =='全部') selected @endif>全部</option>
+                            @foreach(\App\Http\Models\Message::$readMap as $k=>$status)
+                                <option value="{{$k}}"
+                                        @if(is_numeric($get['status']) && $k == $get['status']) selected @endif>{{$status}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
                 </form>
