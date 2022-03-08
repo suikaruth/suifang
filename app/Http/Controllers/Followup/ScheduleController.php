@@ -158,7 +158,7 @@ class ScheduleController extends BackendController
             $status = $patient_plan->status;
 
             //待反馈->无法联系->待反馈
-            //待反馈->死亡->死亡中止
+            //待反馈->死亡->死亡终止
             if ($patient_plan->status == PatientPlan::STATUS_PENDING && ($request->result ?? '') && $request->result == '死亡') {
                 $status = PatientPlan::STATUS_DIE;
             }
@@ -189,7 +189,7 @@ class ScheduleController extends BackendController
 
             $patient_plan->update($update);
 
-            //死亡中止的患者 待反馈&&已反馈的计划数据状态更新为死亡中止，患者数据更新为已死亡
+            //死亡终止的患者 待反馈&&已反馈的计划数据状态更新为死亡终止，患者数据更新为已死亡
             if ($status == PatientPlan::STATUS_DIE) {
                 PatientPlan::query()
                     ->where('patient_id', $patient_plan->patient_id)
@@ -332,7 +332,7 @@ class ScheduleController extends BackendController
                 //获取患者分组交集数据 此分类下计划数据不变
                 $intersect_ids = array_intersect($patient_group_ids, $request->group);
 
-                //获取原有的患者分组差集数据 此分类下计划数据中止
+                //获取原有的患者分组差集数据 此分类下计划数据终止
                 $diff_old_ids = array_diff($patient_group_ids, $request->group);
 
                 if($diff_old_ids){
@@ -352,7 +352,7 @@ class ScheduleController extends BackendController
                         ->pluck('p.id')
                         ->toArray();
 
-                    //中止未完成的计划任务
+                    //终止未完成的计划任务
                     PatientPlan::query()
                         ->where('patient_id', $patient->patientid)
                         ->whereIn('status', [PatientPlan::STATUS_PENDING, PatientPlan::STATUS_RECEIVED])

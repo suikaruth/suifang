@@ -67,10 +67,10 @@ class PatientPlan extends Base
         self::STATUS_PENDING    => '待反馈',
         self::STATUS_RECEIVED   => '已反馈',
         self::STATUS_FINISH     => '已完成',
-        self::STATUS_DIE        => '死亡中止',
-        self::STATUS_IN         => '入院中止',
-        self::STATUS_CHANGE     => '转科中止',
-        self::STATUS_GROUP      => '转组中止',
+        self::STATUS_DIE        => '死亡终止',
+        self::STATUS_IN         => '入院终止',
+        self::STATUS_CHANGE     => '转科终止',
+        self::STATUS_GROUP      => '转组终止',
     ];
 
     public static $resultMap = [

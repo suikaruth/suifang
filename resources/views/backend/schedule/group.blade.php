@@ -44,7 +44,7 @@
                     </div>
                 </div>
                 <div class="form-group" style="text-align: left;padding-left: 40px;color: red">
-                    <label class="col-sm-6 col-sm-offset-2">变更分组时未完成的计划数据将中止</label>
+                    <label class="col-sm-6 col-sm-offset-2">变更分组时未完成的计划数据将终止</label>
                 </div>
             </div>
             <div class="box-footer">
