@@ -1,0 +1,1 @@
+<iframe frameborder="0" style="height: 565px; width: 100%;" src="{{$url}}"></iframe>

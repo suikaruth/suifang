@@ -159,6 +159,8 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/schedule/answer/{patient_plan}',['uses' => 'ScheduleController@answer','as'=>'schedule.answer']);
     Route::any('/schedule/again_remind/{patient_plan}',['uses' => 'ScheduleController@againRemind','as'=>'schedule.again_remind']);
     Route::post('/medical/detail_other',['uses' => 'MedicalController@detail_other']);
+    Route::post('/medical/detail_iframe/{patient}',['uses' => 'MedicalController@detail_iframe']);
+
 
     /*随访统计*/
     //随访记录统计

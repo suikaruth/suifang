@@ -15,6 +15,7 @@ class MedicalController extends BackendController
     protected $logic;
     protected $plan_logic;
     protected $model;
+    protected $tabs;
 
     public function __construct()
     {
@@ -22,6 +23,48 @@ class MedicalController extends BackendController
         $this->logic = new PatientLogic();
         $this->plan_logic = new PatientPlanLogic();
         $this->model = new Patient();
+        $this->tabs = [
+            'yzzx' =>
+                [
+                    'tit' => '医嘱执行记录',
+                    'url'=>'/YizhuManage/Yizhuguanli/showYizhuZhixingRecord/key/医嘱执行单(长|临)/tab_flag/doctors_orders_main/yizhu_plan_date/system'
+                ],
+            'hljl' =>
+                [
+                    'tit' => '护理记录',
+                    'url' => '/FullCourseManagement/Form/showList/key/1'
+                ],
+            'hlpg' =>
+                [
+                    'tit' => '护理评估',
+                    'url' => '/FullCourseManagement/Form/showList/key/2'
+                ],
+            'twd' =>
+                [
+                    'tit' => '体温单',
+                    'url' => '/Mobile/TizhengInterface/showSancedan'
+                ],
+            'wjz' =>
+                [
+                    'tit' => '危急值',
+                    'url' => '/Home/Weijizhi/tixingList'
+                ],
+            'jkxj' =>
+                [
+                    'tit' => '健康宣教',
+                    'url' => '/NursingRecordsSinglePage/EduTongji/index/key/健康教育统计单'
+                ],
+            'fzjc' =>
+                [
+                    'tit' => '护理辅助决策',
+                    'url' => '/CarePlan/CarePlanPrint/zhixing'
+                ],
+            'blsj' =>
+                [
+                    'tit' => '不良事件',
+                    'url' => '/Home/AdverseEvent/index/key/不良事件列表'
+                ],
+        ];
     }
 
     /**
@@ -45,7 +88,21 @@ class MedicalController extends BackendController
 
     public function detail(Patient $patient,Request $request)
     {
-        return admin_view('medical.detail', compact('patient'));
+        $tabs = [];
+        if( env('OPEN_IFRAME') == 'on'){
+            $tabs = $this->tabs;
+        }
+
+        return admin_view('medical.detail', compact('patient','tabs'));
+    }
+
+    public function detail_iframe(Patient $patient,Request $request)
+    {
+        $type = $request->type;
+        $url = $this->tabs[$type] ? $this->tabs[$type]['url'] : '';
+        $parma = '?zhuyuan_id='.$patient->zhuyuan_id.'&is_history=no&is_external=yes';
+        $url = $this->http_domain . $url . $parma;
+        return admin_view('medical.detail_iframe', compact('url'));
     }
 
     public function detail_other(Patient $patient,Request $request)

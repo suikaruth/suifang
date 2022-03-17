@@ -7,7 +7,7 @@
         }
 
         .nav-pills>li>a{
-            width: 70px!important;
+            width: 85px!important;
             color: #8977f6!important;
             background: #f1f1f1!important;
             border-radius: 5px!important;
@@ -88,7 +88,7 @@
 
     <div class="box">
         <ul class="nav nav-pills">
-            <li role="presentation" class="active">
+            <li role="presentation" class="cuttab active">
                 <a data-toggle="tab" href="#bingan">病案记录</a>
             </li>
             <li role="presentation" class="cuttab" data-type="bingcheng">
@@ -109,9 +109,11 @@
             <li role="presentation" class="cuttab" data-type="hualiao">
                 <a data-toggle="tab" href="#list">化疗</a>
             </li>
-{{--            <li role="presentation">--}}
-{{--                <a data-toggle="tab" href="#yd">ces</a>--}}
-{{--            </li>--}}
+            @foreach($tabs as $k=>$tab)
+                <li role="presentation" class="li-iframe" data-type="{{$k}}">
+                    <a data-toggle="tab" href="#list">{{$tab['tit']}}</a>
+                </li>
+            @endforeach
         </ul>
         <div class="tab-content tab-content-lb">
             <div class="tab-pane fade in active" id="bingan">
@@ -153,9 +155,6 @@
             <div class="tab-pane fade" id="list">
                 
             </div>
-            <div class="tab-pane fade" id="yd">
-                <iframe id="iframe1"  frameborder="0" style="height: 565px; width: 100%;" src="http://localhost/YizhuManage/Yizhuguanli/showYizhuZhixingRecord/key/医嘱执行单(长|临)/tab_flag/doctors_orders_main/yizhu_plan_date/system/zhuyuan_id/98084_0_1?is_history=no&from=full_course_management&tag=hospitalization&is_external=yes"></iframe>
-            </div>
         </div>
     </div>
 @endsection
@@ -172,7 +171,22 @@
                 $('#left-content'+id).show();
 
             });
-            
+
+            $(document).on('click','.li-iframe',function()
+            {
+                var index = layer.load(1, {
+                    shade: [0.1,'#fff'] //0.1透明度的白色背景
+                });
+                $('#list').html('');
+                var type  = $(this).attr('data-type');
+                var patientid = "{{$patient['patientid']}}";
+                $.post('/followup/medical/detail_iframe/'+patientid,{patientid:patientid,type:type},function (data) {
+                    $('#list').html(data);
+                    layer.close(index);
+                },'html');
+
+            });
+
             $('.cuttab').click(function()
             {
                 var index = layer.load(1, {
@@ -187,6 +201,7 @@
                 },'html');
 
             });
+
         });
     </script>
 @endsection
