@@ -52,7 +52,7 @@ class MedicalController extends BackendController
             'jkxj' =>
                 [
                     'tit' => '健康宣教',
-                    'url' => '/NursingRecordsSinglePage/EduTongji/index/key/健康教育统计单'
+                    'url' => '/NursingRecordsSinglePage/EduTongji/index/key/健康教育统计单/from/full_course_management'
                 ],
             'fzjc' =>
                 [
@@ -100,7 +100,7 @@ class MedicalController extends BackendController
     {
         $type = $request->type;
         $url = $this->tabs[$type] ? $this->tabs[$type]['url'] : '';
-        $parma = '?zhuyuan_id='.$patient->zhuyuan_id.'&is_history=no&is_external=yes';
+        $parma = '?zhuyuan_id='.$patient->zhuyuan_id.'&bingqu_id='.$patient->bingqu_id.'&zhuangtai='.$patient->zhuangtai.'&is_history=no&is_external=yes';
         $url = $this->http_domain . $url . $parma;
         return admin_view('medical.detail_iframe', compact('url'));
     }
