@@ -153,7 +153,7 @@
                 </table>
             </div>
             <div class="tab-pane fade" id="list">
-                
+
             </div>
         </div>
     </div>
@@ -161,6 +161,13 @@
 @section('js')
     <script type="text/javascript">
         $(function(){
+
+            //内容自适应
+            window.onload = function () {
+                setISubframeHeight(document.getElementById('ydhl-frame'));
+            };
+
+
             $(document).on('click','.zuo-content',function()
             {
                 var id  = $(this).attr('data-id');
@@ -182,6 +189,7 @@
                 var patientid = "{{$patient['patientid']}}";
                 $.post('/followup/medical/detail_iframe/'+patientid,{patientid:patientid,type:type},function (data) {
                     $('#list').html(data);
+                    setISubframeHeight(document.getElementById('ydhl-frame'));
                     layer.close(index);
                 },'html');
 
@@ -203,5 +211,12 @@
             });
 
         });
+
+        function setISubframeHeight(iframe) {
+            if (iframe) {
+                iframe.height = parent.window.innerHeight - $(".nav-pills").height() - 120;
+            }
+        }
+
     </script>
 @endsection

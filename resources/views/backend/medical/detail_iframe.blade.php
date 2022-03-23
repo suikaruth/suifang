@@ -1,1 +1,1 @@
-<iframe frameborder="0" style="height: 565px; width: 100%;" src="{{$url}}"></iframe>
+<iframe id="ydhl-frame" frameborder="0" style="overflow-y: auto;width: 100%;" src="{{$url}}"></iframe>
