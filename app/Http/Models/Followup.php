@@ -56,4 +56,9 @@ class Followup extends Base
         return $this->belongsToMany(Question::class, 'zpd_followup_question', 'followup_id', 'question_id')->withPivot('is_del')->wherePivot('is_del', 0);
     }
 
+    public function patientplan()
+    {
+        return $this->hasMany(PatientPlan::class, 'template_id', 'id')->where('is_del', 0);
+    }
+
 }

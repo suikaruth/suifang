@@ -99,6 +99,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/followup/add_question',['uses' => 'FollowupController@addQuestion',]);
     Route::post('/followup/getDisease',['uses' => 'FollowupController@getDisease',]);
     Route::get('/followup/drop/{id?}',['uses' => 'FollowupController@drop',]);
+    Route::any('/followup/delete/{followup}',['uses' => 'FollowupController@delete','as'=>'followup.delete']);
 
     /*患者管理*/
     Route::get('/patient/index',['uses' => 'PatientController@index']);

@@ -158,8 +158,8 @@
                                         class="fa fa-edit"></i> 编 辑</a>
                             <a class="btn" href="{{url('/followup/followup/copy', array('id' => $info['id']))}}"><i
                                         class="fa fa-copy"></i> 复 制 模 板</a>
-                            <a class="btn btn-danger confirm ajax-get"
-                               href="{{url('/followup/followup/drop', array('id' => $info['id']))}}"><i
+                            <a class="btn btn-danger confirm ajax-dialog"
+                               data-url="{{ route('followup.delete', ['id' => $info['id']])}}"  data-width="40%" data-height="40%" href="javascript:void(0)"><i
                                         class="fa fa-trash-o"></i> 删 除</a>
                         </div>
                         <div class="form-title">

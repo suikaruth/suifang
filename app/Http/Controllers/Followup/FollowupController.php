@@ -209,4 +209,26 @@ class FollowupController extends BackendController
         return admin_view('followup.followup_add_question',compact('hospital_id','disease_list'));
     }
 
+    /**
+     * 删除
+     * @param Request $request
+     * @return mixed
+     */
+    public function delete(Followup $followup, Request $request)
+    {
+        if ($this->isPost()) {
+
+            $patientplan = $followup->patientplan;
+            if($patientplan->isNotEmpty()){
+                return $this->ajaxReturn(['code' => 100, 'msg' => '表单已产生计划数据，删除失败']);
+            }
+
+            $followup->doDelete(['id' => $followup->id]);
+
+            return $this->ajaxReturn(['code' => 200, 'msg' => '操作成功']);
+        }
+
+        return admin_view('followup.delete', compact('followup'));
+    }
+
 }
