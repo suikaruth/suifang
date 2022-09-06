@@ -1,0 +1,28 @@
+@extends('backend.layouts.admin')
+@section('content')
+    <div class="box">
+        <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/add')}}" method="post" class="form_single">
+            <div class="box-body">
+                <div class="form-group clearfix">
+                    <label class="col-sm-2">医院名称</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" name="hospital_name" placeholder="医院名称" value="" data-rule="required">
+                    </div>
+                </div>
+                <div class="form-group clearfix">
+                    <label class="col-sm-2">医院地址</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" name="address" placeholder="医院地址" value="" data-rule="required">
+                    </div>
+                </div>
+            </div>
+            {!! csrf_field() !!}
+            <div class="box-footer">
+                <button type="submit" class="btn ladda-button ajax-post" data-style="slide-up" target-form="form_single">
+                    <span class="ladda-label">确 定</span>
+                </button>
+                <a class="btn" onclick="javascript:history.back(-1);return false;"> 返 回</a>
+            </div>
+        </form>
+    </div>
+@endsection

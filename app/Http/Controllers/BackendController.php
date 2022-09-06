@@ -39,6 +39,7 @@ class BackendController extends Controller
     protected $depart_ids;
     protected $admin_role;
     protected $is_admin;
+    protected $is_except_role;
 
     public function __construct()
     {
@@ -74,6 +75,10 @@ class BackendController extends Controller
 //            $this->depart_ids = array_pluck($this->group_depars, 'depart_id');
             $this->followup_group_id = $this->current_group->id;
 
+            //add by Hex@2022-09-05 for 判断是否是超管或卫健委角色 特殊角色返回所有医院数据
+            $this->is_except_role = str_contains(implode(',',array_keys($this->admin_role)),['卫健委','超级管理员'])?true:false;
+            view()->share('is_except_role', $this->is_except_role);
+
             //modify by Hex@20211115 for 医院、科室数据作为tag保存 暂无随访组条件的限制
             $hospitals = Hospital::query()
                 //获取随访组下的医院数据，管理员暂定返回所有医院
@@ -83,9 +88,13 @@ class BackendController extends Controller
 //                ->when($group_depars && $group_depars->isEmpty(), function ($query) {
 //                    return $query->whereIn('id', []);
 //                })
-                ->when(in_array(Role::TYPE_HOSPITAL, $this->admin_role), function ($query) {
+                ->when(
+                    !$this->is_except_role
+                    && in_array(Role::TYPE_HOSPITAL, $this->admin_role)
+                    && $this->admin_user->hospital_id, function ($query) {
                     return $query->whereIn('id', [$this->admin_user->hospital_id]);
                 })
+                ->where('is_del', 0)
                 ->get();
 
             view()->share('hospitals', $hospitals);
@@ -101,8 +110,13 @@ class BackendController extends Controller
             }
 
             //医院组数据权限 返回登录账号所属医院
-            if (in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
+            if (!$this->is_except_role && in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
                 $this->hospital_id = [$this->admin_user->hospital_id];
+            }
+
+            //特殊角色 返回所有医院
+            if($this->is_except_role){
+                $this->hospital_id = $hospitals->pluck('id')->toArray();
             }
 
             if ($_REQUEST['hospital_id'] ?? '') {
@@ -131,6 +145,7 @@ class BackendController extends Controller
         $depart_ids = $this->depart_ids;
         $deps = Department::query()
             ->when($hospital_id, function ($query) use ($hospital_id) {
+                $hospital_id = is_array($hospital_id) ? $hospital_id : [$hospital_id];
                 return $query->whereIn('hospital_id', $hospital_id);
             })
 //            ->when($depart_ids, function ($query) use ($depart_ids) {
@@ -324,8 +339,14 @@ class BackendController extends Controller
      */
     public function getHospitals()
     {
+        //超级管理员查看所有医院以及随访组数据，
+        //若hospital_id为0表示管理所有医院，例如卫健委角色
+        //非管理员类角色 医院权限数据角色需过滤条件
         return Hospital::query()
-            ->when(in_array(Role::TYPE_HOSPITAL, $this->admin_role), function ($query) {
+            ->when(
+                !$this->is_admin
+                && in_array(Role::TYPE_HOSPITAL, $this->admin_role)
+                && $this->admin_user->hospital_id, function ($query) {
                 return $query->whereIn('id', [$this->admin_user->hospital_id]);
             })
             ->where('is_del', 0)->get();

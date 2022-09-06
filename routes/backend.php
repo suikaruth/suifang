@@ -185,4 +185,11 @@ Route::group(['middleware' => ['web']], function () {
     # ------------------ 随访结果统计 ------------------------
     Route::any('/schedule_result/statistics',['uses' => 'ScheduleResultController@index']);
 
+    # ------------------ 医院管理 ------------------------
+    Route::get('/hospital/index',['uses' => 'HospitalController@index']);
+    Route::any('/hospital/add',['uses' => 'HospitalController@add']);
+    Route::any('/hospital/edit/{info}',['uses' => 'HospitalController@edit']);
+    Route::get('/hospital/drop/{ids}',['uses' => 'HospitalController@drop']);
+    Route::post('/hospital/batchDrop',['uses' => 'HospitalController@batchDrop']);
+
 });

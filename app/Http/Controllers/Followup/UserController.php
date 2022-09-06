@@ -128,7 +128,10 @@ class UserController extends BackendController
             return $this->ajaxReturn(['code'=>100,'msg'=>'请选择相同数据权限的角色']);
         }
 
-        if($hospital_count > 0 && !$hospital_id){
+        //modify by Hex@2022-09-05 for超级管理员、卫健委角色除外 可不选医院
+        if($hospital_count > 0 && !$hospital_id
+            && !str_contains(implode(',',$all_role->pluck('name')->toArray()),['卫健委','超级管理员'])
+        ){
             return $this->ajaxReturn(['code'=>100,'msg'=>'请选择所属医院']);
         }
 

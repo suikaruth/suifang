@@ -48,9 +48,11 @@ class DictLogic extends BaseLogic
 
         $list = $this->model
             ->when($hospital_id, function ($query) use ($hospital_id) {
+                $hospital_id = is_array($hospital_id) ? $hospital_id : [$hospital_id];
                 return $query ->whereIn('hospital_id',  $hospital_id);
             })
             ->when($department_id, function ($query) use ($department_id) {
+                $department_id = is_array($department_id) ? $department_id : [$department_id];
                 return $query->whereIn('depart_id', $department_id);
             })
             ->where($where)

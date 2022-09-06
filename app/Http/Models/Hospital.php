@@ -8,4 +8,9 @@ class Hospital extends Base
 
     protected $primarykey = 'id';
 
+    protected $fillable = [
+        'hospital_name',
+        'address',
+        'is_del'
+    ];
 }

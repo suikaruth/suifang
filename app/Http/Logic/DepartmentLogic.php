@@ -40,7 +40,9 @@ class DepartmentLogic extends BaseLogic
         $list = $this->model
             ->with(['patient', 'hospital'])
             ->whereIn('hospital_id', $hospital_ids)
-            ->whereIn('depart_id', $department_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('depart_id', $department_id);
+            })
             ->get();
         return $list;
     }

@@ -52,7 +52,9 @@ class PatientLogic extends BaseLogic
                 return $query->where('p1.followup_status', $status);
             })
             ->whereIn('p1.hospital_id', $hospital_id)
-            ->whereIn('p1.department_id', $department_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p1.department_id', $department_id);
+            })
             ->where('p1.is_del', 0)
             ->orderBy('p1.created_at', 'desc')
             ->orderBy('p1.id', 'desc')
@@ -129,7 +131,9 @@ class PatientLogic extends BaseLogic
                 return $query->whereDate('pp.end_time', '<', now()->toDateString());
             })
             ->whereIn('p.hospital_id', $hospital_id)
-            ->whereIn('p.department_id', $department_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p.department_id', $department_id);
+            })
             ->where('p.is_del', 0)
             ->where('pp.is_del', 0)
             ->select('p.*')
@@ -169,7 +173,9 @@ class PatientLogic extends BaseLogic
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
             ->whereIn('p.hospital_id', $hospital_id)
-            ->whereIn('p.department_id', $department_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p.department_id', $department_id);
+            })
             ->where('p.is_del', 0)
             ->where('pp.is_del', 0)
             ->select('p.*', 'pp.followup_mode')
@@ -195,7 +201,9 @@ class PatientLogic extends BaseLogic
                 return $query->where('p.name', 'like', '%' . $name . '%');
             })
             ->whereIn('p.hospital_id', $hospital_id)
-            ->whereIn('p.department_id', $department_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p.department_id', $department_id);
+            })
             ->where('p.is_del', 0)
             ->where('pp.is_del', 0);
 
@@ -236,7 +244,9 @@ class PatientLogic extends BaseLogic
                 return $query->whereNotIn('p.patientid', $patientId);
             })
             ->whereIn('p.hospital_id', $hospital_id)
-            ->whereIn('p.department_id', $department_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p.department_id', $department_id);
+            })
             ->where('p.is_die', 0)
             ->where('p.is_del', 0)
             ->where('pgr.is_del', 0)

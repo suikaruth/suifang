@@ -38,6 +38,7 @@ class AdminLogic extends BaseLogic
                 return $query->where('realname', 'like', '%' . $name . '%');
             })
             ->where('is_del',0)
+            ->where('realname','<>','超级管理员')
             ->paginate($page);
 
         return $list;
