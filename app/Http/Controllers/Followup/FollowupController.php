@@ -55,7 +55,7 @@ class FollowupController extends BackendController
 
             $followup = DB::transaction(function () use ($post) {
 
-                $post['followup_group_id'] = $this->followup_group_id;
+                $post['followup_group_id'] = '';
                 $post['admin_id'] = $this->admin_id;
                 $followup = Followup::create($post);
 

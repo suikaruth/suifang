@@ -207,8 +207,8 @@ class PlanController extends BackendController
         $type = $request->input('type');
         $where = [];
         $whereIn = [];
-        if ($this->followup_group_id)
-            $whereIn = ['followup_group_id', [$this->followup_group_id]];
+//        if ($this->followup_group_id)
+//            $whereIn = ['followup_group_id', [$this->followup_group_id]];
 
         $list = [];
         if ($type == 1) {
