@@ -15,7 +15,7 @@ class DepartmentLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $hospital_id = '', $department_id = '')
+    public function getList($request, $hospital_id, $department_id)
     {
         $name = $request->input('name');
 

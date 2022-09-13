@@ -20,12 +20,7 @@ class BackendComposer
      */
     public function compose(View $view)
     {
-        $model = new Hospital;
-        $where = [];
-        if(!empty(Auth::guard('admin')->user()->hospital_id))
-            $where['id'] = Auth::guard('admin')->user()->hospital_id;
-        $hospitals = $model->selectData($where);
-        $view->with('hospitals', $hospitals);
+
     }
 
 }

@@ -45,7 +45,7 @@
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->created_at }}</td>
                             <td>
-                                <a href="javascript:void(0)" data-title="增加随访组成员" data-width="100%" data-height="100%"
+                                <a href="javascript:void(0)" data-title="增加随访组成员" data-width="90%" data-height="90%"
                                    data-url="{{url('/followup/followupgroup/addadmin',['id'=>$item->id])}}"
                                    class="btn ajax-dialog">
                                     <i class="fa fa-edit"></i> 增加护士/医生

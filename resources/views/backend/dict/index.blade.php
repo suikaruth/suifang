@@ -46,10 +46,10 @@
                     <div class="input-group">
                         <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
                     </div>
-                    <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/edit') }}"><i class="fa fa-plus"></i> 新
-                        增</a>
-                    <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}"><i
-                                class="fa fa-close"></i> 删 除</a>
+                    <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/add') }}">
+                        <i class="fa fa-plus"></i> 新 增</a>
+                    <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}">
+                        <i class="fa fa-close"></i> 删 除</a>
                 </form>
             </div>
         </div>

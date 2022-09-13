@@ -59,11 +59,11 @@ class BackendController extends Controller
             view()->share('is_admin', $this->is_admin);
 
             //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据；管理员返回所有随访组数据
-            if ($this->is_admin) {
-                $select_group_admin = FollowupGroup::query()->where('is_del', 0)->get();
-            } else {
+//            if ($this->is_admin) {
+//                $select_group_admin = FollowupGroup::query()->where('is_del', 0)->get();
+//            } else {
                 $select_group_admin = $this->admin_user->group;
-            }
+//            }
             view()->share('select_group_admin', $select_group_admin);
 
             $this->current_group = currentGroup()->getCurrentGroup();
@@ -97,17 +97,7 @@ class BackendController extends Controller
                 ->where('is_del', 0)
                 ->get();
 
-            view()->share('hospitals', $hospitals);
-
             $this->hospital_id = $this->department_id = [];
-
-            //随访组数据权限 返回随访组下的医院数据
-            if (in_array(Role::TYPE_GROUP, $this->admin_role)) {
-                if ($group_depars && $group_depars->isNotEmpty()) {
-                    $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
-                    $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
-                }
-            }
 
             //医院组数据权限 返回登录账号所属医院
             if (!$this->is_except_role && in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
@@ -122,15 +112,29 @@ class BackendController extends Controller
             if ($_REQUEST['hospital_id'] ?? '') {
                 $this->hospital_id = [$_REQUEST['hospital_id']];
             }
+
+            //获取医院下的科室数据
+            $this->getDeps();
+
             if ($_REQUEST['department_id'] ?? '') {
                 $this->department_id = [$_REQUEST['department_id']];
             }
 
+            //选择了随访组则返回随访组下的医院数据  超级管理员权限也可能选随访组 随访组与下拉筛选的医院数据联动
+//            if (in_array(Role::TYPE_GROUP, $this->admin_role)) {
+            if ($group_depars && $group_depars->isNotEmpty()) {
+                $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
+                $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
+                $hospitals = $hospitals->whereIn('id',$this->hospital_id)->all();
+            }
+//            }
+
+            view()->share('hospitals', $hospitals);
+
+
             //获取随访组下的用户分组
             $patientgroups = $this->current_group->patientGroup;
             view()->share('patientgroups', $patientgroups ?: []);
-
-            $this->getDeps();
 
             return $next($request);
         });
@@ -155,6 +159,8 @@ class BackendController extends Controller
             ->oldest('sort')
             ->get()
             ->toArray();
+
+        $this->department_id = array_column($deps,'depart_id');
 
         $this->assign('deps', $deps);
     }

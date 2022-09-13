@@ -41,20 +41,20 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-10">
-                        <label>科室</label>
-                        <div class="form-group">
-                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
-                                <option value="">请选择科室</option>
-                                @if($info && $info['department_id'])
-                                    @foreach($deps as $dep)
-                                        <option value="{{$dep['depart_id']}}"
-                                                @if($info['department_id'] == $dep['depart_id'] || $department_id == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                                    @endforeach
-                                @endif
-                            </select>
-                        </div>
-                    </div>
+{{--                    <div class="col-md-10">--}}
+{{--                        <label>科室</label>--}}
+{{--                        <div class="form-group">--}}
+{{--                            <select name="department_id" id="department_id" class="form-control" data-rule="required">--}}
+{{--                                <option value="">请选择科室</option>--}}
+{{--                                @if($info && $info['department_id'])--}}
+{{--                                    @foreach($deps as $dep)--}}
+{{--                                        <option value="{{$dep['depart_id']}}"--}}
+{{--                                                @if($info['department_id'] == $dep['depart_id'] || $department_id == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>--}}
+{{--                                    @endforeach--}}
+{{--                                @endif--}}
+{{--                            </select>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>题型分类：</label>
@@ -106,7 +106,7 @@
                             <label>选项：</label>
                             <a class="btn btn-sm add" style="float:right;"><i class="fa fa-plus"></i> 新 增</a>
                         </div>
-                        @if($info && count($info['value']) > 0)
+                        @if($info && in_array($info['type'],[1,2]) && count($info['value']) > 0)
                             @foreach($info['value'] as $key => $val)
                                 <div class="value-item">
                                     <div class="col-md-11" style="padding-left: 0px;">

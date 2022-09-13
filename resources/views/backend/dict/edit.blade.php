@@ -34,8 +34,8 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2">项目代码</label>
                     <div class="col-sm-6">
-                        <input type="text" @if(!empty($info)) disabled="disabled" @endif class="form-control"
-                               name="dict_id" placeholder="项目代码" value="@if(!empty($info)){{ $info->dict_id }}@endif"
+                        <input type="text"  class="form-control" readonly
+                               name="dict_no" placeholder="项目代码" value="@if(!empty($info)){{ $info->dict_no }}@endif"
                                data-rule="required,length(~10)">
                     </div>
                 </div>

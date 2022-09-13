@@ -31,17 +31,49 @@ class DictController extends BackendController
     }
 
     /**
-     * 编辑、添加
+     * 添加
+     */
+    public function add(Request $request,$id = 0){
+        if($this->isPost()){
+            $post = $request->all();
+            $post['dict_id'] = $post['dict_type'].$post['dict_no'];
+
+            $id = $post['id'];
+
+            $dictModel = new Dict();
+            if($id > 0){
+                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id'],['id','<>',$id]]);
+            }else{
+                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id']]);
+            }
+            if( $count > 0){
+                return $this->ajaxReturn(['code'=>100,'msg'=>'项目代码已存在']);
+            }
+            $msg = $this->logic->edit($post);
+            $msg['url'] = '/followup/dict/index';
+            return $this->ajaxReturnWithQuery($msg);
+        }
+
+        $mp_dict_type = $this->model->mp_dict_type;
+
+        //dict_no 项目代码自动生成 获取最大的值 +1
+        $max_dict_no = Dict::query()->max('dict_no');
+        $dict_no = str_pad($max_dict_no + 1, 5, '0', STR_PAD_LEFT);
+
+        return admin_view('dict.add',compact('mp_dict_type','dict_no'));
+
+    }
+
+    /**
+     * 编辑
      */
     public function edit(Request $request,$id = 0){
         if($this->isPost()){
             $post = $request->all();
-            $dictModel = new Dict();
-            if ($this->admin_id != 1){
-                $post['hospital_id'] = $this->hospital_id;
-            }
-            $id = $post['id'];
+            $post['dict_id'] = $post['dict_type'].$post['dict_no'];
 
+            $id = $post['id'];
+            $dictModel = new Dict();
             if($id > 0){
                 $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id'],['id','<>',$id]]);
             }else{
@@ -57,8 +89,7 @@ class DictController extends BackendController
         $info = $this->logic->getInfo($id);
 
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
-        return admin_view('dict.edit')->with('info',$info);
+        return admin_view('dict.edit',compact('info'));
     }
-
 
 }

@@ -25,10 +25,10 @@ class UserController extends BackendController
 
     public function index(Request $request)
     {
-        $users = $this->logic->getList($request);
+        $users = $this->logic->getList($request,$this->hospital_id);
         $users->appends($_GET);
-        $hospitals = $this->getHospitals();
-        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
+//        $hospitals = $this->getHospitals();
+//        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
         return admin_view('user.index', compact('users','hospitals','deps'));
     }
 

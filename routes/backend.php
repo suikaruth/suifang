@@ -86,6 +86,7 @@ Route::group(['middleware' => ['web']], function () {
 
     /*数据字典*/
     Route::get('/dict/index',['uses' => 'DictController@index']);
+    Route::any('/dict/add',['uses' => 'DictController@add']);
     Route::any('/dict/edit/{id?}',['uses' => 'DictController@edit']);
     Route::get('/dict/drop/{ids}',['uses' => 'DictController@drop']);
     Route::post('/dict/batchDrop',['uses' => 'DictController@batchDrop']);

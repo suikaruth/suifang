@@ -13,7 +13,15 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get"  action="{{url('/followup/question/index')}}" style="display:inline;">
-                    @include('backend.search_common.hospital')
+{{--                    @include('backend.search_common.hospital')--}}
+                    <div class="input-group">
+                        <select name="hospital_id" id="hospital_id" class="form-control">
+                            <option value="">请选择医院</option>
+                            @foreach($hospitals as $hospital)
+                                <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="input-group">
                         <select name="type" id="type" class="form-control">
                             <option value="">请选择题型</option>
@@ -39,7 +47,7 @@
                 <thead>
                 <tr>
                     <th>所属医院</th>
-                    <th>科室</th>
+{{--                    <th>科室</th>--}}
                     <th>题目</th>
                     <th>诊断</th>
                     <th>题型分类</th>
@@ -51,7 +59,7 @@
                     @foreach($list as $ke => $vo)
                         <tr>
                             <th>{{ $vo['hospital']['hospital_name'] }}</th>
-                            <th>{{ $vo['department']['name'] }}</th>
+{{--                            <th>{{ $vo['department']['name'] }}</th>--}}
                             <th>{{$vo['question']}}</th>
                             <th>{{$vo['disease']}}</th>
                             <th>{{\App\Http\Models\Question::$typeMap[$vo['type']]}}</th>
