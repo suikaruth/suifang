@@ -172,20 +172,22 @@ class FollowupController extends BackendController
 
         $list = $this->questionLogic->getLists($request);
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $this->department_id);
+        $original_disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $this->department_id);
+
+        $disease_list = $original_disease_list->pluck('dict_name','dict_id')->toArray();
 
         foreach ($list as $key => $val) {
             $list[$key]['value'] = $val['type'] == 3 ? $val['value'] : explode(',', $val['value']);
 
             //获取题库对应的诊断数据
-            $disease = $disease_list
+            $disease = $original_disease_list
                 ->whereIn('dict_id',explode(',', $val['disease_id']))
                 ->pluck('dict_name')
                 ->toArray();
 
             $list[$key]['disease'] = implode(',', $disease);
             $list[$key]['xuanjiao'] = \GuzzleHttp\json_decode($list[$key]['xuanjiao'],true);
-        }dd($list->toArray());
+        }
         $list->appends($disease_list);
 
         return admin_view('followup.followup_question_select',compact('list','disease_list','question_ids'));

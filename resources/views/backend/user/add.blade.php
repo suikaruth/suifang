@@ -4,6 +4,10 @@
         .select2-container--default .select2-selection--multiple .select2-selection__rendered li{
             padding-left: 15px;
         }
+        .red_icon {
+            margin-right: 5px;
+            color: red;
+        }
     </style>
 @endsection
 @section('content')
@@ -11,7 +15,7 @@
         <form action="{{ url('/followup/user/add')}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">登录账号</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>登录账号</label>
                     <div class="col-sm-6">
                         <input type="text" autocomplete="off"
                                class="form-control"
@@ -22,24 +26,24 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">真实姓名</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>真实姓名</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="realname" value="" data-rule="required" autocomplete="off"/>
                     </div>
                 </div>
+{{--                <div class="form-group clearfix">--}}
+{{--                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属随访组</label>--}}
+{{--                    <div class="col-sm-6 col-xs-12">--}}
+{{--                        <select name="followup_group_id[]" id="followup_group_id_user" class="form-control"  multiple="multiple">--}}
+{{--                            <option value="">请选择随访组</option>--}}
+{{--                            @foreach($select_group_admin as $group)--}}
+{{--                                <option value="{{$group['id']}}">{{$group['name']}}</option>--}}
+{{--                            @endforeach--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属随访组</label>
-                    <div class="col-sm-6 col-xs-12">
-                        <select name="followup_group_id[]" id="followup_group_id_user" class="form-control"  multiple="multiple">
-                            <option value="">请选择随访组</option>
-                            @foreach($select_group_admin as $group)
-                                <option value="{{$group['id']}}">{{$group['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">角色</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>角色</label>
                     <div class="col-sm-6 col-xs-12">
                         <select name="role_id[]" id="role_id" class="form-control" data-rule="required" data-msg="请选择角色" data-ok="ok" data-target="#role_error" multiple="multiple">
                             <option value="">请选择角色</option>
@@ -71,7 +75,7 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">状态</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>状态</label>
                     <div class="col-sm-6">
                         <select name="status"  id="status" class="form-control" data-rule="required" data-msg="请选择状态" data-ok="ok" data-target="#status_error">
                             @foreach(\App\Http\Models\Admin::$mp_status as $key=>$status_name)

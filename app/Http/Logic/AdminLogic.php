@@ -21,9 +21,11 @@ class AdminLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$hospital_id,$page = 20)
+    public function getList($request,$page = 20)
     {
         $name = $request->input('name');
+
+        $hospital_id = $request->input('hospital_id')??'';
         $department_id = $request->input('department_id')??'';
 
         $list = $this->model->with(['department','hospital'])

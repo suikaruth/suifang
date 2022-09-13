@@ -25,7 +25,7 @@ class UserController extends BackendController
 
     public function index(Request $request)
     {
-        $users = $this->logic->getList($request,$this->hospital_id);
+        $users = $this->logic->getList($request);
         $users->appends($_GET);
 //        $hospitals = $this->getHospitals();
 //        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
@@ -44,7 +44,7 @@ class UserController extends BackendController
             $post['department_id'] = $post['department_id']??'';
             $user = Admin::create($post);
             //更新用户关联数据
-            $user->group()->sync($post['followup_group_id']);
+//            $user->group()->sync($post['followup_group_id']);
             $user->role()->sync($post['role_id']);
 
             $msg = [
