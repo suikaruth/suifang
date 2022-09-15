@@ -28,12 +28,10 @@ class UserController extends BackendController
         if($this->is_except_role){
             $users = $this->logic->getAllList($request);
         }else{
-            $users = $this->logic->getList($request,$this->hospital_id,$this->department_id);
+            $users = $this->logic->getList($request,$this->hospital_id);
         }
         $users->appends($_GET);
-//        $hospitals = $this->getHospitals();
-//        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
-        return admin_view('user.index', compact('users','hospitals','deps'));
+        return admin_view('user.index', compact('users'));
     }
 
     /**
@@ -134,7 +132,7 @@ class UserController extends BackendController
 
         //modify by Hex@2022-09-05 for超级管理员、卫健委角色除外 可不选医院
         if($hospital_count > 0 && !$hospital_id
-            && !str_contains(implode(',',$all_role->pluck('name')->toArray()),['卫健委','超级管理员'])
+            && !isExceptRole($all_role->pluck('name')->toArray())
         ){
             return $this->ajaxReturn(['code'=>100,'msg'=>'请选择所属医院']);
         }

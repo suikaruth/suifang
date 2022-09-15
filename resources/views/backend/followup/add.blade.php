@@ -89,7 +89,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <label>科室：</label>
-                            <select name="department_id" id="department_id" class="form-control" data-rule="required">
+                            <select name="department_id" id="department_id" class="form-control" data-rule="">
                                 <option value="">请选择科室</option>
                             </select>
                         </div>

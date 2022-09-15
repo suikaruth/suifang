@@ -46,16 +46,18 @@ class AdminLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$hospital_id,$department_id,$page = 20)
+    public function getList($request,$hospital_id,$page = 20)
     {
         $name = $request->input('name');
+
+        $department_id = $request->input('department_id')??'';
 
         $list = $this->model->with(['department','hospital'])
             ->when($hospital_id , function ($query) use ($hospital_id) {
                 return $query->whereIn('hospital_id', $hospital_id);
             })
             ->when($department_id, function ($query) use ($department_id) {
-                return $query->whereIn('department_id', $department_id);
+                return $query->where('department_id', $department_id);
             })
             ->when($name, function ($query) use ($name) {
                 return $query->where('realname', 'like', '%' . $name . '%');

@@ -145,7 +145,7 @@ class FollowupGroupController extends BackendController
         if($this->is_except_role){
             $list = $logic->getAllList($request);
         }else{
-            $list = $logic->getList($request,$this->hospital_id,$this->department_id);
+            $list = $logic->getList($request,$this->hospital_id);
         }
 
         $list->appends($_GET);

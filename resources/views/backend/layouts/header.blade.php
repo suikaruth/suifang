@@ -22,8 +22,9 @@
                             <a href="/followup/password/reset">
                                 <i class="fa fa-lock"></i>修改密码</a>
                             <a href="javascript:void(0);" class="user-name">
-                                <i class="fa fa-user"></i>{{$adminInfo['realname']}}</span>
+                                <i class="fa fa-user"></i>{{$adminInfo['realname']}}
                             </a>
+                            <a href="javascript:void(0);" style="font-size: 12px;"> [{{implode(',',array_keys($admin_role))}}] </a>
                             <a>|</a>
                             <a url="{{ url('/followup/logout') }}" class="logout">
                                 <i class="fa fa-sign-out"></i>退出</a>

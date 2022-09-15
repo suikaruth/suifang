@@ -51,6 +51,7 @@ class BackendController extends Controller
             $this->is_admin = in_array('超级管理员', array_keys($this->admin_role))?true:false;
             $this->is_except_role = isExceptRole(array_keys($this->admin_role));
 
+            view()->share('admin_role', $this->admin_role);
             view()->share('is_admin', $this->is_admin);
 
             /**

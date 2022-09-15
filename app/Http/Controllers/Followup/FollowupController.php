@@ -57,6 +57,9 @@ class FollowupController extends BackendController
 
                 $post['followup_group_id'] = '';
                 $post['admin_id'] = $this->admin_id;
+                if(!$post['department_id']){
+                    unset($post['department_id']);
+                }
                 $followup = Followup::create($post);
 
                 $sort = $post['sort'];

@@ -31,17 +31,6 @@
                         <input type="text" class="form-control" name="realname" value="" data-rule="required" autocomplete="off"/>
                     </div>
                 </div>
-{{--                <div class="form-group clearfix">--}}
-{{--                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属随访组</label>--}}
-{{--                    <div class="col-sm-6 col-xs-12">--}}
-{{--                        <select name="followup_group_id[]" id="followup_group_id_user" class="form-control"  multiple="multiple">--}}
-{{--                            <option value="">请选择随访组</option>--}}
-{{--                            @foreach($select_group_admin as $group)--}}
-{{--                                <option value="{{$group['id']}}">{{$group['name']}}</option>--}}
-{{--                            @endforeach--}}
-{{--                        </select>--}}
-{{--                    </div>--}}
-{{--                </div>--}}
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>角色</label>
                     <div class="col-sm-6 col-xs-12">
@@ -74,6 +63,19 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="form-group clearfix">
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属随访组</label>
+                    <div class="col-sm-6 col-xs-12">
+                        <select name="followup_group_id[]" id="followup_group_id_user" class="form-control"  multiple="multiple">
+                            <option value="">请选择随访组</option>
+                            @foreach($select_group_admin as $group)
+                                <option value="{{$group['id']}}">{{$group['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <div class="form-group clearfix">
                     <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>状态</label>
                     <div class="col-sm-6">
