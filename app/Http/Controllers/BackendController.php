@@ -21,25 +21,18 @@ class BackendController extends Controller
 {
     use AuthorizesRequests, DispatchesJobs;
 
-    /**
-     * 获取当前医院id
-     */
-    protected $hospital_id;
-    protected $department_id;
-    protected $followup_group_id;
-    protected $pageSize;
-    /**
-     * 当前登录用户
-     */
     protected $admin_user;
-    protected $http_domain;
     protected $admin_id;
-    protected $current_group;
-    protected $group_depars;
-    protected $depart_ids;
+    protected $http_domain;
+    protected $pageSize;
     protected $admin_role;
     protected $is_admin;
     protected $is_except_role;
+    protected $hospital_id;
+    protected $department_id;
+    protected $group_ids;
+    protected $followup_group_id;
+
 
     public function __construct()
     {
@@ -56,58 +49,73 @@ class BackendController extends Controller
 
             $this->admin_role = $this->admin_user->role->isNotEmpty() ? $this->admin_user->role->pluck('type', 'name')->toArray() : [];
             $this->is_admin = in_array('超级管理员', array_keys($this->admin_role))?true:false;
+            $this->is_except_role = isExceptRole(array_keys($this->admin_role));
+
             view()->share('is_admin', $this->is_admin);
 
-            //add by Hex@20211012 for 获取登录用户所属随访组，返回当前随访组数据；管理员返回所有随访组数据
-//            if ($this->is_admin) {
-//                $select_group_admin = FollowupGroup::query()->where('is_del', 0)->get();
-//            } else {
-                $select_group_admin = $this->admin_user->group;
-//            }
+            /**
+             * modify by Hex@20220914 for 下拉框 医院、随访组数据逻辑
+             * 1、超级管理员返回所有医院、所有随访组
+             * 2、卫健委返回所有医院、所有随访组
+             * 3、医院管理员返回本院、本院随访组
+             * 4、随访组返回随访组绑定的医院
+             */
+            $init_hospital_ids = [];
+            $this->group_ids = [];
+
+            if($this->is_except_role){
+
+                $select_group_admin = $this->getGroups();
+
+            }else{
+
+                if (in_array(Role::TYPE_HOSPITAL, $this->admin_role) && $this->admin_user->hospital_id) {
+
+                    $init_hospital_ids = [$this->admin_user->hospital_id];
+
+                    //医院下的随访组
+                    $this->group_ids = $this->admin_user->hospital->groups->pluck('followup_group_id')->unique()->all();
+
+                    $select_group_admin = $this->getGroups();
+
+                }
+
+                if (in_array(Role::TYPE_GROUP, $this->admin_role)) {
+
+                    //用户绑定的随访组
+                    $this->group_ids = $this->admin_user->group->pluck('id')->toArray();
+
+                    $select_group_admin = $this->getGroups();
+
+                    //随访组下的医院
+                    $init_hospitals = $select_group_admin->pluck('departments')->collapse();
+                    $init_hospital_ids = $init_hospitals->pluck('hospital_id')->unique()->all();
+
+                }
+
+            }
+
+            //随访组下的患者用户分组
+            $patientgroups = $select_group_admin->pluck('patientGroup')->collapse();
+            view()->share('patientgroups', $patientgroups?$patientgroups->toArray():[]);
+
             view()->share('select_group_admin', $select_group_admin);
 
-            $this->current_group = currentGroup()->getCurrentGroup();
-            view()->share('current_group', $this->current_group);
-
-            //modify by Hex@20211012 for viewcomposer 引起多次查询 调整至中间件请求
-            $group_depars = $this->current_group->departments;
-//            $this->group_depars = $group_depars ? $group_depars->toArray() : [];
-//            $this->depart_ids = array_pluck($this->group_depars, 'depart_id');
-            $this->followup_group_id = $this->current_group->id;
-
-            //add by Hex@2022-09-05 for 判断是否是超管或卫健委角色 特殊角色返回所有医院数据
-            $this->is_except_role = str_contains(implode(',',array_keys($this->admin_role)),['卫健委','超级管理员'])?true:false;
-            view()->share('is_except_role', $this->is_except_role);
-
-            //modify by Hex@20211115 for 医院、科室数据作为tag保存 暂无随访组条件的限制
+            //获取最终的医院数据
             $hospitals = Hospital::query()
-                //获取随访组下的医院数据，管理员暂定返回所有医院
-//                ->when($group_depars && $group_depars->isNotEmpty(), function ($query) use ($group_depars) {
-//                    return $query->whereIn('id', $group_depars->pluck('hospital_id')->toArray());
-//                })
-//                ->when($group_depars && $group_depars->isEmpty(), function ($query) {
-//                    return $query->whereIn('id', []);
-//                })
-                ->when(
-                    !$this->is_except_role
-                    && in_array(Role::TYPE_HOSPITAL, $this->admin_role)
-                    && $this->admin_user->hospital_id, function ($query) {
-                    return $query->whereIn('id', [$this->admin_user->hospital_id]);
+                ->when($init_hospital_ids, function ($query) use ($init_hospital_ids) {
+                    return $query->whereIn('id', $init_hospital_ids);
                 })
                 ->where('is_del', 0)
                 ->get();
 
+            view()->share('hospitals', $hospitals);
+
+
+            //where筛选条件中的医院或科室数据 默认返回用户对应权限下的医院数据
             $this->hospital_id = $this->department_id = [];
 
-            //医院组数据权限 返回登录账号所属医院
-            if (!$this->is_except_role && in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
-                $this->hospital_id = [$this->admin_user->hospital_id];
-            }
-
-            //特殊角色 返回所有医院
-            if($this->is_except_role){
-                $this->hospital_id = $hospitals->pluck('id')->toArray();
-            }
+            $this->hospital_id = $hospitals->pluck('id')->toArray();
 
             if ($_REQUEST['hospital_id'] ?? '') {
                 $this->hospital_id = [$_REQUEST['hospital_id']];
@@ -120,24 +128,23 @@ class BackendController extends Controller
                 $this->department_id = [$_REQUEST['department_id']];
             }
 
-            //选择了随访组则返回随访组下的医院数据  超级管理员权限也可能选随访组 随访组与下拉筛选的医院数据联动
-//            if (in_array(Role::TYPE_GROUP, $this->admin_role)) {
-            if ($group_depars && $group_depars->isNotEmpty()) {
-                $this->hospital_id = array_unique($group_depars->pluck('hospital_id')->toArray());
-                $this->department_id = array_unique($group_depars->pluck('depart_id')->toArray());
-                $hospitals = $hospitals->whereIn('id',$this->hospital_id)->all();
-            }
-//            }
-
-            view()->share('hospitals', $hospitals);
-
-
-            //获取随访组下的用户分组
-            $patientgroups = $this->current_group->patientGroup;
-            view()->share('patientgroups', $patientgroups ?: []);
-
             return $next($request);
         });
+    }
+
+    /**
+     * 获取随访组数据
+     */
+    public function getGroups()
+    {
+        return FollowupGroup::query()
+            ->with('departments','patientGroup')
+            ->where('is_del', 0)
+            ->when(!$this->is_except_role, function ($query){
+                return $query->whereIn('id', $this->group_ids);
+            })
+            ->get();
+
     }
 
     /**
@@ -146,15 +153,11 @@ class BackendController extends Controller
     public function getDeps($hospital_id = 0)
     {
         $hospital_id = $hospital_id?:$this->hospital_id;
-        $depart_ids = $this->depart_ids;
         $deps = Department::query()
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 $hospital_id = is_array($hospital_id) ? $hospital_id : [$hospital_id];
                 return $query->whereIn('hospital_id', $hospital_id);
             })
-//            ->when($depart_ids, function ($query) use ($depart_ids) {
-//                return $query->whereIn('depart_id', $depart_ids);
-//            })
             ->where('is_del',0)
             ->oldest('sort')
             ->get()

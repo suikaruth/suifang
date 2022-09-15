@@ -13,19 +13,6 @@
                     <li class="dropdown"></li>
                 </ul>
                 <ul class="nav navbar-nav">
-                    @if($select_group_admin->isNotEmpty())
-                    <li class="dropdown user user-menu">
-                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                            <span class="hidden-xs">切换随访组</span>
-                            <span class="fa fa-caret-down"></span>
-                        </a>
-                        <div class="dropdown-menu group-dropdown-menu">
-                            @foreach($select_group_admin as $group)
-                                <a href="javascript:void(0)" class="choose-group @if($group['id'] == $current_group->id) current @endif" data-group-id="{{$group['id']}}">{{$group['name']}}</a>
-                            @endforeach
-                        </div>
-                    </li>
-                    @endif
                     <li class="user user-menu">
                         <div class="user-info">
                             <a href="/followup/news/index" id="newicon">
@@ -35,7 +22,7 @@
                             <a href="/followup/password/reset">
                                 <i class="fa fa-lock"></i>修改密码</a>
                             <a href="javascript:void(0);" class="user-name">
-                                <i class="fa fa-user"></i>{{$adminInfo['realname']}} - {{$current_group->name}}</span>
+                                <i class="fa fa-user"></i>{{$adminInfo['realname']}}</span>
                             </a>
                             <a>|</a>
                             <a url="{{ url('/followup/logout') }}" class="logout">

@@ -52,7 +52,7 @@ class RoleController extends BackendController
         }
 
         $menuModel = new Menu();
-        $data = $menuModel->selectData()->toArray();
+        $data = $menuModel->selectData([],['sort'=>'DESC'])->toArray();
         $menus = [];
         if(!empty($data)){
             foreach ($data as $item){

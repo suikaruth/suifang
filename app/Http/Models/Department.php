@@ -44,4 +44,13 @@ class Department extends Base {
     public function hospital(){
         return $this->belongsTo(Hospital::class,'hospital_id','id')->where('is_del',0);
     }
+
+    /**
+     * 获取科室绑定的随访组数据
+     * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
+     */
+    public function groups(){
+        return $this->belongsToMany(FollowupGroup::class,'zpd_followup_group_department','depart_id','followup_group_id');
+    }
+
 }

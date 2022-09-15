@@ -21,7 +21,7 @@ class DepartmentController extends BackendController
 
     public function index(Request $request)
     {
-        $list = $this->logic->getList($request,$this->hospital_id,$this->department_id);
+        $list = $this->logic->getList($request,$this->hospital_id);
         $list->appends($_GET);
         return admin_view('department.index',compact('list'));
     }

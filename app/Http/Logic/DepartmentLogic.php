@@ -15,16 +15,18 @@ class DepartmentLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $hospital_id, $department_id)
+    public function getList($request, $hospital_id)
     {
+
         $name = $request->input('name');
 
         $list = $this->model
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
             })
-            ->whereIn('hospital_id', $hospital_id)
-            ->whereIn('depart_id', $department_id)
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->whereIn('hospital_id', $hospital_id);
+            })
             ->where('is_del',0)
             ->oldest('sort')
             ->paginate(20);

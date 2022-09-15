@@ -13,15 +13,12 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
-                    @if($is_except_role)
-                        <div class="input-group">
-                            <span class="input-group-addon">医院名称</span>
-                            <input class="form-control" name="name" value="{{$get['name']}}">
-                        </div>
-                        <div class="input-group">
-                            <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
-                        </div>
-                    @endif
+                    <div class="input-group">
+                        <input class="form-control" name="name" value="{{$get['name']}}" placeholder="医院名称">
+                    </div>
+                    <div class="input-group">
+                        <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
+                    </div>
                     <a class="btn" href="{{ url('/followup/'.$CONTROLLER_NAME.'/add') }}">
                         <i class="fa fa-plus"></i> 新 增</a>
 {{--                    <a class="btn btn-danger batchDrop" data-controllerName="{{$CONTROLLER_NAME}}">--}}

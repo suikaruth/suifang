@@ -18,12 +18,15 @@ class FollowupGroupLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$page = 20)
+    public function getList($request,$is_except_role,$group_ids,$page = 20)
     {
         $name = $request->input('name');
         $list = $this->model
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
+            })
+            ->when(!$is_except_role, function ($query) use ($group_ids){
+                return $query->whereIn('id', $group_ids);
             })
             ->paginate($page);
 

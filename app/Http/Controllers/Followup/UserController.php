@@ -25,7 +25,11 @@ class UserController extends BackendController
 
     public function index(Request $request)
     {
-        $users = $this->logic->getList($request);
+        if($this->is_except_role){
+            $users = $this->logic->getAllList($request);
+        }else{
+            $users = $this->logic->getList($request,$this->hospital_id,$this->department_id);
+        }
         $users->appends($_GET);
 //        $hospitals = $this->getHospitals();
 //        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];

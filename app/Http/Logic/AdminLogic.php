@@ -21,15 +21,14 @@ class AdminLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$page = 20)
+    public function getAllList($request,$page = 20)
     {
         $name = $request->input('name');
-
         $hospital_id = $request->input('hospital_id')??'';
         $department_id = $request->input('department_id')??'';
 
-        $list = $this->model->with(['department','hospital'])
-            ->when($hospital_id, function ($query) use ($hospital_id) {
+        return $this->model->with(['department','hospital'])
+            ->when($hospital_id , function ($query) use ($hospital_id) {
                 return $query->where('hospital_id', $hospital_id);
             })
             ->when($department_id, function ($query) use ($department_id) {
@@ -42,7 +41,31 @@ class AdminLogic extends BaseLogic
             ->where('realname','<>','超级管理员')
             ->paginate($page);
 
+    }
+
+    /**
+     * 列表
+     */
+    public function getList($request,$hospital_id,$department_id,$page = 20)
+    {
+        $name = $request->input('name');
+
+        $list = $this->model->with(['department','hospital'])
+            ->when($hospital_id , function ($query) use ($hospital_id) {
+                return $query->whereIn('hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('department_id', $department_id);
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('realname', 'like', '%' . $name . '%');
+            })
+            ->where('is_del',0)
+            ->where('realname','<>','超级管理员')
+            ->paginate($page);
+
         return $list;
     }
+
 
 }

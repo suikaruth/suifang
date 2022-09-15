@@ -463,3 +463,16 @@ if (!function_exists('currentGroup')) {
         return app('group_service');
     }
 }
+
+
+/**
+ * 判断用户是否是特殊角色.
+ *
+ * @return mixed
+ */
+if (!function_exists('isExceptRole')) {
+    function isExceptRole($roles)
+    {
+        return str_contains(implode(',',$roles),['卫健委','超级管理员']);
+    }
+}

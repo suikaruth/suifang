@@ -22,6 +22,40 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
+    public function getPatientList($request, $hospital_id, $department_id)
+    {
+        $name = $request->input('name');
+        $ruyuan_zhengduan = $request->input('ruyuan_zhengduan');
+
+        return  $this->model
+            ->from('zpd_patient as p1')
+            ->select('p1.*')
+            ->leftJoin('zpd_diagnosis as p2', 'p1.patientid', '=', 'p2.patient_id')
+            ->when($ruyuan_zhengduan, function ($query) use ($ruyuan_zhengduan) {
+                return $query->where('p2.ruyuan_zhengduan', 'like', "%{$ruyuan_zhengduan}%");
+            })
+            ->when($name, function ($query) use ($name) {
+                return $query->where('p1.name', 'like', '%' . $name . '%');
+            })
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                return $query->whereIn('p1.hospital_id', $hospital_id);
+            })
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p1.department_id', $department_id);
+            })
+            ->where('p1.is_del', 0)
+            ->orderBy('p1.created_at', 'desc')
+            ->orderBy('p1.id', 'desc')
+            ->groupBy('p1.patientid')
+            ->paginate(20);
+
+    }
+
+
+
+    /**
+     * 列表
+     */
     public function getList($request, $hospital_id, $department_id, $isPage, $simplepaginate = false)
     {
         $patient_ids = $request->input('patient_ids');

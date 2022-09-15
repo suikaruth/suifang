@@ -26,7 +26,7 @@ class FollowupGroupController extends BackendController
      */
     public function index(Request $request)
     {
-        $list = $this->logic->getList($request);
+        $list = $this->logic->getList($request,$this->is_except_role,$this->group_ids);
         $list->appends($_GET);
         return admin_view('followupgroup.index', compact('list'));
     }
@@ -141,7 +141,13 @@ class FollowupGroupController extends BackendController
     {
         $hospitals = $this->getHospitals();
         $logic = new AdminLogic();
-        $list = $logic->getList($request,5);
+
+        if($this->is_except_role){
+            $list = $logic->getAllList($request);
+        }else{
+            $list = $logic->getList($request,$this->hospital_id,$this->department_id);
+        }
+
         $list->appends($_GET);
         //已在随访组的用户id
         $admin_ids = $info->admins->isNotEmpty()?$info->admins->pluck('id')->toArray():[];

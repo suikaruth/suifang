@@ -37,7 +37,7 @@ class PatientController extends BackendController
     public function index(Request $request)
     {
 
-        $list = $this->logic->getList($request, $this->hospital_id, $this->department_id, true);
+        $list = $this->logic->getPatientList($request, $this->hospital_id, $this->department_id);
 
         $list->appends($_GET);
 
@@ -193,7 +193,7 @@ class PatientController extends BackendController
         $info = $patientModel->getInfo($patient_id);
 
         $logic = new FollowupGroupLogic();
-        $list = $logic->getList($request);
+        $list = $logic->getList($request,$this->is_except_role,$this->group_ids);
         if (count($list) > 0) {
             foreach ($list as &$item) {
                 //判断是否已增加

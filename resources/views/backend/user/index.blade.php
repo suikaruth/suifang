@@ -87,38 +87,8 @@
         <div class="box-footer clearfix text-center">
             {!! $users->render() !!}
         </div>
+        <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
         <script type="text/javascript">
-
-            $("#hospital_id").select2();
-            $("#department_id").select2();
-
-            $("#hospital_id").change(function () {
-                var dataList = [];
-                $.ajax({
-                    type: "get",
-                    url: "/followup/ajax/getDepartmentNotGroup",
-                    data: {
-                        hospital_id: $("#hospital_id").val(),
-                    },
-                    dataType: "json",
-                    async: false,
-                    contentType: "application/json",
-                    success: function (data) {
-                        dataList = data;
-                    },
-                    error: function (data) {
-
-                    }
-                });
-                $("#department_id").empty();
-                $("#department_id").select2({
-                    data: dataList,
-                    placeholder: '请选择科室',
-                    language: "zh-CN",
-                    allowClear: true
-                })
-            });
-
             function changeStatus(id) {
                 $.get('/followup/user/changeStatus/' + id, {}, function (res) {
                     if (res.code == 100) {

@@ -1,4 +1,7 @@
 $(function () {
+
+    $('input:not([autocomplete]),textarea:not([autocomplete]),select:not([autocomplete])').attr('autocomplete', 'off');
+
     //刷新验证码
     $(".captcha_change").click(function () {
         var captcha_img_obj = $("#captcha_img");
@@ -29,27 +32,27 @@ $(function () {
 
         function success(data) {
 
-            if (data.code == 100 && data.groups == 0) {
+            if (data.code == 100) {
                 toast.error(data.msg);
                 button.stop('.login-submit-button');
                 return false;
             }
             if(data.code == 200){
                 //add by Hex@20211012 for 登录时选择随访组
-               if(data.groups > 1){
-                   layer.open({
-                       type: 2,
-                       title: '提示',
-                       maxmin: false,
-                       area: ['50%', '45%'],
-                       shade: 0.3,
-                       content: '/followup/followupgroup/changeFollowupGroup'
-                   });
-               }else{
+               // if(data.groups > 1){
+               //     layer.open({
+               //         type: 2,
+               //         title: '提示',
+               //         maxmin: false,
+               //         area: ['50%', '45%'],
+               //         shade: 0.3,
+               //         content: '/followup/followupgroup/changeFollowupGroup'
+               //     });
+               // }else{
                    setTimeout(function () {
                        window.location.href = data.url;
                    }, 10);
-               }
+               // }
             }else{
                 toast.error(data.msg);
             }

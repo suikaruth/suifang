@@ -37,7 +37,9 @@ class PatientGroupLogic extends BaseLogic
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
             })
-            ->where('followup_group_id', $followup_group_id)
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query->where('followup_group_id', $followup_group_id);
+            })
             ->where('is_del', 0)
             ->orderBy('id', 'desc')
             ->get();
