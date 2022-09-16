@@ -120,14 +120,9 @@ class PatientPlanController extends BackendController
                 '手术' => 'shoushu_time',
                 '化疗医嘱' => 'hualiao_time',
                 '放疗医嘱' => 'fangliao_time',
-                'chuyuan_time' => '出院',
-                'shoushu_time' => '手术',
-                'hualiao_time' => '化疗医嘱',
-                'fangliao_time' => '放疗医嘱'
             ];
 
             $dict = Dict::query()->where('is_del',0)->pluck('dict_name','dict_id')->toArray();
-            $dict = $dict + $dict_temp;
 
             if ($post['patient_id_enabled']) {
                 foreach ($planTaskList as $key => $val) {
@@ -140,21 +135,21 @@ class PatientPlanController extends BackendController
                         $diagnosisInfo = $this->DiagnosisModel->getInfoByPatientId($va);
                         $diagnosisInfo = $diagnosisInfo?$diagnosisInfo->toArray():[];
                         $start_col = $dict[$val['start_day_type']];
-                        if (strtotime($diagnosisInfo[$dict[$start_col]]) <= 0) {
-                            $msg = ['msg' => "患者{$diagnosisInfo['xingming']}暂无{$dict[$val['start_day_type']]}时间，无法生成计划，请确认"];
+                        if (strtotime($diagnosisInfo[$dict_temp[$start_col]]) <= 0) {
+                            $msg = ['msg' => "患者{$diagnosisInfo['xingming']}暂无{$start_col}时间，无法生成计划，请确认"];
                             DB::rollback();
                             return $this->ajaxReturn($msg);
                         }
                         $end_col = $dict[$val['end_day_type']];
-                        if (strtotime($diagnosisInfo[$end_col]) <= 0) {
-                            $msg = ['msg' => "患者{$diagnosisInfo['xingming']}暂无{$dict[$val['start_day_type']]}时间，无法生成计划，请确认"];
+                        if (strtotime($diagnosisInfo[$dict_temp[$end_col]]) <= 0) {
+                            $msg = ['msg' => "患者{$diagnosisInfo['xingming']}暂无{$end_col}时间，无法生成计划，请确认"];
                             DB::rollback();
                             return $this->ajaxReturn($msg);
                         }
                         $start_time = "+{$val['start_day']} {$datetype[$val['start_day_type1']]}";
-                        $insert['start_time'] = date("Y-m-d H:i:s", strtotime($start_time, strtotime($diagnosisInfo[$start_col])));
+                        $insert['start_time'] = date("Y-m-d H:i:s", strtotime($start_time, strtotime($diagnosisInfo[$dict_temp[$start_col]])));
                         $end_time = "+{$val['end_day']} {$datetype[$val['end_day_type1']]}";
-                        $insert['end_time'] = date("Y-m-d H:i:s", strtotime($end_time, strtotime($diagnosisInfo[$end_col])));
+                        $insert['end_time'] = date("Y-m-d H:i:s", strtotime($end_time, strtotime($diagnosisInfo[$dict_temp[$end_col]])));
                         $id = $this->model->insertGetId($insert);
                         if (!$id) {
                             $msg = ['msg' => '保存失败'];
@@ -185,11 +180,8 @@ class PatientPlanController extends BackendController
             }
         }
 
-        //查询当前随访组下的患者分组
-        $patientgroup = $this->getPatientGroups($this->followup_group_id)->pluck('id')->toArray();
-
         //获取不在随访计划下的患者数据
-        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patientgroup,$patientPlanPatientId,$this->hospital_id,$this->department_id )->toArray();
+        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patientPlanPatientId,$this->hospital_id)->toArray();
         sort($noPlanPatientList);
 
         $patientPlanPatientIdDisabled = implode(',', $patientPlanPatientIdDisabled);
@@ -211,14 +203,15 @@ class PatientPlanController extends BackendController
         $patient_ids = $request->input('patient_ids');
         $patient_ids = explode(',', $patient_ids);
 
-        $patient_group_id = $request->input('patient_group_id');
-        if(!$patient_group_id){
-            $patient_group_ids = $this->getPatientGroups($this->followup_group_id)->pluck('id')->toArray();
-        }else{
-            $patient_group_ids = [$patient_group_id];
+        $department_id = $patient_group_id = [];
+        if($request->input('patient_group_id')??''){
+            $patient_group_id = [$_REQUEST['patient_group_id']];
+        }
+        if($request->input('department_id')??''){
+            $department_id = [$_REQUEST['department_id']];
         }
 
-        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_group_ids,$patient_ids,$this->hospital_id,$this->department_id )->toArray();
+        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_ids,$this->hospital_id,$department_id,$patient_group_id)->toArray();
         sort($noPlanPatientList);
 
         return $this->ajaxReturn($noPlanPatientList);

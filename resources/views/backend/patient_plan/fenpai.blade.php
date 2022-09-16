@@ -32,6 +32,9 @@
             color: #fff;
             text-decoration: none;
         }
+        .select2-container .select2-selection--single{
+            border-radius: 5px !important;
+        }
     </style>
 @endsection
 @section('content')
@@ -40,15 +43,6 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-xs-12 form-group">
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control" disabled="disabled">
-                            <option value="">请选择随访组</option>
-                            @foreach($select_group_admin as $followupGroup)
-                                <option value="{{$followupGroup['id']}}"
-                                        @if($current_group->id == $followupGroup['id']) selected @endif>{{$followupGroup['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
                     <div class="input-group">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
@@ -67,6 +61,15 @@
                                             @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
                                 @endforeach
                             @endif
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control">
+                            <option value="">请选择随访组</option>
+                            @foreach($select_group_admin as $followupGroup)
+                                <option value="{{$followupGroup['id']}}"
+                                        @if($get['followup_group_id'] == $followupGroup['id']) selected @endif>{{$followupGroup['name']}}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="input-group">

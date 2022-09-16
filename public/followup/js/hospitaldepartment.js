@@ -3,11 +3,6 @@
  */
 $(function () {
 
-    if ($("#followup_group_id").length > 0) {
-        $("#followup_group_id").select2({
-            placeholder: "请选择随访组"
-        });
-    }
     if ($("#hospital_id").length > 0) {
         $("#hospital_id").select2();
     }
@@ -16,57 +11,61 @@ $(function () {
         $("#department_id").select2();
     }
 
+    if ($("#followup_group_id").length > 0) {
+        $("#followup_group_id").select2();
+    }
+
     if ($("#patient_group_id").length > 0) {
         $("#patient_group_id").select2();
     }
 
-    $("#followup_group_id").change(function () {
-        if (!$("#followup_group_id").val()) {
-            $("#hospital_id").empty();
-            $("#department_id").empty();
-            $("#patient_group_id").empty();
-            return;
-        }
-        var hospitalList = [];
-        var patientGroupList = [];
-        $.ajax({
-            type: "get",
-            url: "/followup/ajax/getHospitalWithPatient",
-            data: {
-                followup_group_id: $("#followup_group_id").val(),
-            },
-            dataType: "json",
-            async: false,
-            contentType: "application/json",
-            success: function (data) {
-                hospitalList = data.hospitalList;
-                patientGroupList = data.patientGroupList;
-            },
-            error: function (data) {
-            }
-        });
-        $("#hospital_id").empty();
-        $("#hospital_id").select2({
-            data: hospitalList,
-            placeholder: '请选择医院',
-            language: "zh-CN",
-            allowClear: true
-        })
-        $("#patient_group_id").empty();
-        $("#patient_group_id").select2({
-            data: patientGroupList,
-            placeholder: '请选择患者分组',
-            language: "zh-CN",
-            allowClear: true
-        })
-        $("#department_id").empty();
-        $("#department_id").select2({
-            data: [],
-            placeholder: '请选择科室',
-            language: "zh-CN",
-            allowClear: true
-        })
-    });
+    // $("#followup_group_id").change(function () {
+    //     if (!$("#followup_group_id").val()) {
+    //         $("#hospital_id").empty();
+    //         $("#department_id").empty();
+    //         $("#patient_group_id").empty();
+    //         return;
+    //     }
+    //     var hospitalList = [];
+    //     var patientGroupList = [];
+    //     $.ajax({
+    //         type: "get",
+    //         url: "/followup/ajax/getHospitalWithPatient",
+    //         data: {
+    //             followup_group_id: $("#followup_group_id").val(),
+    //         },
+    //         dataType: "json",
+    //         async: false,
+    //         contentType: "application/json",
+    //         success: function (data) {
+    //             hospitalList = data.hospitalList;
+    //             patientGroupList = data.patientGroupList;
+    //         },
+    //         error: function (data) {
+    //         }
+    //     });
+    //     $("#hospital_id").empty();
+    //     $("#hospital_id").select2({
+    //         data: hospitalList,
+    //         placeholder: '请选择医院',
+    //         language: "zh-CN",
+    //         allowClear: true
+    //     })
+    //     $("#patient_group_id").empty();
+    //     $("#patient_group_id").select2({
+    //         data: patientGroupList,
+    //         placeholder: '请选择患者分组',
+    //         language: "zh-CN",
+    //         allowClear: true
+    //     })
+    //     $("#department_id").empty();
+    //     $("#department_id").select2({
+    //         data: [],
+    //         placeholder: '请选择科室',
+    //         language: "zh-CN",
+    //         allowClear: true
+    //     })
+    // });
 
     $("#hospital_id").change(function () {
 
@@ -100,6 +99,38 @@ $(function () {
             allowClear: true
         })
     });
+
+
+    $("#followup_group_id").change(function () {
+        if (!$("#followup_group_id").val()) {
+            $("#patient_group_id").empty();
+            return;
+        }
+        var patientGroupList = [];
+        $.ajax({
+            type: "get",
+            url: "/followup/ajax/getPatientGroup",
+            data: {
+                followup_group_id: $("#followup_group_id").val(),
+            },
+            dataType: "json",
+            async: false,
+            contentType: "application/json",
+            success: function (data) {
+                patientGroupList = data.patientGroupList;
+            },
+            error: function (data) {
+            }
+        });
+        $("#patient_group_id").empty();
+        $("#patient_group_id").select2({
+            data: patientGroupList,
+            placeholder: '请选择患者分组',
+            language: "zh-CN",
+            allowClear: true
+        })
+    });
+
 
     if ($("#followup_group_id_with_patient").length > 0) {
         $("#followup_group_id_with_patient").select2({

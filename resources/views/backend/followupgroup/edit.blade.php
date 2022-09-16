@@ -48,6 +48,11 @@
                             <option value="">请选择科室</option>
                         </select>
                     </div>
+                    <div class="col-sm-1 btn-add">
+                        <a href="javascript:void(0)" class="btn">
+                            <i class="fa fa-plus"></i>
+                        </a>
+                    </div>
                 </div>
                 <div class="bind-content">
                     @if($info->departments->isNotEmpty())
@@ -113,27 +118,63 @@
             })
         });
 
-        $("#department_id").change(function () {
+        // $("#department_id").change(function () {
+        //     var hospital_name = $("#hospital_id").find("option:selected").text();
+        //     var depart_id = $("#department_id").val();
+        //     var depart_name = $("#department_id").find("option:selected").text();
+        //
+        //     var html = '<div class="form-group">'
+        //         + '<label></label>'
+        //         + '<div class="col-sm-4">'
+        //         + '<input type="text" class="form-control input-text" name="hospital_name[]"  value="' + hospital_name + '" readonly>'
+        //         + '</div>'
+        //         + '<div class="col-sm-4">'
+        //         + '<input type="text" class="form-control input-text" name="depart_name[]" value="' + depart_name + '" readonly>'
+        //         + '<input type="hidden" class="form-control input-text" name="depart_ids[]" value="' + depart_id + '">'
+        //         + '</div>'
+        //         + '<div class="col-sm-1 btn-bind">'
+        //         + '<a href="javascript:void(0)" class="btn">'
+        //         + '<i class="fa fa-trash"></i>'
+        //         + '</a>';
+        //     +'</div>';
+        //
+        //     $(".bind-content").append(html);
+        //
+        // });
+
+        $(".btn-add").click(function () {
+
             var hospital_name = $("#hospital_id").find("option:selected").text();
             var depart_id = $("#department_id").val();
             var depart_name = $("#department_id").find("option:selected").text();
 
+            if(!hospital_name || !depart_id || !depart_name){
+                layer.msg('请选择医院和科室数据');
+                return;
+            }
             var html = '<div class="form-group">'
                 + '<label></label>'
                 + '<div class="col-sm-4">'
-                + '<input type="text" class="form-control input-text" name="hospital_name[]"  value="' + hospital_name + '" readonly>'
+                +   '<input type="text" class="form-control input-text" name="hospital_name[]"  value="'+hospital_name+'" readonly>'
                 + '</div>'
                 + '<div class="col-sm-4">'
-                + '<input type="text" class="form-control input-text" name="depart_name[]" value="' + depart_name + '" readonly>'
-                + '<input type="hidden" class="form-control input-text" name="depart_ids[]" value="' + depart_id + '">'
+                +   '<input type="text" class="form-control input-text" name="depart_name[]" value="'+depart_name+'" readonly>'
+                +   '<input type="hidden" class="form-control input-text" name="depart_ids[]" value="'+depart_id+'">'
                 + '</div>'
                 + '<div class="col-sm-1 btn-bind">'
-                + '<a href="javascript:void(0)" class="btn">'
-                + '<i class="fa fa-trash"></i>'
-                + '</a>';
-            +'</div>';
+                +   '<a href="javascript:void(0)" class="btn">'
+                +       '<i class="fa fa-trash"></i>'
+                +   '</a>';
+            + '</div>';
 
             $(".bind-content").append(html);
+
+            //初始化医院、科室数据
+            $('#hospital_id').val($('#hospital_id option:eq(0)').val()).select2();
+            $("#department_id").empty();
+            $("#department_id").append('<option value="">请选择科室</option>');
+            $("#department_id").select2();
+
 
         });
 
