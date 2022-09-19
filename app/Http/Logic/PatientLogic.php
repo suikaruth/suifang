@@ -9,6 +9,7 @@ namespace App\Http\Logic;
 
 use App\Http\Models\Patient;
 use App\Http\Models\PatientPlan;
+use App\Http\Models\PatientGroupRelation;
 use Illuminate\Support\Facades\DB;
 
 class PatientLogic extends BaseLogic
@@ -114,7 +115,7 @@ class PatientLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getMedicalList($request,$hospital_id = [], $department_id = [],$followup_group_id)
+    public function getMedicalListbak($request,$hospital_id = [], $department_id = [],$followup_group_id)
     {
 
         $patient_group_id = $request->input('patient_group_id');
@@ -178,6 +179,95 @@ class PatientLogic extends BaseLogic
         return $list->toArray();
 
     }
+
+    /**
+     * 病案查看
+     * 无计划的患者也需要展示 不能联表查询
+     * 左侧展示所有患者 筛选条件单独处理
+     */
+    public function getMedicalList($request,$hospital_id = [], $department_id = [])
+    {
+        $all = true;
+        $patientids = [];
+        $patient_group_id = $request->input('patient_group_id')??'';
+        if($patient_group_id){
+            $all = false;
+            $patientids = $patientids_by_patientgroup = PatientGroupRelation::query()
+                ->where('patient_group_id',$patient_group_id)
+                ->pluck('patient_id')
+                ->toArray();
+        }
+
+        $status_original = $request->input('status')??'';
+        if($status_original){
+
+            $all = false;
+
+            $time = false;
+            switch ($status_original) {
+                case 30: //待反馈已过期
+                    $status = [PatientPlan::STATUS_PENDING];
+                    $time = true;
+                    break;
+                case 31: //已反馈未处理
+                    $status = [PatientPlan::STATUS_RECEIVED];
+                    break;
+                case 32: //计划已结束
+                    $status = [
+                        PatientPlan::STATUS_FINISH,
+                        PatientPlan::STATUS_DIE,
+                        PatientPlan::STATUS_IN,
+                        PatientPlan::STATUS_CHANGE,
+                        PatientPlan::STATUS_GROUP,
+                    ];
+                    break;
+                default:
+                    $status = [];
+                    break;
+            }
+
+            $patientids = $patientids_by_patientplan = PatientPlan::query()
+                ->when($status, function ($query) use ($status) {
+                    return $query->whereIn('status', $status);
+                })
+                ->when($time, function ($query) use ($request) {
+                    return $query->whereDate('end_time', '<', now()->toDateString());
+                })
+                ->where('is_del', 0)
+                ->pluck('patient_id')
+                ->toArray();
+
+        }
+
+        //关联表patient_id的交集
+        if($patient_group_id && $status_original){
+            $patientids = array_intersect($patientids_by_patientgroup,$patientids_by_patientplan);
+        }
+
+        $name = $request->input('name')??'';
+
+        $list = $this->model->with(['patientgroup'])
+            ->from('zpd_patient as p')
+            ->when($name, function ($query) use ($name) {
+                return $query->where('p.name', 'like', '%' . $name . '%');
+            })
+            ->whereIn('p.hospital_id', $hospital_id)
+            ->when($department_id, function ($query) use ($department_id) {
+                return $query->whereIn('p.department_id', $department_id);
+            })
+            ->when(!$all, function ($query) use ($patientids) {
+                return $query->whereIn('p.patientid', $patientids);
+            })
+            ->where('p.is_del', 0)
+            ->select('p.*')
+            ->groupBy('p.patientid')
+            ->orderBy('p.patientid')
+            ->get();
+
+        return $list->toArray();
+
+    }
+
 
     /**
      * 今日病案查看
@@ -266,13 +356,16 @@ class PatientLogic extends BaseLogic
     /**
      * 不在随访计划下患者数据
      */
-    public function getNoPlanPatient($patient_group_id = [], $patientId = [], $hospital_id = [], $department_id = [])
+    public function getNoPlanPatient($patientId = [], $hospital_id = [], $department_id = [],$patient_group_id = [])
     {
+
         return $this->model->with(['patientgroup','department'])
             ->from('zpd_patient as p')
-            ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
             ->when($patient_group_id, function ($query) use ($patient_group_id) {
-                return $query->whereIn('pgr.patient_group_id', $patient_group_id);
+                return $query
+                    ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
+                    ->whereIn('pgr.patient_group_id', $patient_group_id)
+                    ->where('pgr.is_del', 0);
             })
             ->when($patientId, function ($query) use ($patientId) {
                 return $query->whereNotIn('p.patientid', $patientId);
@@ -283,7 +376,7 @@ class PatientLogic extends BaseLogic
             })
             ->where('p.is_die', 0)
             ->where('p.is_del', 0)
-            ->where('pgr.is_del', 0)
+
             ->select('p.*')
             ->groupBy('p.patientid')
             ->orderBy('p.patientid')

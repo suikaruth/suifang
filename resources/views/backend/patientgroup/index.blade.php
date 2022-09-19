@@ -16,7 +16,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" style="display:inline;">
-                    @include('backend.search_common.hospital')
+                    @include('backend.search_common.hospitalbygroup')
                     <div class="input-group">
                         <input class="form-control" name="name" value="{{$get['name']}}" placeholder="分组名称">
                     </div>

@@ -26,7 +26,7 @@ class PatientGroupController extends BackendController
     public function index(Request $request)
     {
         $customer = '当随访组下患者较多时，您可先对患者分组，再分派计划';
-        $list = $this->logic->getList($request, $this->followup_group_id);
+        $list = $this->logic->getList($request);
 
         return admin_view('patientgroup.index', compact('list', 'customer'));
     }
@@ -43,7 +43,9 @@ class PatientGroupController extends BackendController
             return $this->ajaxReturnWithQuery($msg);
         }
         $info = $this->logic->getInfo($id);
-        return admin_view('patientgroup.edit')->with('info', $info);
+        //医院或随房组下的随访组数据
+
+        return admin_view('patientgroup.edit',compact('info'));
     }
 
     /**

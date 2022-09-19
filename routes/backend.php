@@ -36,6 +36,8 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/user/changeStatus/{id}',['uses' => 'UserController@changeStatus']);
     Route::any('/user/checkUsername',['uses' => 'UserController@checkUsername','as'=>'user.checkUsername']);
     Route::any('/user/checkUserRole',['uses' => 'UserController@checkUserRole','as'=>'user.checkUserRole']);
+    Route::any('/user/checkToggle/{role}',['uses' => 'UserController@toggle','as'=>'user.toggle']);
+
 
     /*角色管理*/
     Route::get('/role/index',['uses' => 'RoleController@index']);
@@ -69,6 +71,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/ajax/getPatientGroup',['uses' => 'AjaxController@getPatientGroup']);
     Route::any('/ajax/getAdmin',['uses' => 'AjaxController@getAdmin']);
     Route::any('/ajax/getplan',['uses' => 'AjaxController@getplan']);
+    Route::any('/ajax/getGroupsByDepartment',['uses' => 'AjaxController@getGroupsByDepartment']);
 
     /*宣教模板*/
     Route::get('/mission/index',['uses' => 'MissionController@index',]);

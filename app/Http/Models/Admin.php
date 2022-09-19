@@ -58,4 +58,12 @@ class Admin extends Base implements AuthenticatableContract, CanResetPasswordCon
         return $this->belongsToMany(Role::class,'zpd_admin_role','admin_id','role_id');
     }
 
+    /**
+     * 获取医院权限数据
+     * @return \Illuminate\Database\Eloquent\Relations\belongsToMany
+     */
+    public function hospitals(){
+        return $this->belongsToMany(Hospital::class,'zpd_admin_hospital','admin_id','hospital_id');
+    }
+
 }

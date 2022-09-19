@@ -46,8 +46,9 @@ class UserController extends BackendController
             $post['department_id'] = $post['department_id']??'';
             $user = Admin::create($post);
             //更新用户关联数据
-//            $user->group()->sync($post['followup_group_id']);
+            $user->group()->sync($post['followup_group_id']);
             $user->role()->sync($post['role_id']);
+            $user->hospitals()->sync($post['admin_hospital']);
 
             $msg = [
                 'code' => 200,
@@ -58,10 +59,12 @@ class UserController extends BackendController
             ];
             return $this->ajaxReturnWithQuery($msg);
         }
-        $hospitals = $this->getHospitals();
-        $deps = ($request->hospital_id??'')?$this->getDepartments($request->hospital_id):[];
+
         $this->getRoles();
-        return admin_view('user.add', compact('hospitals','deps'));
+        $allhospitals = $this->getAllHospitals();
+        $allgroups = $this->getAllGroups();
+
+        return admin_view('user.add', compact('allhospitals','allgroups'));
     }
 
     /**
@@ -75,6 +78,8 @@ class UserController extends BackendController
             //更新用户关联数据
             $user->group()->sync($post['followup_group_id']);
             $user->role()->sync($post['role_id']);
+            $user->hospitals()->sync($post['admin_hospital']);
+
             $msg = [
                 'code' => 200,
                 'msg'  => '操作成功',
@@ -86,9 +91,10 @@ class UserController extends BackendController
         }
 
         $this->getRoles();
-        $hospitals = $this->getHospitals();
-        $deps = $this->getDepartments($user->hospital_id);
-        return admin_view('user.edit',compact('user','hospitals','deps'));
+        $allhospitals = $this->getAllHospitals();
+        $allgroups = $this->getAllGroups();
+
+        return admin_view('user.edit',compact('user','allhospitals','allgroups'));
     }
 
     /**
@@ -114,14 +120,24 @@ class UserController extends BackendController
     }
 
     /**
+     * 根据角色判断 绑定医院数据还是随访组数据
+     */
+    public function toggle(Role $role,Request $request)
+    {
+        return $this->ajaxReturn(['code'=>200,'data'=>$role]);
+    }
+
+
+    /**
      * 校验用户角色数据
      */
     public function checkUserRole(Request $request)
     {
         $role = $request->role;
         $hospital_id = $request->hospital_id;
+        $group_id = $request->group_id;
         //查询医院权限角色数据
-        $all_role = Role::query()->whereIn('id',$role)->get();
+        $all_role = Role::query()->where('id',$role)->get();
 
         $group_count = $all_role->where('type',1)->count();
         $hospital_count = $all_role->where('type',2)->count();
@@ -130,11 +146,16 @@ class UserController extends BackendController
             return $this->ajaxReturn(['code'=>100,'msg'=>'请选择相同数据权限的角色']);
         }
 
-        //modify by Hex@2022-09-05 for超级管理员、卫健委角色除外 可不选医院
+        //modify by Hex@2022-09-05 for超级管理员除外 可不选医院
         if($hospital_count > 0 && !$hospital_id
             && !isExceptRole($all_role->pluck('name')->toArray())
         ){
-            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择所属医院']);
+            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择医院权限数据']);
+        }
+
+        if($group_count > 0 && !$group_id)
+        {
+            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择随访组权限数据']);
         }
 
         return $this->ajaxReturn(['code'=>200]);

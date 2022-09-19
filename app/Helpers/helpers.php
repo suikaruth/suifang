@@ -473,6 +473,6 @@ if (!function_exists('currentGroup')) {
 if (!function_exists('isExceptRole')) {
     function isExceptRole($roles)
     {
-        return str_contains(implode(',',$roles),['卫健委','超级管理员']);
+        return str_contains(implode(',',$roles),['超级管理员']);
     }
 }

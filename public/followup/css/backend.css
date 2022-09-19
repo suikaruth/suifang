@@ -68,3 +68,16 @@
     background-color: #dd4b39 !important;
 }
 
+.red_icon {
+    margin-right: 5px;
+    color: red;
+}
+
+.dn{
+    display: none;
+}
+
+.db{
+    display: block;
+}
+

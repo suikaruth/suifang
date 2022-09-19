@@ -341,4 +341,34 @@ class AjaxController extends Controller
 
         return $this->ajaxReturn($data);
     }
+
+    /**
+     * 获取科室下的随访组数据
+     * @param Request $request
+     */
+    public function getGroupsByDepartment(Request $request)
+    {
+        $department_id = $request->input('department_id');
+
+        $data = [];
+        $info = Department::query()->with(['groups'])
+            ->where('depart_id', $department_id)
+            ->first();
+
+        array_push($data, [
+            'id' => '',
+            'text' => '',
+        ]);
+        if ($info->groups && $info->groups->isNotEmpty()) {
+            foreach ($info->groups as $group) {
+                array_push($data, [
+                    'id' => $group['id'],
+                    'text' => $group['name'],
+                ]);
+            }
+        }
+        $data = array_unique($data, SORT_REGULAR);
+        return $this->ajaxReturn($data);
+    }
+
 }

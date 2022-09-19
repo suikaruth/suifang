@@ -32,6 +32,7 @@ class BackendController extends Controller
     protected $department_id;
     protected $group_ids;
     protected $followup_group_id;
+    protected $init_hospital_ids;
 
 
     public function __construct()
@@ -58,10 +59,10 @@ class BackendController extends Controller
              * modify by Hex@20220914 for 下拉框 医院、随访组数据逻辑
              * 1、超级管理员返回所有医院、所有随访组
              * 2、卫健委返回所有医院、所有随访组
-             * 3、医院管理员返回本院、本院随访组
+             * 3、医院管理员返回医院权限数据、医院权限下的随访组
              * 4、随访组返回随访组绑定的医院
              */
-            $init_hospital_ids = [];
+            $this->init_hospital_ids = [];
             $this->group_ids = [];
 
             if($this->is_except_role){
@@ -70,12 +71,15 @@ class BackendController extends Controller
 
             }else{
 
-                if (in_array(Role::TYPE_HOSPITAL, $this->admin_role) && $this->admin_user->hospital_id) {
+                if (in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
 
-                    $init_hospital_ids = [$this->admin_user->hospital_id];
+                    //用户绑定的医院数据、科室数据、随访组数据
+                    $original_admin =  Admin::query()->with('hospitals.groups')->find($this->admin_id);
 
-                    //医院下的随访组
-                    $this->group_ids = $this->admin_user->hospital->groups->pluck('followup_group_id')->unique()->all();
+                    $this->init_hospital_ids = $original_admin->hospitals->pluck('id')->unique()->all();
+
+                    $original_groups = $original_admin->hospitals->pluck('groups')->collapse();
+                    $this->group_ids = $original_groups->pluck('followup_group_id')->unique()->all();
 
                     $select_group_admin = $this->getGroups();
 
@@ -90,7 +94,7 @@ class BackendController extends Controller
 
                     //随访组下的医院
                     $init_hospitals = $select_group_admin->pluck('departments')->collapse();
-                    $init_hospital_ids = $init_hospitals->pluck('hospital_id')->unique()->all();
+                    $this->init_hospital_ids = $init_hospitals->pluck('hospital_id')->unique()->all();
 
                 }
 
@@ -103,15 +107,9 @@ class BackendController extends Controller
             view()->share('select_group_admin', $select_group_admin);
 
             //获取最终的医院数据
-            $hospitals = Hospital::query()
-                ->when($init_hospital_ids, function ($query) use ($init_hospital_ids) {
-                    return $query->whereIn('id', $init_hospital_ids);
-                })
-                ->where('is_del', 0)
-                ->get();
+            $hospitals = $this->getHospitals();
 
             view()->share('hospitals', $hospitals);
-
 
             //where筛选条件中的医院或科室数据 默认返回用户对应权限下的医院数据
             $this->hospital_id = $this->department_id = [];
@@ -349,17 +347,12 @@ class BackendController extends Controller
      */
     public function getHospitals()
     {
-        //超级管理员查看所有医院以及随访组数据，
-        //若hospital_id为0表示管理所有医院，例如卫健委角色
-        //非管理员类角色 医院权限数据角色需过滤条件
         return Hospital::query()
-            ->when(
-                !$this->is_admin
-                && in_array(Role::TYPE_HOSPITAL, $this->admin_role)
-                && $this->admin_user->hospital_id, function ($query) {
-                return $query->whereIn('id', [$this->admin_user->hospital_id]);
+            ->when($this->init_hospital_ids, function ($query){
+                return $query->whereIn('id', $this->init_hospital_ids);
             })
-            ->where('is_del', 0)->get();
+            ->where('is_del', 0)
+            ->get();
     }
 
     /**
@@ -393,4 +386,21 @@ class BackendController extends Controller
             ->get();
     }
 
+    /**
+     * 获取所有医院数据
+     * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getAllHospitals()
+    {
+        return Hospital::query()->where('is_del', 0)->get();
+    }
+
+    /**
+     * 获取所有随访组数据
+     * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+     */
+    public function getAllGroups()
+    {
+        return FollowupGroup::query()->where('is_del', 0)->get();
+    }
 }

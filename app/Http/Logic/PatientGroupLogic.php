@@ -21,6 +21,7 @@ class PatientGroupLogic extends BaseLogic
         $username = $request->input('username');
         $hospital_id = $request->input('hospital_id');
         $department_id = $request->input('department_id');
+        $group_id = $request->input('group_id');
 
         $list = $this->model->with(['followupgroup', 'patients','hospital','department'])
             ->when($username, function ($query) use ($username) {
@@ -33,6 +34,9 @@ class PatientGroupLogic extends BaseLogic
             })
             ->when($department_id, function ($query) use ($department_id) {
                 return $query->where('department_id', $department_id);
+            })
+            ->when($group_id, function ($query) use ($group_id) {
+                return $query->where('followup_group_id', $group_id);
             })
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
