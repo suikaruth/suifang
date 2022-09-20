@@ -7,6 +7,7 @@
 
 namespace App\Http\Logic;
 
+use App\Http\Models\FollowupGroup;
 use App\Http\Models\Patient;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\PatientGroupRelation;
@@ -187,61 +188,32 @@ class PatientLogic extends BaseLogic
      */
     public function getMedicalList($request,$hospital_id = [], $department_id = [])
     {
-        $all = true;
-        $patientids = [];
+
+        $followup_group_id = $request->input('followup_group_id')??'';
         $patient_group_id = $request->input('patient_group_id')??'';
-        if($patient_group_id){
-            $all = false;
-            $patientids = $patientids_by_patientgroup = PatientGroupRelation::query()
-                ->where('patient_group_id',$patient_group_id)
-                ->pluck('patient_id')
-                ->toArray();
-        }
 
-        $status_original = $request->input('status')??'';
-        if($status_original){
-
-            $all = false;
-
-            $time = false;
-            switch ($status_original) {
-                case 30: //待反馈已过期
-                    $status = [PatientPlan::STATUS_PENDING];
-                    $time = true;
-                    break;
-                case 31: //已反馈未处理
-                    $status = [PatientPlan::STATUS_RECEIVED];
-                    break;
-                case 32: //计划已结束
-                    $status = [
-                        PatientPlan::STATUS_FINISH,
-                        PatientPlan::STATUS_DIE,
-                        PatientPlan::STATUS_IN,
-                        PatientPlan::STATUS_CHANGE,
-                        PatientPlan::STATUS_GROUP,
-                    ];
-                    break;
-                default:
-                    $status = [];
-                    break;
-            }
-
-            $patientids = $patientids_by_patientplan = PatientPlan::query()
-                ->when($status, function ($query) use ($status) {
-                    return $query->whereIn('status', $status);
-                })
-                ->when($time, function ($query) use ($request) {
-                    return $query->whereDate('end_time', '<', now()->toDateString());
-                })
-                ->where('is_del', 0)
-                ->pluck('patient_id')
-                ->toArray();
-
-        }
-
-        //关联表patient_id的交集
-        if($patient_group_id && $status_original){
-            $patientids = array_intersect($patientids_by_patientgroup,$patientids_by_patientplan);
+        $status_original = $request->input('status') ?? '';
+        $time = false;
+        switch ($status_original) {
+            case 30: //待反馈已过期
+                $status = [PatientPlan::STATUS_PENDING];
+                $time = true;
+                break;
+            case 31: //已反馈未处理
+                $status = [PatientPlan::STATUS_RECEIVED];
+                break;
+            case 32: //计划已结束
+                $status = [
+                    PatientPlan::STATUS_FINISH,
+                    PatientPlan::STATUS_DIE,
+                    PatientPlan::STATUS_IN,
+                    PatientPlan::STATUS_CHANGE,
+                    PatientPlan::STATUS_GROUP,
+                ];
+                break;
+            default:
+                $status = [];
+                break;
         }
 
         $name = $request->input('name')??'';
@@ -255,8 +227,26 @@ class PatientLogic extends BaseLogic
             ->when($department_id, function ($query) use ($department_id) {
                 return $query->whereIn('p.department_id', $department_id);
             })
-            ->when(!$all, function ($query) use ($patientids) {
-                return $query->whereIn('p.patientid', $patientids);
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query
+                    ->leftJoin('zpd_followup_group_patient as fgp', 'p.patientid', '=', 'fgp.patient_id')
+                    ->where('fgp.followup_group_id', $followup_group_id)
+                    ->where('fgp.is_del', 0);
+            })
+            ->when($patient_group_id, function ($query) use ($patient_group_id) {
+                return $query
+                    ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
+                    ->where('pgr.patient_group_id', $patient_group_id)
+                    ->where('pgr.is_del', 0);
+            })
+            ->when($status, function ($query) use ($status,$time) {
+                return $query
+                    ->leftJoin('zpd_patient_plan as pp', 'p.patientid', '=', 'pp.patient_id')
+                    ->whereIn('pp.status', $status)
+                    ->when($time, function ($query) use ($time) {
+                        return $query->whereDate('pp.end_time', '<', now()->toDateString());
+                    })
+                    ->where('pp.is_del', 0);
             })
             ->where('p.is_del', 0)
             ->select('p.*')

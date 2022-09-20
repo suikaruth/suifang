@@ -1,5 +1,9 @@
 @extends('backend.layouts.adminNoHead')
 @section('css')
+    <!-- DateRangePicker -->
+    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/moment.js')}}"></script>
+    <script src="{{ URL::asset('/followup/ext/daterangepicker/js/daterangepicker.js')}}"></script>
+
     <style>
         .input-group-addon {
             border: none !important;
@@ -61,7 +65,7 @@
                 timePickerIncrement: 1,
                 timePicker12Hour: false,
                 format: 'YYYY-MM-DD',
-                minDate:new Date(),
+                minDate: moment().subtract("days", 1),
             }, function (start, end, label) {
                 $('#start_time').html(start.format('YYYY-MM-DD'));
                 callback();
@@ -74,7 +78,7 @@
                 timePickerIncrement: 1,
                 timePicker12Hour: false,
                 format: 'YYYY-MM-DD',
-                minDate:new Date(),
+                minDate: moment().subtract("days", 1),
             }, function (start, end, label) {
                 $('#end_time').html(start.format('YYYY-MM-DD'));
                 callback();

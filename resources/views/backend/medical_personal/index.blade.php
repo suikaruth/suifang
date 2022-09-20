@@ -29,15 +29,15 @@
                             @endif
                         </select>
                     </div>
-                    {{--                    <div class="input-group">--}}
-                    {{--                        <select name="followup_group_id" id="followup_group_id" class="form-control">--}}
-                    {{--                            <option value="">请选择随访组</option>--}}
-                    {{--                            @foreach($select_group_admin as $group)--}}
-                    {{--                                <option value="{{$group['id']}}"--}}
-                    {{--                                        @if($get['followup_group_id'] == $group['id']  ) selected @endif>{{$group['name']}}</option>--}}
-                    {{--                            @endforeach--}}
-                    {{--                        </select>--}}
-                    {{--                    </div>--}}
+                    <div class="input-group">
+                        <select name="followup_group_id" id="followup_group_id" class="form-control">
+                            <option value="">请选择随访组</option>
+                            @foreach($select_group_admin as $group)
+                                <option value="{{$group['id']}}"
+                                        @if($get['followup_group_id'] == $group['id']  ) selected @endif>{{$group['name']}}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>

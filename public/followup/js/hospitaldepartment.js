@@ -117,14 +117,14 @@ $(function () {
             async: false,
             contentType: "application/json",
             success: function (data) {
-                patientGroupList = data.patientGroupList;
+                dataList = data;
             },
             error: function (data) {
             }
         });
         $("#patient_group_id").empty();
         $("#patient_group_id").select2({
-            data: patientGroupList,
+            data: dataList,
             placeholder: '请选择患者分组',
             language: "zh-CN",
             allowClear: true

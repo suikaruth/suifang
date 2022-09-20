@@ -62,7 +62,7 @@
 <div class="title">
     <span>随访反馈</span>&nbsp;&nbsp;
     @if($patient['followup_status'] != 2 && $patient_id)
-        <a href="javascript:void(0);" data-title="添加随访计划" data-width="55%" data-height="55%"
+        <a href="javascript:void(0);" data-title="添加随访计划" data-width="50%" data-height="75%"
            data-url="{{ route('schedule.add', ['patient' => $patient->patientid])}}"
            class="btn btn-sm ajax-dialog"><i class="fa fa-plus"></i>添加随访计划
         </a>
