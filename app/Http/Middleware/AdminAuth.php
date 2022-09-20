@@ -58,7 +58,7 @@ class AdminAuth
         $isAjax = isset($_SERVER["HTTP_X_REQUESTED_WITH"]) && strtolower($_SERVER["HTTP_X_REQUESTED_WITH"])=="xmlhttprequest" ? true : false ;
 
         if((!in_array($currentMenu['id'],$rules) || collect($adminInfo->role)->isEmpty())
-            && !str_contains(BASE_URI,['check','ajax'])
+            && !str_contains(BASE_URI,['check','ajax','choose'])
             && !$this->shouldPassThrough($request)
         ){
             if($isAjax){

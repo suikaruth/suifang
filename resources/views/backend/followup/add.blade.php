@@ -49,13 +49,13 @@
                 <div class="row">
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">模板名称：</span>
+                            <span style="font-size: 16px"><span class="red_icon">*</span>模板名称：</span>
                             <input name="name" class="form-control" value="" data-rule="required">
                         </div>
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">模板类型：</span>
+                            <span style="font-size: 16px"><span class="red_icon">*</span>模板类型：</span>
                             @foreach(\App\Http\Models\Followup::$mp_type as $key=>$vo)
                                 <div class="pretty circle primary">
                                     <input type="radio" name="type" value="{{$key}}" @if($key == 1) checked @endif >
@@ -66,7 +66,7 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">随访方式：</span>
+                            <span style="font-size: 16px"><span class="red_icon">*</span>随访方式：</span>
                             @foreach(\App\Http\Models\Followup::$mp_fangshi as $key=>$vo)
                                 <div class="pretty circle primary">
                                     <input type="radio" name="fangshi" value="{{$key}}" @if($key == 1) checked @endif >
@@ -77,7 +77,7 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>所属医院：</label>
+                            <label><span class="red_icon">*</span>所属医院：</label>
                             <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
                                 <option value="">请选择医院</option>
                                 @foreach($hospitals as $hospital)

@@ -43,42 +43,14 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-xs-12 form-group">
-                    <div class="input-group">
-                        <select name="hospital_id" id="hospital_id" class="form-control">
-                            <option value="">请选择医院</option>
-                            @foreach($hospitals as $hospital)
-                                <option value="{{$hospital['id']}}"
-                                        @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <select name="department_id" id="department_id" class="form-control">
-                            <option value="">请选择科室</option>
-                            @if(!empty($get['department_id']) || !empty($get['hospital_id']) || !empty($hospital_id))
-                                @foreach($deps as $dep)
-                                    <option value="{{$dep['depart_id']}}"
-                                            @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <select name="followup_group_id" id="followup_group_id" class="form-control">
-                            <option value="">请选择随访组</option>
-                            @foreach($select_group_admin as $followupGroup)
-                                <option value="{{$followupGroup['id']}}"
-                                        @if($get['followup_group_id'] == $followupGroup['id']) selected @endif>{{$followupGroup['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    @include('backend.search_common.hospitalbygroup')
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
-                            @foreach($patientgroups as $patientgroup)
-                                <option value="{{$patientgroup['id']}}"
-                                        @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
-                            @endforeach
+{{--                            @foreach($patientgroups as $patientgroup)--}}
+{{--                                <option value="{{$patientgroup['id']}}"--}}
+{{--                                        @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>--}}
+{{--                            @endforeach--}}
                         </select>
                     </div>
                     <a class="btn search" href="javascript:void(0)"><i class="fa fa-search"></i> 搜索</a>
@@ -118,8 +90,9 @@
                 var patient_group_id = $("#patient_group_id").val();
                 var patient_id_enabled = $("#patient_id_enabled").val();
                 var patient_id_disabled = $("#patient_id_disabled").val();
-                var hospital_id = $("#hospital_id").val();
-                var department_id = $("#department_id").val();
+                var hospital_id = $("#group_hospital_id").val();
+                var department_id = $("#group_department_id").val();
+                var followup_group_id = $("#followup_group_id_without").val();
                 var patient_ids = patient_id_disabled + ',' + patient_id_enabled;
 
                 $.ajax({
@@ -129,6 +102,7 @@
                         patient_ids: patient_ids,
                         hospital_id:hospital_id,
                         department_id:department_id,
+                        followup_group_id:followup_group_id,
                         patient_group_id:patient_group_id
                     },
                     success: function (data) {

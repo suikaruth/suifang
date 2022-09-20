@@ -211,7 +211,11 @@ class PatientPlanController extends BackendController
             $department_id = [$_REQUEST['department_id']];
         }
 
-        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_ids,$this->hospital_id,$department_id,$patient_group_id)->toArray();
+        if($request->input('followup_group_id')??''){
+            $followup_group_id = [$_REQUEST['followup_group_id']];
+        }
+
+        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_ids,$this->hospital_id,$department_id,$patient_group_id,$followup_group_id)->toArray();
         sort($noPlanPatientList);
 
         return $this->ajaxReturn($noPlanPatientList);

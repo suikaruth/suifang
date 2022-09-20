@@ -356,7 +356,7 @@ class PatientLogic extends BaseLogic
     /**
      * 不在随访计划下患者数据
      */
-    public function getNoPlanPatient($patientId = [], $hospital_id = [], $department_id = [],$patient_group_id = [])
+    public function getNoPlanPatient($patientId = [], $hospital_id = [], $department_id = [],$patient_group_id = [],$followup_group_id=[])
     {
 
         return $this->model->with(['patientgroup','department'])
@@ -366,6 +366,12 @@ class PatientLogic extends BaseLogic
                     ->leftJoin('zpd_patient_group_relation as pgr', 'p.patientid', '=', 'pgr.patient_id')
                     ->whereIn('pgr.patient_group_id', $patient_group_id)
                     ->where('pgr.is_del', 0);
+            })
+            ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                return $query
+                    ->leftJoin('zpd_followup_group_patient as fgp', 'p.patientid', '=', 'fgp.patient_id')
+                    ->whereIn('fgp.followup_group_id', $followup_group_id)
+                    ->where('fgp.is_del', 0);
             })
             ->when($patientId, function ($query) use ($patientId) {
                 return $query->whereNotIn('p.patientid', $patientId);

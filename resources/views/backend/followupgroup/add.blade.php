@@ -24,7 +24,7 @@
         <form action="{{ route('group.add')}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group">
-                    <label>随访组名称</label>
+                    <label><span class="red_icon">*</span>随访组名称</label>
                     <div class="col-sm-6" >
                         <input type="text" class="form-control input-text"
                                name="name"
@@ -34,7 +34,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>绑定数据</label>
+                    <label><span class="red_icon">*</span>绑定数据</label>
                     <div class="col-sm-4">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
@@ -162,6 +162,28 @@
         $(document).on('click', '.btn-bind', function (event) {
             $(this).parent().remove();
         });
+
+        /**
+         * 绑定医院、科室数据
+         * @returns {boolean}
+         */
+        function afterSubmit() {
+
+            var flag = true;
+
+            var hospital_name = $("#hospital_id").find("option:selected").text();
+            var depart_id = $("#department_id").val();
+            var depart_name = $("#department_id").find("option:selected").text();
+
+            if(!hospital_name || !depart_id || !depart_name){
+                layer.msg('请选择医院和科室数据');
+                flag = false;
+                return;
+            }
+
+            return flag;
+        }
+
 
     </script>
 @endsection

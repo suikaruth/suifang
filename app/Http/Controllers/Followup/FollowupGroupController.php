@@ -236,4 +236,24 @@ class FollowupGroupController extends BackendController
     }
 
 
+
+    /**
+     * 医院、科室筛选随访组
+     * 患者分组、计划 只和随访组相关
+     * @param Request $request
+     * @return mixed
+     */
+    public function chooseGroup(Request $request)
+    {
+        if ($this->isPost()) {
+
+
+            return $this->ajaxReturn($msg);
+        }
+
+        return admin_view('followupgroup.choose_group');
+
+    }
+
+
 }

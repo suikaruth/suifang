@@ -60,6 +60,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/followupgroup/batchDelete',['uses' => 'FollowupGroupController@batchDelete']);
     Route::any('/followupgroup/changeFollowupGroup',['uses' => 'FollowupGroupController@getChangeFollowupGroup']);
     Route::any('/followupgroup/checkName',['uses' => 'FollowupGroupController@checkName','as'=>'group.checkName']);
+    Route::any('/followupgroup/chooseGroup',['uses' => 'FollowupGroupController@chooseGroup']);
 
 
     Route::any('/ajax/upload',['uses' => 'AjaxController@upload']);
@@ -72,6 +73,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::any('/ajax/getAdmin',['uses' => 'AjaxController@getAdmin']);
     Route::any('/ajax/getplan',['uses' => 'AjaxController@getplan']);
     Route::any('/ajax/getGroupsByDepartment',['uses' => 'AjaxController@getGroupsByDepartment']);
+    Route::any('/ajax/getPatientGroupForFenpai',['uses' => 'AjaxController@getPatientGroupForFenpai']);
 
     /*宣教模板*/
     Route::get('/mission/index',['uses' => 'MissionController@index',]);

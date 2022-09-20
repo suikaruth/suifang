@@ -252,4 +252,37 @@ $(function () {
     });
 
 
+    $("#followup_group_id_without").change(function () {
+        if (!$("#followup_group_id_without").val()) {
+            $("#patient_group_id").empty();
+            return;
+        }
+        var dataList = [];
+        $.ajax({
+            type: "get",
+            url: "/followup/ajax/getPatientGroupForFenpai",
+            data: {
+                hospital_id: $("#group_hospital_id").val(),
+                department_id: $("#group_department_id").val(),
+                followup_group_id: $("#followup_group_id_without").val(),
+            },
+            dataType: "json",
+            async: false,
+            contentType: "application/json",
+            success: function (data) {
+                dataList = data;
+            },
+            error: function (data) {
+            }
+        });
+        $("#patient_group_id").empty();
+        $("#patient_group_id").select2({
+            data: dataList,
+            placeholder: '请选择患者分组',
+            language: "zh-CN",
+            allowClear: true
+        })
+    });
+
+
 });

@@ -25,7 +25,7 @@ class QuestionController extends BackendController
     public function index(Request $request)
     {
 
-        $list = $this->logic->getLists($request);
+        $list = $this->logic->getLists($request,$this->hospital_id);
 
         $disease_list = $this->dictLogic->getListByType('', 1, $this->department_id);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();

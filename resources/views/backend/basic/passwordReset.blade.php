@@ -10,7 +10,7 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label>老密码</label>
+                            <label><span class="red_icon">*</span>老密码</label>
                             <input class="form-control" name="password" data-rule="required,remote(/followup/password/reset?check=1&_token={{csrf_token()}})"  data-ok="ok"  value="" type="password">
                         </div>
                     </div>
@@ -18,7 +18,7 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label>新密码</label>
+                            <label><span class="red_icon">*</span>新密码</label>
                             <input class="form-control" name="new_password" data-rule="新密码:required,password"  data-ok="ok"  value="" type="password">
                         </div>
                     </div>
@@ -26,7 +26,7 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label>确认密码</label>
+                            <label><span class="red_icon">*</span>确认密码</label>
                             <input class="form-control" name="confirm_password" data-rule="确认密码:required,password,match(new_password)"  data-ok="ok"  value="" type="password">
                         </div>
                     </div>

@@ -4,7 +4,7 @@
         <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/edit')}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">所属医院</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>所属医院</label>
                     <div class="col-sm-6">
                         <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required"
                                 data-msg="请选择医院" data-ok="ok" data-target="#hospital_error">
@@ -17,22 +17,22 @@
                     </div>
                     <div id="hospital_error"></div>
                 </div>
+{{--                <div class="form-group clearfix">--}}
+{{--                    <label class="col-sm-2">所属科室</label>--}}
+{{--                    <div class="col-sm-6">--}}
+{{--                        <select name="depart_id" id="department_id" class="form-control" data-rule="required"--}}
+{{--                                data-msg="请选择科室" data-ok="ok" data-target="#department_error">--}}
+{{--                            <option value="">请选择科室</option>--}}
+{{--                            @foreach($deps as $des)--}}
+{{--                                <option value="{{$des['depart_id']}}"--}}
+{{--                                        @if($info['depart_id'] == $des['depart_id'] || $department_id == $des['depart_id']) selected @endif>{{$des['name']}}</option>--}}
+{{--                            @endforeach--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
+{{--                    <div id="department_error"></div>--}}
+{{--                </div>--}}
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">所属科室</label>
-                    <div class="col-sm-6">
-                        <select name="depart_id" id="department_id" class="form-control" data-rule="required"
-                                data-msg="请选择科室" data-ok="ok" data-target="#department_error">
-                            <option value="">请选择科室</option>
-                            @foreach($deps as $des)
-                                <option value="{{$des['depart_id']}}"
-                                        @if($info['depart_id'] == $des['depart_id'] || $department_id == $des['depart_id']) selected @endif>{{$des['name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div id="department_error"></div>
-                </div>
-                <div class="form-group clearfix">
-                    <label class="col-sm-2">项目代码</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>项目代码</label>
                     <div class="col-sm-6">
                         <input type="text"  class="form-control" readonly
                                name="dict_no" placeholder="项目代码" value="@if(!empty($info)){{ $info->dict_no }}@endif"
@@ -40,7 +40,7 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">项目类型</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>项目类型</label>
                     <div class="col-sm-6 col-xs-12">
                         <select name="dict_type" id="dict_type" class="form-control" data-rule="required"
                                 data-msg="请选择项目类型" data-ok="ok" data-target="#dict_type_error">
@@ -54,14 +54,14 @@
                     <div id="dict_type_error"></div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">项目名称</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>项目名称</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="dict_name" placeholder="项目名称"
                                value="@if(!empty($info)){{ $info->dict_name }}@endif" data-rule="required">
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">排序号</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>排序号</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="sort" placeholder="排序"
                                value="@if(!empty($info)){{ $info->sort }}@endif" data-rule="required">

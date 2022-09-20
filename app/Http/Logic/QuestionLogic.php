@@ -42,18 +42,17 @@ class QuestionLogic extends BaseLogic
     /**
      * 题库列表
      */
-    public function getLists($request,$page = 20)
+    public function getLists($request,$hospital_id,$page = 20)
     {
         $question_ids = $request->input('question_ids');
         $disease_id = $request->input('disease_id');
         $question = $request->input('question');
         $type = $request->input('type');
-        $hospital_id = $request->input('hospital_id');
         $department_id = $request->input('department_id');
 
         return $this->model->with(['department','hospital'])
             ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('hospital_id', $hospital_id);
+                return $query->whereIn('hospital_id', $hospital_id);
             })
             ->when($department_id, function ($query) use ($department_id) {
                 return $query->where('department_id', $department_id);

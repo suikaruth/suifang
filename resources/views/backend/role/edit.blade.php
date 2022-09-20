@@ -4,7 +4,7 @@
         <form action="{{ url('/followup/role/edit')}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">角色名称</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>角色名称</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="name" placeholder="角色名称"
                                value="@if(!empty($role)){{ $role->name }}@endif" data-rule="required">
@@ -18,7 +18,7 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">数据权限类型</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>数据权限类型</label>
                     <div class="col-sm-6">
                         <select name="type"  id="type" class="form-control">
                             @foreach(\App\Http\Models\Role::$type as $key=>$type)
@@ -28,7 +28,7 @@
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">权限</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>权限</label>
                     <div class="col-sm-6">
                         <div>
                             <ul id="tree" class="ztree" style="width:560px; overflow:auto;"></ul>

@@ -35,7 +35,7 @@
                 <div class="row">
                     <div class="col-md-10">
                             <div class="form-group">
-                                <span style="font-size: 16px">所属医院：</span>
+                                <span style="font-size: 16px"><span class="red_icon">*</span>所属医院：</span>
                                 <select name="hospital_id" id="hospital_id" class="form-control">
                                     <option value="">请选择医院</option>
                                     @foreach($hospitals as $hospital)
@@ -60,14 +60,14 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">计划名称：</span>
+                            <span style="font-size: 16px"><span class="red_icon">*</span>计划名称：</span>
                             <input name="name" class="form-control" value="@if($info){{$info['name']}}@endif"
                                    data-rule="required">
                         </div>
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <span style="font-size: 16px">所属随访组：</span>
+                            <span style="font-size: 16px"><span class="red_icon">*</span>所属随访组：</span>
                             <select name="followup_group_id[]" id="followup_group_id_with_patient" class="form-control"
                                     data-rule="required" multiple="multiple">
                                 @foreach($groups as $key => $val)

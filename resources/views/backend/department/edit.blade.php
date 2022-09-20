@@ -4,7 +4,7 @@
         <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/edit/'.$info['id'])}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">科室名称</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>科室名称</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="name" placeholder="科室名称"
                                value="@if(!empty($info)){{ $info->name }}@endif" data-rule="required">
@@ -12,7 +12,7 @@
                 </div>
 
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">所属医院</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>所属医院</label>
                     <div class="col-sm-6 col-xs-12">
                         <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required"
                                 data-msg="请选择医院" data-ok="ok" data-target="#hospital_error">
@@ -27,7 +27,7 @@
                 </div>
 
                 <div class="form-group clearfix">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">科室负责人</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>科室负责人</label>
                     <div class="col-sm-6 col-xs-12">
                         <select name="admin_id" id="admin_id" class="form-control" data-rule="required"
                                 data-msg="请选择科室负责人" data-ok="ok" data-target="#admin_error">
@@ -69,7 +69,7 @@
                     });
                 </script>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">排序号</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>排序号</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="sort" placeholder="排序"
                                value="@if(!empty($info)){{ $info->sort }}@endif" data-rule="required">

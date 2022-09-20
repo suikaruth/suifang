@@ -27,14 +27,14 @@
         <form action="{{route('group.edit', ['info' => $info->id])}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group">
-                    <label>随访组名称</label>
+                    <label><span class="red_icon">*</span>随访组名称</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="name" placeholder="随访组名称"
                                value="{{ $info->name }}" data-rule="required" style="width: 300px;">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>绑定数据</label>
+                    <label><span class="red_icon">*</span>绑定数据</label>
                     <div class="col-sm-4">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
@@ -182,6 +182,33 @@
         $(document).on('click', '.btn-bind', function (event) {
             $(this).parent().remove();
         });
+
+        /**
+         * 具有医院权限的角色时 医院必选
+         * @returns {boolean}
+         */
+        function afterSubmit() {
+            var role = $('#role_id').val();
+            var hospital_id = $('#admin_hospital').val();
+            var group_id = $('#followup_group_id_user').val();
+            var flag = true;
+            $.ajax({
+                type : "post",
+                url : "/followup/user/checkUserRole",
+                data : {role: role,hospital_id:hospital_id,group_id:group_id},
+                async : false,
+                success : function(res){
+                    if (res.code == 100) {
+                        flag = false;
+                        layer.msg(res.msg, {icon: 2,time:2000});
+                        return false;
+                    }
+                }
+            });
+
+            return flag;
+        }
+
 
     </script>
 @endsection

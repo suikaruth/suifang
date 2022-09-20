@@ -32,7 +32,7 @@
                 <div class="row">
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>所属医院：</label>
+                            <label><span class="red_icon">*</span>所属医院：</label>
                             <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required">
                                 <option value="">请选择医院</option>
                                 @foreach($hospitals as $hospital)
@@ -57,7 +57,7 @@
 {{--                    </div>--}}
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>题型分类：</label>
+                            <label><span class="red_icon">*</span>题型分类：</label>
                             <select name="type" id="type" class="form-control" data-rule="required">
                                 <option disabled value="" selected>请选择题型</option>
                                 @foreach(\App\Http\Models\Question::$typeMap as $key => $type)
@@ -78,7 +78,7 @@
                     </div>
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>题目：</label>
+                            <label><span class="red_icon">*</span>题目：</label>
                             <input class="form-control @if($info['type'] == 4) hidden @endif" name="question" placeholder="请输入题目" value="{{ $info['question'] }}" type="text">
 
                             <textarea name="question1" class="form-control @if($info['type'] != 4) hidden @endif" rows="3">{{ $info['question'] }}</textarea>
@@ -103,7 +103,7 @@
 
                     <div class="col-md-10 value" @if(in_array($info['type'],[3,4])) hidden @endif>
                         <div class="form-group">
-                            <label>选项：</label>
+                            <label><span class="red_icon">*</span>选项：</label>
                             <a class="btn btn-sm add" style="float:right;"><i class="fa fa-plus"></i> 新 增</a>
                         </div>
                         @if($info && in_array($info['type'],[1,2]) && count($info['value']) > 0)

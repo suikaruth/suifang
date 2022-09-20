@@ -371,4 +371,40 @@ class AjaxController extends Controller
         return $this->ajaxReturn($data);
     }
 
+
+    /**
+     * 获取患者分组
+     * @param Request $request
+     */
+    public function getPatientGroupForFenpai(Request $request)
+    {
+        $hospital_id = $request->input('hospital_id');
+        $department_id = $request->input('department_id');
+        $followup_group_id = $request->input('followup_group_id');
+
+        $data = [];
+
+        $groups = PatientGroup::query()->where('is_del', 0)
+            ->where('followup_group_id', $followup_group_id)
+            ->where('hospital_id', $hospital_id)
+            ->where('department_id', $department_id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        array_push($data, [
+            'id' => '',
+            'text' => '',
+        ]);
+        if (!empty($groups)) {
+            foreach ($groups as $group) {
+                array_push($data, [
+                    'id' => $group['id'],
+                    'text' => $group['name'],
+                ]);
+            }
+        }
+        return $this->ajaxReturn($data);
+    }
+
+
 }

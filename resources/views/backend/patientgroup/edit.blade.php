@@ -18,29 +18,34 @@
 
 
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">随访组</label>
-
-                    <div class="col-sm-3">
-                        <select name="hospital_id" id="group_hospital_id" @if(!empty($info))disabled="disabled"@endif class="form-control">
-                            <option value="">请选择随访组医院</option>
-                            @foreach($hospitals as $hospital)
-                                <option value="{{$hospital['id']}}"
-                                        @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                            @endforeach
-                        </select>
+                    <label class="col-sm-2"><span class="red_icon">*</span>随访组</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" name="followup_group_id" value="@if(!empty($info)){{ $info['followupgroup']['name'] }}@endif" data-rule="required" autocomplete="off" readonly>
                     </div>
-
-                    <div class="col-sm-3">
-                        <select name="department_id" id="group_department_id" @if(!empty($info))disabled="disabled"@endif class="form-control">
-                            <option value="">请选择随访组科室</option>
-                            @if($info && $info['department_id'])
-                                @foreach($deps as $dep)
-                                    <option value="{{$dep['depart_id']}}"
-                                            @if($info['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
+                    <div class="col-sm-2">
+                        选择随访组
                     </div>
+{{--                    <div class="col-sm-3">--}}
+{{--                        <select name="hospital_id" id="group_hospital_id" @if(!empty($info))disabled="disabled"@endif class="form-control">--}}
+{{--                            <option value="">请选择随访组医院</option>--}}
+{{--                            @foreach($hospitals as $hospital)--}}
+{{--                                <option value="{{$hospital['id']}}"--}}
+{{--                                        @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>--}}
+{{--                            @endforeach--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
+
+{{--                    <div class="col-sm-3">--}}
+{{--                        <select name="department_id" id="group_department_id" @if(!empty($info))disabled="disabled"@endif class="form-control">--}}
+{{--                            <option value="">请选择随访组科室</option>--}}
+{{--                            @if($info && $info['department_id'])--}}
+{{--                                @foreach($deps as $dep)--}}
+{{--                                    <option value="{{$dep['depart_id']}}"--}}
+{{--                                            @if($info['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>--}}
+{{--                                @endforeach--}}
+{{--                            @endif--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
                 </div>
 
                 <div class="form-group clearfix">
@@ -59,7 +64,7 @@
                 </div>
 
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">分组名称</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>分组名称</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="name" placeholder="分组名称" value="@if(!empty($info)){{ $info->name }}@endif" data-rule="required" autocomplete="off">
                     </div>

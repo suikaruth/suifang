@@ -4,13 +4,13 @@
         <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/edit',['id'=>$info->id])}}" method="post" class="form_single">
             <div class="box-body">
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">医院名称</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>医院名称</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="hospital_name" placeholder="医院名称" value="@if(!empty($info)){{ $info->hospital_name }}@endif" data-rule="required">
                     </div>
                 </div>
                 <div class="form-group clearfix">
-                    <label class="col-sm-2">医院地址</label>
+                    <label class="col-sm-2"><span class="red_icon">*</span>医院地址</label>
                     <div class="col-sm-6">
                         <input type="text" class="form-control" name="address" placeholder="医院地址" value="@if(!empty($info)){{ $info->address }}@endif" data-rule="required">
                     </div>
