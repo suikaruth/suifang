@@ -20,10 +20,8 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2"><span class="red_icon">*</span>随访组</label>
                     <div class="col-sm-6">
-                        <input type="text" class="form-control" name="followup_group_id" value="@if(!empty($info)){{ $info['followupgroup']['name'] }}@endif" data-rule="required" autocomplete="off" readonly>
-                    </div>
-                    <div class="col-sm-2">
-                        选择随访组
+                        <input type="hidden" class="followup_group_id" name="followup_group_id" value="@if(!empty($info)){{ $info['followup_group_id'] }}@endif">
+                        <input type="text" class="form-control followup_group_name" name="followup_group_name" value="@if(!empty($info)){{ $info['followupgroup']['name'] }}@endif" data-rule="required" autocomplete="off" disabled>
                     </div>
 {{--                    <div class="col-sm-3">--}}
 {{--                        <select name="hospital_id" id="group_hospital_id" @if(!empty($info))disabled="disabled"@endif class="form-control">--}}
@@ -50,18 +48,24 @@
 
                 <div class="form-group clearfix">
                     <label class="col-sm-2"></label>
-                    <div class="col-sm-3 followup-group">
-                        <select name="followup_group_id" id="followup_group_id_without" @if(!empty($info))disabled="disabled"@endif class="form-control" data-rule="required" data-msg="请选择随访组" >
-                            <option value="">请选择随访组</option>
-                            @if($info && $info['department_id'])
-                                @foreach($select_group_admin as $group)
-                                    <option value="{{$group['id']}}"
-                                            @if($info['followup_group_id'] == $group['id']) selected @endif>{{$group['name']}}</option>
-                                @endforeach
-                            @endif
-                        </select>
+                    <div class="col-sm-2">
+                        <a class="btn choose-group"  data-url="{{ route('group.chooseGroup')}}"><i class="fa fa-edit"></i> 选择随访组</a>
                     </div>
                 </div>
+{{--                <div class="form-group clearfix">--}}
+{{--                    <label class="col-sm-2"></label>--}}
+{{--                    <div class="col-sm-3 followup-group">--}}
+{{--                        <select name="followup_group_id" id="followup_group_id_without" @if(!empty($info))disabled="disabled"@endif class="form-control" data-rule="required" data-msg="请选择随访组" >--}}
+{{--                            <option value="">请选择随访组</option>--}}
+{{--                            @if($info && $info['department_id'])--}}
+{{--                                @foreach($select_group_admin as $group)--}}
+{{--                                    <option value="{{$group['id']}}"--}}
+{{--                                            @if($info['followup_group_id'] == $group['id']) selected @endif>{{$group['name']}}</option>--}}
+{{--                                @endforeach--}}
+{{--                            @endif--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
 
                 <div class="form-group clearfix">
                     <label class="col-sm-2"><span class="red_icon">*</span>分组名称</label>
@@ -94,5 +98,6 @@
     <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
         $("#followup_group_id_without").select2();
+
     </script>
 @endsection

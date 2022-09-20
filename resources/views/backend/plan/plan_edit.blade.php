@@ -33,26 +33,54 @@
                     <span style="font-size: 20px">基本信息</span>
                 </div>
                 <div class="row">
-                    <div class="col-md-10">
-                            <div class="form-group">
-                                <span style="font-size: 16px"><span class="red_icon">*</span>所属医院：</span>
-                                <select name="hospital_id" id="hospital_id" class="form-control">
-                                    <option value="">请选择医院</option>
-                                    @foreach($hospitals as $hospital)
-                                        <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+{{--                    <div class="col-md-10">--}}
+{{--                            <div class="form-group">--}}
+{{--                                <span style="font-size: 16px"><span class="red_icon">*</span>所属医院：</span>--}}
+{{--                                <select name="hospital_id" id="hospital_id" class="form-control">--}}
+{{--                                    <option value="">请选择医院</option>--}}
+{{--                                    @foreach($hospitals as $hospital)--}}
+{{--                                        <option value="{{$hospital['id']}}" @if($info['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>--}}
+{{--                                    @endforeach--}}
+{{--                                </select>--}}
+{{--                            </div>--}}
+{{--                        </div>--}}
+{{--                    <div class="col-md-10">--}}
+{{--                        <div class="form-group">--}}
+{{--                            <label>科室：</label>--}}
+{{--                            <select name="department_id" id="department_id" class="form-control">--}}
+{{--                                <option value="">请选择科室</option>--}}
+{{--                                @if($info && $info['department_id'])--}}
+{{--                                    @foreach($deps as $des)--}}
+{{--                                        <option value="{{$des['depart_id']}}"--}}
+{{--                                                @if($info['department_id'] == $des['depart_id'] || $department_id == $des['depart_id']) selected @endif>{{$des['name']}}</option>--}}
+{{--                                    @endforeach--}}
+{{--                                @endif--}}
+{{--                            </select>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+
                     <div class="col-md-10">
                         <div class="form-group">
-                            <label>科室：</label>
-                            <select name="department_id" id="department_id" class="form-control">
-                                <option value="">请选择科室</option>
-                                @if($info && $info['department_id'])
-                                    @foreach($deps as $des)
-                                        <option value="{{$des['depart_id']}}"
-                                                @if($info['department_id'] == $des['depart_id'] || $department_id == $des['depart_id']) selected @endif>{{$des['name']}}</option>
+                            <span style="font-size: 16px"><span class="red_icon">*</span>所属随访组：</span>
+                            <input type="hidden" class="followup_group_id" name="followup_group_id" value="@if(!empty($info)){{ $info['followup_group_id'] }}@endif">
+                            <input type="text" class="form-control followup_group_name" name="followup_group_name" value="@if(!empty($info)){{ $info['group']['name'] }}@endif" data-rule="required" autocomplete="off" disabled>
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <span style="font-size: 16px"></span>
+                            <a class="btn choose-group"  data-url="{{ route('group.chooseGroup')}}"><i class="fa fa-edit"></i> 选择随访组</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <span style="font-size: 16px">患者分组：</span>
+                            <select name="patient_group_id[]" id="patient_group_id" class="form-control" multiple="multiple">
+                                @if($info['patient_group_id'])
+                                    @foreach($patientgroup as $key => $val)
+                                        <option value="{{$val['id']}}"
+                                                @if(in_array($val['id'],explode(',',$info['patient_group_id']))) selected @endif>{{$val['name']}}</option>
                                     @endforeach
                                 @endif
                             </select>
@@ -65,33 +93,8 @@
                                    data-rule="required">
                         </div>
                     </div>
-                    <div class="col-md-10">
-                        <div class="form-group">
-                            <span style="font-size: 16px"><span class="red_icon">*</span>所属随访组：</span>
-                            <select name="followup_group_id[]" id="followup_group_id_with_patient" class="form-control"
-                                    data-rule="required" multiple="multiple">
-                                @foreach($groups as $key => $val)
-                                    <option value="{{$val['id']}}"
-                                            @if($info['followup_group_id'] && in_array($val['id'],explode(',',$info['followup_group_id']))) selected @endif>{{$val['name']}}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-10">
-                        <div class="form-group">
-                            <span style="font-size: 16px">患者分组：</span>
-                            <select name="patient_group_id[]" id="patient_group_id" class="form-control"
-                                    data-rule="required" multiple="multiple">
-                                @if($info['patient_group_id'])
-                                    @foreach($patientgroup as $key => $val)
-                                        <option value="{{$val['id']}}"
-                                                @if(in_array($val['id'],explode(',',$info['patient_group_id']))) selected @endif>{{$val['name']}}</option>
-                                    @endforeach
-                                @endif
-                            </select>
-                        </div>
-                    </div>
                 </div>
+
                 <div class="form-title">
                     <span style="font-size: 20px">随访计划</span>
                     <a class="btn add_template" data-type="1" style="float:right;margin-right: 20px;"><i class="fa fa-plus"></i> 新 增</a>
@@ -160,6 +163,31 @@
     </div>
     <script src="{{ URL::asset('/followup/js/hospitaldepartment.js')}}"></script>
     <script>
+
+
+        function getPatientGroup(group_id){
+            $.ajax({
+                type: "get",
+                url: "/followup/ajax/getPatientGroup",
+                data: {
+                    followup_group_id: group_id,
+                },
+                dataType: "json",
+                async: false,
+                contentType: "application/json",
+                success: function (data) {
+                    $("#patient_group_id").empty();
+                    $("#patient_group_id").select2({
+                        data: data,
+                        placeholder: '请选择患者分组',//默认文字提示
+                        language: "zh-CN",//汉化
+                        allowClear: true//允许清空
+                    })
+                },
+                error: function (data) {
+                }
+            });
+        }
 
         $(".box").on("click", ".del_followup", function () {
             var followup_ids = $('#followup_ids').val();

@@ -94,7 +94,7 @@
                         <label>状态：<span class="c3">{{\App\Http\Models\Plan::$statusMap[$info['status']]}}</span></label>
                     </li>
                     <li class="col-md-6">
-                        <label>所属随访组：<span class="c3">{{$current_group->name}}</span></label>
+                        <label>所属随访组：<span class="c3">{{$info['group']['name']}}</span></label>
                     </li>
                     <li class="col-md-6">
                         <label>患者分组：<span class="c3">{{$info['patient_group']}}</span></label>

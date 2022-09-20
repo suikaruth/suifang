@@ -118,13 +118,16 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get" action="{{url('/followup/plan/index')}}" style="display:inline;">
-                    @include('backend.search_common.hospital')
+                    @include('backend.search_common.hospitalbygroup')
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
+                            @if($get['patient_group_id'])
                                 @foreach($patientgroup as $patient_group_id=>$pg)
-                                    <option value="{{$patient_group_id}}" @if($get['patient_group_id'] == $patient_group_id) selected @endif>{{$pg}}</option>
+                                    <option value="{{$patient_group_id}}"
+                                            @if($get['patient_group_id'] == $patient_group_id) selected @endif>{{$pg}}</option>
                                 @endforeach
+                            @endif
                         </select>
                     </div>
                     <div class="input-group">
@@ -196,6 +199,12 @@
                                 <label>状态：<span style="color: #303133">@if($info){{\App\Http\Models\Plan::$statusMap[$info['status']]}}@endif</span></label>
                             </li>
                             <li class="col-md-6">
+                                <label>所属随访组医院：<span style="color: #303133">{{$info['hospital_name']}}</span></label>
+                            </li>
+                            <li class="col-md-6">
+                                <label>所属随访组科室：<span style="color: #303133">{{$info['department_name']}}</span></label>
+                            </li>
+                            <li class="col-md-6">
                                 <label>所属随访组：<span style="color: #303133">@if($info){{$info['group']['name']}}@endif</span></label>
                             </li>
                             <li class="col-md-6">
@@ -209,12 +218,7 @@
                                     </span>
                                 </label>
                             </li>
-                            <li class="col-md-6">
-                                <label>所属医院：<span style="color: #303133">{{$info['hospital']['hospital_name']}}</span></label>
-                            </li>
-                            <li class="col-md-6">
-                                <label>所属科室：<span style="color: #303133">{{$info['department']['name']}}</span></label>
-                            </li>
+
                         </ul>
                     </div>
                     <div class="form-title">

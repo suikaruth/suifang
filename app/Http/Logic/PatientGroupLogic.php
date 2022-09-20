@@ -3,6 +3,7 @@
 namespace App\Http\Logic;
 
 use App\Http\Models\PatientGroup;
+use App\Http\Models\Department;
 
 class PatientGroupLogic extends BaseLogic
 {
@@ -19,30 +20,42 @@ class PatientGroupLogic extends BaseLogic
     {
         $name = $request->input('name');
         $username = $request->input('username');
-        $hospital_id = $request->input('hospital_id');
-        $department_id = $request->input('department_id');
-        $group_id = $request->input('group_id');
 
-        $list = $this->model->with(['followupgroup', 'patients','hospital','department'])
+        //查询医院、科室下的随访组数据
+        $hospital_id = $request->input('hospital_id')??'';
+        $department_id = $request->input('department_id')??'';
+
+        if($hospital_id){
+            $groups = getGroupsByHospital($hospital_id);
+            $group_id = $groups->pluck('followup_group_id')->unique()->all();
+        }
+
+        if($department_id){
+            $groups = getGroupsByDepartment($department_id);
+            $group_id = $groups->pluck('id')->unique()->all();
+        }
+
+        if($request->input('group_id')??''){
+            $group_id = [$request->input('group_id')];
+        }
+
+        $list = $this->model->with(['followupgroup.departments.hospital', 'patients'])
             ->when($username, function ($query) use ($username) {
                 $query->whereHas('patients', function ($query) use ($username) {
                     $query->where('name', 'like', '%' . $username . '%');
                 });
             })
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('hospital_id', $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->where('department_id', $department_id);
-            })
+//            ->when($hospital_id, function ($query) use ($hospital_id) {
+//                return $query->where('hospital_id', $hospital_id);
+//            })
+//            ->when($department_id, function ($query) use ($department_id) {
+//                return $query->where('department_id', $department_id);
+//            })
             ->when($group_id, function ($query) use ($group_id) {
-                return $query->where('followup_group_id', $group_id);
+                return $query->whereIn('followup_group_id', $group_id);
             })
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
-            })
-            ->when($followup_group_id, function ($query) use ($followup_group_id) {
-                return $query->where('followup_group_id', $followup_group_id);
             })
             ->where('is_del', 0)
             ->orderBy('id', 'desc')

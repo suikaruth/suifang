@@ -22,11 +22,17 @@
 @section('content')
     <div class="box">
         <div class="box-body">
-            <div class="col-sm-12 col-xs-12 choose-group-box">
-                @foreach($select_group_admin as $group)
-                    <button class="choose-group" data-group-id="{{$group['id']}}">{{$group['name']}}</button>
-                @endforeach
-            </div>
+            @include('backend.search_common.hospitalbygroup')
         </div>
     </div>
+    <script>
+        // 父窗口回调
+        function getGroup() {
+            var group = [];
+            group.id =  $("#followup_group_id_without").val();
+            group.name =   $("#followup_group_id_without").find("option:selected").text();
+
+            return group;
+        }
+    </script>
 @endsection

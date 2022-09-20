@@ -21,28 +21,45 @@ class PlanLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$followup_group_id = '',$status = '')
+    public function getList($request,$status = '')
     {
-        $name = $request->input('name');
-        $patient_group_id = $request->input('patient_group_id');
+
 //        $status = $request->input('status')??0;
 
-        $hospital_id = $request->input('hospital_id');
-        $department_id = $request->input('department_id');
+        //查询医院、科室下的随访组数据
+        $hospital_id = $request->input('hospital_id')??'';
+        $department_id = $request->input('department_id')??'';
+
+        if($hospital_id){
+            $groups = getGroupsByHospital($hospital_id);
+            $group_id = $groups->pluck('followup_group_id')->unique()->all();
+        }
+
+        if($department_id){
+            $groups = getGroupsByDepartment($department_id);
+            $group_id = $groups->pluck('id')->unique()->all();
+        }
+
+        if($request->input('group_id')??''){
+            $group_id = [$request->input('group_id')];
+        }
+
+        $name = $request->input('name');
+        $patient_group_id = $request->input('patient_group_id');
 
 
         $list = $this->model
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query->where('hospital_id', $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->where('department_id', $department_id);
-            })
+//            ->when($hospital_id, function ($query) use ($hospital_id) {
+//                return $query->where('hospital_id', $hospital_id);
+//            })
+//            ->when($department_id, function ($query) use ($department_id) {
+//                return $query->where('department_id', $department_id);
+//            })
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
             })
-            ->when($followup_group_id, function ($query) use ($followup_group_id) {
-                return $query->where('followup_group_id', $followup_group_id);
+            ->when($group_id, function ($query) use ($group_id) {
+                return $query->whereIn('followup_group_id', $group_id);
             })
             ->when($patient_group_id, function ($query) use ($patient_group_id) {
                 return $query->whereRaw("find_in_set($patient_group_id,patient_group_id)");
@@ -61,7 +78,7 @@ class PlanLogic extends BaseLogic
     public function getInfo($id)
     {
         return $this->model
-            ->with(['plan_task','department','hospital'])
+            ->with(['plan_task','group.departments.hospital'])
             ->where('is_del',0)
             ->where('id',$id)
             ->first();

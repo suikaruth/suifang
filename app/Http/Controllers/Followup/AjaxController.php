@@ -218,6 +218,7 @@ class AjaxController extends Controller
     public function getPatientGroup(Request $request)
     {
         $followup_group_id = $request->input('followup_group_id');
+        $followup_group_id = is_array($followup_group_id) ? $followup_group_id : [$followup_group_id];
 
         $data = [];
         $groupsModel = new PatientGroup();

@@ -27,7 +27,8 @@ class DictController extends BackendController
         $list = $this->logic->getList($request, $this->hospital_id, $this->department_id);
 
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
-        return admin_view('dict.index',compact('list'));
+        $dn = true;
+        return admin_view('dict.index',compact('list','dn'));
     }
 
     /**

@@ -28,6 +28,13 @@ class PatientGroupController extends BackendController
         $customer = '当随访组下患者较多时，您可先对患者分组，再分派计划';
         $list = $this->logic->getList($request);
 
+        foreach ($list as &$v){
+            $hospitals = $v->followupgroup->departments->pluck('hospital')->pluck('hospital_name')->unique()->toArray();
+            $v['hospital_name'] = implode(',',$hospitals);
+            $v['department_name'] = implode(',',$v->followupgroup->departments->pluck('name')->toArray());
+        }
+        unset($v);
+
         return admin_view('patientgroup.index', compact('list', 'customer'));
     }
 

@@ -34,7 +34,7 @@ class PlanController extends BackendController
 
     public function index(Request $request)
     {
-        $original_list = $list = $this->logic->getList($request,$this->followup_group_id);
+        $original_list = $list = $this->logic->getList($request);
 
         $allCount = count($original_list);
         $StartCount = $original_list->where('status', 0)->count();
@@ -67,6 +67,11 @@ class PlanController extends BackendController
                     }
                 }
             }
+
+            //获取随访组对应的医院、科室数据
+            $hospitals = $info->group->departments->pluck('hospital')->pluck('hospital_name')->unique()->toArray();
+            $info['hospital_name'] = implode(',',$hospitals);
+            $info['department_name'] = implode(',',$info->group->departments->pluck('name')->toArray());
         }
 
         //modify by xjl 去除医院关联关系 @20211012

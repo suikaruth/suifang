@@ -173,7 +173,7 @@ class FollowupController extends BackendController
 
         $question_ids = $request->input('question_ids');
 
-        $list = $this->questionLogic->getLists($request);
+        $list = $this->questionLogic->getLists($request,$this->hospital_id);
 
         $original_disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $this->department_id);
 

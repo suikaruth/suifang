@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Models\Hospital;
+use App\Http\Models\Department;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Carbon\Carbon;
 
@@ -476,3 +478,50 @@ if (!function_exists('isExceptRole')) {
         return str_contains(implode(',',$roles),['超级管理员']);
     }
 }
+
+
+/**
+ * 获取医院下的随访组数据
+ * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+ */
+if (!function_exists('getGroupsByHospital')) {
+    function getGroupsByHospital($hospital_id = '')
+    {
+        $original_data = Hospital::query()
+            ->with('groups')
+            ->when($hospital_id, function ($query) use ($hospital_id) {
+                $hospital_id = is_array($hospital_id) ? $hospital_id : [$hospital_id];
+                return $query->whereIn('id', $hospital_id);
+            })
+            ->where('is_del', 0)
+            ->get();
+
+        return $original_data->pluck('groups')->collapse();
+
+    }
+
+}
+
+/**
+ * 获取科室下的随访组数据
+ * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+ */
+if (!function_exists('getGroupsByDepartment')) {
+    function getGroupsByDepartment($department_id = '')
+    {
+        $original_data = Department::query()
+            ->with('groups')
+            ->when($department_id, function ($query) use ($department_id) {
+                $department_id = is_array($department_id) ? $department_id : [$department_id];
+                return $query->whereIn('depart_id', $department_id);
+            })
+            ->where('is_del', 0)
+            ->get();
+
+        return $original_data->pluck('groups')->collapse();
+
+    }
+}
+
+
+

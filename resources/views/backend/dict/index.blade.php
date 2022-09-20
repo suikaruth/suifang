@@ -42,7 +42,7 @@
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                     <th>所属医院</th>
-                    <th>科室</th>
+{{--                    <th>科室</th>--}}
                     <th>项目类型</th>
                     <th>项目名称</th>
                     <th>排序</th>
@@ -55,7 +55,7 @@
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}"/></td>
                             <td>{{ $item->hospital->hospital_name }}</td>
-                            <td>{{ $item->department->name }}</td>
+{{--                            <td>{{ $item->department->name }}</td>--}}
                             <td>{{ \App\Http\Models\Dict::$typeMap[$item->dict_type] }}</td>
                             <td style="display:block;width:95%;border-bottom:0;border-right:0;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $item->dict_name }}</td>
                             <td>{{ $item->sort }}</td>

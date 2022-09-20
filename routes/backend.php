@@ -60,7 +60,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/followupgroup/batchDelete',['uses' => 'FollowupGroupController@batchDelete']);
     Route::any('/followupgroup/changeFollowupGroup',['uses' => 'FollowupGroupController@getChangeFollowupGroup']);
     Route::any('/followupgroup/checkName',['uses' => 'FollowupGroupController@checkName','as'=>'group.checkName']);
-    Route::any('/followupgroup/chooseGroup',['uses' => 'FollowupGroupController@chooseGroup']);
+    Route::any('/followupgroup/chooseGroup',['uses' => 'FollowupGroupController@chooseGroup','as'=>'group.chooseGroup']);
 
 
     Route::any('/ajax/upload',['uses' => 'AjaxController@upload']);

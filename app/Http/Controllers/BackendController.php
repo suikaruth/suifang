@@ -79,6 +79,7 @@ class BackendController extends Controller
                     $this->init_hospital_ids = $original_admin->hospitals->pluck('id')->unique()->all();
 
                     $original_groups = $original_admin->hospitals->pluck('groups')->collapse();
+
                     $this->group_ids = $original_groups->pluck('followup_group_id')->unique()->all();
 
                     $select_group_admin = $this->getGroups();
@@ -403,4 +404,5 @@ class BackendController extends Controller
     {
         return FollowupGroup::query()->where('is_del', 0)->get();
     }
+
 }

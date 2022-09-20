@@ -6,7 +6,7 @@
         @endforeach
     </select>
 </div>
-<div class="input-group">
+<div class="input-group"  @if($dn) style="display: none!important;" @endif>
     <select name="department_id" id="department_id" class="form-control">
         <option value="">请选择科室</option>
         @if($get['hospital_id'] || $get['department_id'])

@@ -132,37 +132,6 @@ $(function () {
     });
 
 
-    if ($("#followup_group_id_with_patient").length > 0) {
-        $("#followup_group_id_with_patient").select2({
-            placeholder: "请选择随访组"
-        });
-    }
-
-    $("#followup_group_id_with_patient").change(function () {
-        $.ajax({
-            type: "get",
-            url: "/followup/ajax/getPatientGroup",
-            data: {
-                followup_group_id: $("#followup_group_id_with_patient").val(),
-            },
-            dataType: "json",
-            async: false,
-            contentType: "application/json",
-            success: function (data) {
-                $("#patient_group_id").empty();
-                $("#patient_group_id").select2({
-                    data: data,
-                    placeholder: '请选择随访组',//默认文字提示
-                    language: "zh-CN",//汉化
-                    allowClear: true//允许清空
-                })
-            },
-            error: function (data) {
-            }
-        });
-    });
-
-
     if ($("#group_hospital_id").length > 0) {
         $("#group_hospital_id").select2();
     }
@@ -180,6 +149,7 @@ $(function () {
         if (!$("#group_hospital_id").val()) {
             $("#group_department_id").empty();
             $("#followup_group_id_without").empty();
+            $("#patient_group_id").empty();
             return;
         }
 
@@ -215,6 +185,15 @@ $(function () {
             language: "zh-CN",
             allowClear: true
         })
+
+        $("#patient_group_id").empty();
+        $("#patient_group_id").select2({
+            data: [],
+            placeholder: '请选择患者分组',
+            language: "zh-CN",
+            allowClear: true
+        })
+
     });
 
 
@@ -222,6 +201,7 @@ $(function () {
 
         if (!$("#group_department_id").val()) {
             $("#followup_group_id_without").empty();
+            $("#patient_group_id").empty();
             return;
         }
 
@@ -249,6 +229,14 @@ $(function () {
             language: "zh-CN",
             allowClear: true
         })
+
+        $("#patient_group_id").empty();
+        $("#patient_group_id").select2({
+            data: [],
+            placeholder: '请选择患者分组',
+            language: "zh-CN",
+            allowClear: true
+        })
     });
 
 
@@ -260,10 +248,11 @@ $(function () {
         var dataList = [];
         $.ajax({
             type: "get",
-            url: "/followup/ajax/getPatientGroupForFenpai",
+            // url: "/followup/ajax/getPatientGroupForFenpai",
+            url: "/followup/ajax/getPatientGroup",
             data: {
-                hospital_id: $("#group_hospital_id").val(),
-                department_id: $("#group_department_id").val(),
+                // hospital_id: $("#group_hospital_id").val(),
+                // department_id: $("#group_department_id").val(),
                 followup_group_id: $("#followup_group_id_without").val(),
             },
             dataType: "json",
@@ -284,5 +273,25 @@ $(function () {
         })
     });
 
+
+
+    $(document).on('click', '.choose-group', function() {
+        layer.open({
+            type: 2,
+            btn: ['确定'],
+            yes: function (index, layero) {
+                var group = $(layero).find("iframe")[0].contentWindow.getGroup();
+                layer.close(index);
+                $('.followup_group_id').val(group.id);
+                $('.followup_group_name').val(group.name);
+                parent.getPatientGroup(group.id);
+            },
+            title: '选择随访组',
+            area: ['55%', '65%'],
+            content: $(this).data('url'),
+            skin: 'layui-layer-demo',
+            maxmin: false
+        });
+    });
 
 });
