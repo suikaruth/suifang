@@ -24,7 +24,7 @@ class DictController extends BackendController
     public function index(Request $request)
     {
 
-        $list = $this->logic->getList($request, $this->hospital_id, $this->department_id);
+        $list = $this->logic->getList($request, $this->hospital_id);
 
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
         $dn = true;

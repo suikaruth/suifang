@@ -217,37 +217,37 @@
             $("#xuanjiao-value").val(xuanjiao_con);
         }
 
-        $("#hospital_id").change(function() {
-            var hospital_id = $("#hospital_id").val();
-            if (hospital_id=='' || hospital_id == undefined){
-                $("#disease_id").find("option").remove();
-                $('#disease_id').attr('disabled','disabled')
-            }else {
-                $('#disease_id').removeAttr('disabled');
-                $.ajax({
-                    type:"get",
-                    url:"/followup/ajax/getDepartmentNotGroup",
-                    data:{
-                        hospital_id: hospital_id
-                    },
-                    dataType:"json",
-                    async:false,
-                    contentType:"application/json",
-                    success:function(data){
-                        $("#department_id").empty();
-                        $("#disease_id").empty();
-                        $("#department_id").select2({
-                            data: data,
-                            placeholder:'请选择科室',//默认文字提示
-                            language: "zh-CN",//汉化
-                            allowClear: true//允许清空
-                        })
-                    },
-                    error:function(data){
-                    }
-                });
-            }
-        });
+        // $("#hospital_id").change(function() {
+        //     var hospital_id = $("#hospital_id").val();
+        //     if (hospital_id=='' || hospital_id == undefined){
+        //         $("#disease_id").find("option").remove();
+        //         $('#disease_id').attr('disabled','disabled')
+        //     }else {
+        //         $('#disease_id').removeAttr('disabled');
+        //         $.ajax({
+        //             type:"get",
+        //             url:"/followup/ajax/getDepartmentNotGroup",
+        //             data:{
+        //                 hospital_id: hospital_id
+        //             },
+        //             dataType:"json",
+        //             async:false,
+        //             contentType:"application/json",
+        //             success:function(data){
+        //                 $("#department_id").empty();
+        //                 $("#disease_id").empty();
+        //                 $("#department_id").select2({
+        //                     data: data,
+        //                     placeholder:'请选择科室',//默认文字提示
+        //                     language: "zh-CN",//汉化
+        //                     allowClear: true//允许清空
+        //                 })
+        //             },
+        //             error:function(data){
+        //             }
+        //         });
+        //     }
+        // });
 
         $("#department_id").change(function() {
             $("#disease_id").empty();
