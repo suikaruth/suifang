@@ -49,7 +49,7 @@
                 <div class="form-group clearfix">
                     <label class="col-sm-2"></label>
                     <div class="col-sm-2">
-                        <a class="btn choose-group"  data-url="{{ route('group.chooseGroup')}}"><i class="fa fa-edit"></i> 选择随访组</a>
+                        <a href="javascript:void(0);" class="btn check-group"  data-url="{{ route('group.chooseGroup')}}"><i class="fa fa-edit"></i> 选择随访组</a>
                     </div>
                 </div>
 {{--                <div class="form-group clearfix">--}}

@@ -245,11 +245,6 @@ class FollowupGroupController extends BackendController
      */
     public function chooseGroup(Request $request)
     {
-        if ($this->isPost()) {
-
-
-            return $this->ajaxReturn($msg);
-        }
 
         return admin_view('followupgroup.choose_group');
 

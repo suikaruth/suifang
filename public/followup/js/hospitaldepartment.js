@@ -275,7 +275,7 @@ $(function () {
 
 
 
-    $(document).on('click', '.choose-group', function() {
+    $(document).on('click', '.check-group', function() {
         layer.open({
             type: 2,
             btn: ['确定'],
@@ -290,7 +290,9 @@ $(function () {
             area: ['55%', '65%'],
             content: $(this).data('url'),
             skin: 'layui-layer-demo',
-            maxmin: false
+            maxmin: false,
+            shade: 0.1,
+            shadeClose:true,
         });
     });
 

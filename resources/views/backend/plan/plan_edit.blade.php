@@ -69,7 +69,7 @@
                     <div class="col-md-10">
                         <div class="form-group">
                             <span style="font-size: 16px"></span>
-                            <a class="btn choose-group"  data-url="{{ route('group.chooseGroup')}}"><i class="fa fa-edit"></i> 选择随访组</a>
+                            <a href="javascript:void(0);" class="btn check-group"  data-url="{{ route('group.chooseGroup')}}"><i class="fa fa-edit"></i> 选择随访组</a>
                         </div>
                     </div>
 
