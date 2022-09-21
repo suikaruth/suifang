@@ -52,7 +52,7 @@ class LoginController extends Controller
                 if (in_array(Role::TYPE_HOSPITAL, $admin_role)) {
 
                     //未绑定医院 不允许登录
-                    $hospital = $this->guard()->user()->hospital;
+                    $hospital = $this->guard()->user()->hospitals->count();
 
                     if (!$hospital) {
                         $msg['code'] = 100;

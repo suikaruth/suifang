@@ -181,14 +181,17 @@ class PatientPlanController extends BackendController
         }
 
         //获取不在随访计划下的患者数据
-        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patientPlanPatientId,$this->hospital_id)->toArray();
+        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patientPlanPatientId,[],[$plan->followup_group_id])->toArray();
         sort($noPlanPatientList);
 
         $patientPlanPatientIdDisabled = implode(',', $patientPlanPatientIdDisabled);
         $patientPlanPatientIdEnabled = implode(',', $patientPlanPatientIdEnabled);
 
+        //获取计划所在随访组下的患者分组
+        $patientgroups = $plan->group->patientGroup;
+
         return admin_view('patient_plan.fenpai',
-            compact('plan','patientPlanList','noPlanPatientList',
+            compact('plan','patientgroups','patientPlanList','noPlanPatientList',
                 'patientPlanPatientIdDisabled','patientPlanPatientIdEnabled'));
     }
 
@@ -207,15 +210,15 @@ class PatientPlanController extends BackendController
         if($request->input('patient_group_id')??''){
             $patient_group_id = [$_REQUEST['patient_group_id']];
         }
-        if($request->input('department_id')??''){
-            $department_id = [$_REQUEST['department_id']];
-        }
+//        if($request->input('department_id')??''){
+//            $department_id = [$_REQUEST['department_id']];
+//        }
 
         if($request->input('followup_group_id')??''){
             $followup_group_id = [$_REQUEST['followup_group_id']];
         }
 
-        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_ids,$this->hospital_id,$department_id,$patient_group_id,$followup_group_id)->toArray();
+        $noPlanPatientList = $this->patientLogic->getNoPlanPatient($patient_ids,$patient_group_id,$followup_group_id)->toArray();
         sort($noPlanPatientList);
 
         return $this->ajaxReturn($noPlanPatientList);

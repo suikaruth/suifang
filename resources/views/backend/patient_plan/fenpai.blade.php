@@ -43,14 +43,17 @@
         <div class="box-body">
             <div class="row">
                 <div class="col-xs-12 form-group">
-                    @include('backend.search_common.hospitalbygroup')
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="followup_group_name" value="{{$plan['group']['name']}}" disabled>
+                        <input type="hidden" class="followup_group_id" name="followup_group_id" value="{{$plan['followup_group_id']}}">
+                    </div>
                     <div class="input-group">
                         <select name="patient_group_id" id="patient_group_id" class="form-control">
                             <option value="">请选择患者分组</option>
-{{--                            @foreach($patientgroups as $patientgroup)--}}
-{{--                                <option value="{{$patientgroup['id']}}"--}}
-{{--                                        @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>--}}
-{{--                            @endforeach--}}
+                            @foreach($patientgroups as $patientgroup)
+                                <option value="{{$patientgroup['id']}}"
+                                        @if($get['patient_group_id'] == $patientgroup['id']) selected @endif>{{$patientgroup['name']}}</option>
+                            @endforeach
                         </select>
                     </div>
                     <a class="btn search" href="javascript:void(0)"><i class="fa fa-search"></i> 搜索</a>
@@ -90,9 +93,9 @@
                 var patient_group_id = $("#patient_group_id").val();
                 var patient_id_enabled = $("#patient_id_enabled").val();
                 var patient_id_disabled = $("#patient_id_disabled").val();
-                var hospital_id = $("#group_hospital_id").val();
-                var department_id = $("#group_department_id").val();
-                var followup_group_id = $("#followup_group_id_without").val();
+                // var hospital_id = $("#group_hospital_id").val();
+                // var department_id = $("#group_department_id").val();
+                var followup_group_id = $(".followup_group_id").val();
                 var patient_ids = patient_id_disabled + ',' + patient_id_enabled;
 
                 $.ajax({
@@ -100,8 +103,8 @@
                     type: "post",
                     data: {
                         patient_ids: patient_ids,
-                        hospital_id:hospital_id,
-                        department_id:department_id,
+                        // hospital_id:hospital_id,
+                        // department_id:department_id,
                         followup_group_id:followup_group_id,
                         patient_group_id:patient_group_id
                     },
