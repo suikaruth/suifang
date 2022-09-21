@@ -25,17 +25,21 @@ class PatientGroupLogic extends BaseLogic
         $hospital_id = $request->input('hospital_id')??'';
         $department_id = $request->input('department_id')??'';
 
+        $all = true;
         if($hospital_id){
+            $all = false;
             $groups = getGroupsByHospital($hospital_id);
             $group_id = $groups->pluck('followup_group_id')->unique()->all();
         }
 
         if($department_id){
+            $all = false;
             $groups = getGroupsByDepartment($department_id);
             $group_id = $groups->pluck('id')->unique()->all();
         }
 
         if($request->input('group_id')??''){
+            $all = false;
             $group_id = [$request->input('group_id')];
         }
 
@@ -51,7 +55,7 @@ class PatientGroupLogic extends BaseLogic
 //            ->when($department_id, function ($query) use ($department_id) {
 //                return $query->where('department_id', $department_id);
 //            })
-            ->when($group_id, function ($query) use ($group_id) {
+            ->when(!$all, function ($query) use ($group_id) {
                 return $query->whereIn('followup_group_id', $group_id);
             })
             ->when($name, function ($query) use ($name) {
