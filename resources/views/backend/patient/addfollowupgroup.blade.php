@@ -30,8 +30,10 @@
                     <div class="col-sm-6 col-xs-12 members">
                         @if($groups)
                             @foreach($groups as $group)
-                                <span onclick="deletemember('{{$info['id']}}','{{$group['id']}}',true)"
-                                     >{{$group['name']}}<input type="hidden" name="group_ids[]" value="{{$group['id']}}" /></span>
+                                <span onclick="deletemember('{{$info['id']}}','{{$group['id']}}',true)">
+                                    {{$group['name']}}
+                                    <input type="hidden" name="group_ids[]" value="{{$group['id']}}" />
+                                </span>
                             @endforeach
                         @endif
                     </div>

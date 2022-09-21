@@ -18,6 +18,7 @@ use App\Http\Models\Patient;
 use App\Http\Models\PatientGroup;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\Question;
+use App\Http\Models\FollowupGroupDepartment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -188,12 +189,15 @@ class PatientController extends BackendController
     public function followupgrouplist(Request $request)
     {
         $patient_id = $request->input('patient_id');
-        //读取该患者所在医院的随访组
+
         $patientModel = new Patient();
         $info = $patientModel->getInfo($patient_id);
 
+        //读取该患者所在科室的随访组
+        $group_ids = FollowupGroupDepartment::query()->where('depart_id',$info['department_id'])->pluck('followup_group_id')->toArray();
+
         $logic = new FollowupGroupLogic();
-        $list = $logic->getList($request,$this->is_except_role,$this->group_ids);
+        $list = $logic->getList($request,$this->is_except_role,$group_ids);
         if (count($list) > 0) {
             foreach ($list as &$item) {
                 //判断是否已增加
