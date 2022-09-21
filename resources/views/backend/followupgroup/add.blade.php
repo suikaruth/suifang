@@ -34,7 +34,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label><span class="red_icon">*</span>绑定数据</label>
+                    <label><span class="red_icon">*</span>管理科室</label>
                     <div class="col-sm-4">
                         <select name="hospital_id" id="hospital_id" class="form-control">
                             <option value="">请选择医院</option>
@@ -168,14 +168,9 @@
          * @returns {boolean}
          */
         function afterSubmit() {
-
             var flag = true;
-
-            var hospital_name = $("#hospital_id").find("option:selected").text();
-            var depart_id = $("#department_id").val();
-            var depart_name = $("#department_id").find("option:selected").text();
-
-            if(!hospital_name || !depart_id || !depart_name){
+            var depart_ids = $("input[name='depart_ids[]']").val();
+            if(!depart_ids ){
                 layer.msg('请选择医院和科室数据');
                 flag = false;
                 return;
