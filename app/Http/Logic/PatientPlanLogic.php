@@ -32,7 +32,7 @@ class PatientPlanLogic extends Base
         $where['zpd_patient.is_del'] = 0;
         return $this->model
             ->join('zpd_patient', 'zpd_patient_plan.patient_id', '=', 'zpd_patient.patientid')
-            ->with(['patient.diagnosis','patient.patientgroup'])
+            ->with(['patient.diagnosis','patient.patientgroup','patient.hospital','patient.department'])
             ->where($where)
             ->orWhere($orWhere)
             ->groupBy($groupBy)

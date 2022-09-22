@@ -22,12 +22,12 @@ class DictLogic extends BaseLogic
         $name = $request->input('name');
 
         $list = $this->model
-            ->when($hospital_id, function ($query) use ($hospital_id) {
-                return $query ->whereIn('hospital_id',  $hospital_id);
-            })
-            ->when($department_id, function ($query) use ($department_id) {
-                return $query->whereIn('depart_id', $department_id);
-            })
+//            ->when($hospital_id, function ($query) use ($hospital_id) {
+//                return $query ->whereIn('hospital_id',  $hospital_id);
+//            })
+//            ->when($department_id, function ($query) use ($department_id) {
+//                return $query->whereIn('depart_id', $department_id);
+//            })
             ->when($dict_type, function ($query) use ($dict_type) {
                 return $query ->whereIn('dict_type',  $dict_type);
             })

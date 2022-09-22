@@ -24,7 +24,7 @@ class DictController extends BackendController
     public function index(Request $request)
     {
 
-        $list = $this->logic->getList($request, $this->hospital_id);
+        $list = $this->logic->getList($request);
 
         $this->assign('mp_dict_type',$this->model->mp_dict_type);
         $dn = true;
@@ -43,9 +43,9 @@ class DictController extends BackendController
 
             $dictModel = new Dict();
             if($id > 0){
-                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id'],['id','<>',$id]]);
+                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],['id','<>',$id]]);
             }else{
-                $count = $dictModel->getCount(['dict_id'=>$post['dict_id'],'hospital_id'=>$post['hospital_id']]);
+                $count = $dictModel->getCount(['dict_id'=>$post['dict_id']]);
             }
             if( $count > 0){
                 return $this->ajaxReturn(['code'=>100,'msg'=>'项目代码已存在']);

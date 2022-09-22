@@ -78,6 +78,12 @@ class PatientPlanController extends BackendController
                 ->pluck('name')->toArray();
 
             $info['patient_group'] = implode(',', $patent_group_list);
+
+            //获取随访组对应的医院、科室数据
+            $hospitals = $info->group->departments->pluck('hospital')->pluck('hospital_name')->unique()->toArray();
+            $info['hospital_name'] = implode(',',$hospitals);
+            $info['department_name'] = implode(',',$info->group->departments->pluck('name')->toArray());
+
         }
 
         $patientPlanList = $this->logic->getList(['zpd_patient_plan.plan_id' => $plan_id], 'patient_id');

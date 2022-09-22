@@ -3,19 +3,19 @@
     <div class="box">
         <form action="{{ url('/followup/'.$CONTROLLER_NAME.'/add')}}" method="post" class="form_single">
             <div class="box-body">
-                <div class="form-group clearfix">
-                    <label class="col-sm-2"><span class="red_icon">*</span>所属医院</label>
-                    <div class="col-sm-6">
-                        <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required"
-                                data-msg="请选择医院" data-ok="ok" data-target="#hospital_error">
-                            <option value="">请选择医院</option>
-                            @foreach($hospitals as $hospital)
-                                <option value="{{$hospital['id']}}">{{$hospital['hospital_name']}}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div id="hospital_error"></div>
-                </div>
+{{--                <div class="form-group clearfix">--}}
+{{--                    <label class="col-sm-2"><span class="red_icon">*</span>所属医院</label>--}}
+{{--                    <div class="col-sm-6">--}}
+{{--                        <select name="hospital_id" id="hospital_id" class="form-control" data-rule="required"--}}
+{{--                                data-msg="请选择医院" data-ok="ok" data-target="#hospital_error">--}}
+{{--                            <option value="">请选择医院</option>--}}
+{{--                            @foreach($hospitals as $hospital)--}}
+{{--                                <option value="{{$hospital['id']}}">{{$hospital['hospital_name']}}</option>--}}
+{{--                            @endforeach--}}
+{{--                        </select>--}}
+{{--                    </div>--}}
+{{--                    <div id="hospital_error"></div>--}}
+{{--                </div>--}}
 {{--                <div class="form-group clearfix">--}}
 {{--                    <label class="col-sm-2">所属科室</label>--}}
 {{--                    <div class="col-sm-6">--}}

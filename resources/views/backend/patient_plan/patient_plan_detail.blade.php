@@ -104,10 +104,12 @@
             <div class="form-title">
                 <span>已分派患者<span style="font-size: 14px;">(只展示计划未停用患者)</span></span>
             </div>
-            <div class="col-md-12 form-group" style="padding: 0px;display: table;width: 100%;">
-                <table class="table table-bordered table-hover">
+            <div class="col-md-12 form-group" style="padding: 0;width: 100%;overflow: auto">
+                <table class="table table-bordered table-hover text-nowrap">
                     <thead>
                     <tr>
+                        <th>所属医院</th>
+                        <th>所属科室</th>
                         <th>患者分组</th>
                         <th>姓名</th>
                         <th>住院号</th>
@@ -123,6 +125,8 @@
                         <tbody>
                         @foreach($patientPlanList as $vo)
                             <tr>
+                                <th>{{$vo['patient']['hospital']['hospital_name']}}</th>
+                                <th>{{$vo['patient']['department']['name']}}</th>
                                 <th>{{$vo['patient_group_name']}}</th>
                                 <th>{{$vo['patient']['name']}}</th>
                                 <th>{{$vo['diagnosis']['zhuyuan_num']}}</th>
