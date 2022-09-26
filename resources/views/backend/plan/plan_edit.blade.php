@@ -229,7 +229,7 @@
                     title: '新增表单',
                     shadeClose: false,
                     shade: 0.3,
-                    area: ['60%', '60%'],
+                    area: ['60%', '70%'],
                     btn: ['确定', '关闭'],
                     content: '/followup/plan/add_template?type=1&ids=' + followup_ids,
                     yes: function (index, layero) {

@@ -28,6 +28,8 @@ class BackendController extends Controller
     protected $admin_role;
     protected $is_admin;
     protected $is_except_role;
+    protected $is_hospital;
+    protected $is_group;
     protected $hospital_id;
     protected $department_id;
     protected $group_ids;
@@ -71,7 +73,8 @@ class BackendController extends Controller
 
             }else{
 
-                if (in_array(Role::TYPE_HOSPITAL, $this->admin_role)) {
+                $this->is_hospital = in_array(Role::TYPE_HOSPITAL, $this->admin_role);
+                if ($this->is_hospital) {
 
                     //用户绑定的医院数据、科室数据、随访组数据
                     $original_admin =  Admin::query()->with('hospitals.groups')->find($this->admin_id);
@@ -86,7 +89,8 @@ class BackendController extends Controller
 
                 }
 
-                if (in_array(Role::TYPE_GROUP, $this->admin_role)) {
+                $this->is_group = in_array(Role::TYPE_GROUP, $this->admin_role);
+                if ($this->is_group) {
 
                     //用户绑定的随访组
                     $this->group_ids = $this->admin_user->group->pluck('id')->toArray();

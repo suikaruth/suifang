@@ -26,7 +26,7 @@ class PatientGroupController extends BackendController
     public function index(Request $request)
     {
         $customer = '当随访组下患者较多时，您可先对患者分组，再分派计划';
-        $list = $this->logic->getList($request);
+        $list = $this->logic->getList($request,$this->hospital_id);
 
         foreach ($list as &$v){
             $hospitals = $v->followupgroup->departments->pluck('hospital')->pluck('hospital_name')->unique()->toArray();

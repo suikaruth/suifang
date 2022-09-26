@@ -34,7 +34,7 @@ class PlanController extends BackendController
 
     public function index(Request $request)
     {
-        $original_list = $list = $this->logic->getList($request);
+        $original_list = $list = $this->logic->getList($request,$this->hospital_id);
 
         $allCount = count($original_list);
         $StartCount = $original_list->where('status', 0)->count();
@@ -75,7 +75,7 @@ class PlanController extends BackendController
         }
 
         //modify by xjl 去除医院关联关系 @20211012
-        $day_type_list = $this->dictLogic->getListByType('', 2);
+        $day_type_list = $this->dictLogic->getListByType(2);
         $day_type_list = array_column(json_decode(json_encode($day_type_list), true), NULL, 'dict_id');
 
         $patientgroup = [];
@@ -184,11 +184,11 @@ class PlanController extends BackendController
         if (!empty($info)) {
             $this->getfollowupgroup($info['hospital_id'], $info['department_id']);
             $this->getpatientgroup($info['hospital_id'], $info['department_id']);
-            $day_type_list = $this->dictLogic->getListByType($info['hospital_id'], 2);
+            $day_type_list = $this->dictLogic->getListByType(2);
         } else {
             $this->getfollowupgroup($this->hospital_id, $this->department_id);
             $this->getpatientgroup($this->hospital_id, $this->department_id);
-            $day_type_list = $this->dictLogic->getListByType($info['hospital_id'], 2);
+            $day_type_list = $this->dictLogic->getListByType(2);
         }
 
         $day_type_list = array_column(json_decode(json_encode($day_type_list), true), NULL, 'dict_id');
@@ -220,11 +220,11 @@ class PlanController extends BackendController
 
         $list = [];
         if ($type == 1) {
-            $list = $this->followupLogic->getNoSelected($where, $whereIn);
+            $list = $this->followupLogic->getNoSelected($where, $whereIn,$this->hospital_id);
         } elseif ($type == 2) {
-            $list = $this->missionLogic->getNoSelected($where, $whereIn);
+            $list = $this->missionLogic->getNoSelected($where, $whereIn,$this->hospital_id);
         }
-        $day_type_list = $this->dictLogic->getListByType($this->hospital_id, 2);
+        $day_type_list = $this->dictLogic->getListByType(2);
 
         $this->assign('day_type_list', $day_type_list);
         $this->assign('type', $type);
@@ -257,7 +257,7 @@ class PlanController extends BackendController
             if ($info) {
                 $info['type'] = $this->model->mp_type[$info['type']];
             }
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1,$this->department_id);
+            $disease_list = $this->dictLogic->getListByType(1);
             $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
             $disease_id = explode(',', $info['disease_id']);
@@ -283,7 +283,7 @@ class PlanController extends BackendController
         } elseif ($type == 2) {
             $info = $this->missionLogic->getInfo($post['template_id']);
         }
-        $day_type_list = $this->dictLogic->getListByType($this->hospital_id, 2);
+        $day_type_list = $this->dictLogic->getListByType(2);
 
         $this->assign('day_type_list', $day_type_list);
         $this->assign('type', $type);

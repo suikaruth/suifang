@@ -16,13 +16,13 @@ class PatientGroupLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request, $followup_group_id = '')
+    public function getList($request, $hospital_id = '')
     {
         $name = $request->input('name');
         $username = $request->input('username');
 
         //查询医院、科室下的随访组数据
-        $hospital_id = $request->input('hospital_id')??'';
+        $hospital_id = $request->input('hospital_id')??$hospital_id;
         $department_id = $request->input('department_id')??'';
 
         $all = true;

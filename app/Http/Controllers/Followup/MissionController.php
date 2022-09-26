@@ -78,7 +78,7 @@ class MissionController extends BackendController
             $massageCount = $this->logic->getCount($typeWhere);
         }
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+        $disease_list = $this->dictLogic->getListByType(1);
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
 
         foreach ($list as $key => $val){
@@ -135,9 +135,9 @@ class MissionController extends BackendController
         }
         $info = $this->logic->getInfo($id);
         if (!empty($info)){
-            $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1);
+            $disease_list = $this->dictLogic->getListByType(1);
         }else{
-            $disease_list = $this->dictLogic->getListByType($this->hospital_id,1);
+            $disease_list = $this->dictLogic->getListByType(1);
         }
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $this->assign('disease_list',$disease_list);
@@ -151,7 +151,7 @@ class MissionController extends BackendController
         $info['name'] = $info['name'].'(复制)';
         unset($info['id']);
 
-        $disease_list = $this->dictLogic->getListByType($info['hospital_id'],1);
+        $disease_list = $this->dictLogic->getListByType(1);
         $disease_list = array_column(json_decode(json_encode($disease_list),true), NULL, 'dict_id');
         $this->assign('info',$info);
         $this->assign('disease_list',$disease_list);

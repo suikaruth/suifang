@@ -21,13 +21,11 @@ class PlanLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$status = '')
+    public function getList($request,$hospital_id = '')
     {
 
-//        $status = $request->input('status')??0;
-
         //查询医院、科室下的随访组数据
-        $hospital_id = $request->input('hospital_id')??'';
+        $hospital_id = $request->input('hospital_id')??$hospital_id;
         $department_id = $request->input('department_id')??'';
 
         $all = true;
@@ -67,9 +65,6 @@ class PlanLogic extends BaseLogic
             })
             ->when($patient_group_id, function ($query) use ($patient_group_id) {
                 return $query->whereRaw("find_in_set($patient_group_id,patient_group_id)");
-            })
-            ->when(is_numeric($status), function ($query) use ($status) {
-                return $query->where('status', $status);
             })
             ->where('is_del',0)
             ->latest()

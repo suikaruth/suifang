@@ -175,7 +175,7 @@ class FollowupController extends BackendController
 
         $list = $this->questionLogic->getLists($request,$this->hospital_id);
 
-        $original_disease_list = $this->dictLogic->getListByType($this->hospital_id, 1, $this->department_id);
+        $original_disease_list = $this->dictLogic->getListByType(1);
 
         $disease_list = $original_disease_list->pluck('dict_name','dict_id')->toArray();
 
@@ -208,7 +208,7 @@ class FollowupController extends BackendController
         }
         $hospital_id = $request->input('hospital_id');
 
-        $disease_list = $this->dictLogic->getListByType($hospital_id, 1,$this->department_id);
+        $disease_list = $this->dictLogic->getListByType(1);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         return admin_view('followup.followup_add_question',compact('hospital_id','disease_list'));

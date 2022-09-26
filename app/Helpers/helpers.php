@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Models\Admin;
+use App\Http\Models\FollowupGroup;
 use App\Http\Models\Hospital;
 use App\Http\Models\Department;
+use App\Http\Models\Role;
+use Illuminate\Support\Facades\Auth;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Carbon\Carbon;
 
@@ -12,8 +16,8 @@ use Carbon\Carbon;
  * @param string $level level标记字段
  * @return array
  */
-if(!function_exists('list_to_tree')){
-    function list_to_tree($list, $pk='id', $pid = 'pid', $child = '_child', $root = 0)
+if (!function_exists('list_to_tree')) {
+    function list_to_tree($list, $pk = 'id', $pid = 'pid', $child = '_child', $root = 0)
     {
 
         // 创建Tree
@@ -27,12 +31,12 @@ if(!function_exists('list_to_tree')){
 
             foreach ($list as $key => $data) {
                 // 判断是否存在parent
-                $parentId =  $data[$pid];
+                $parentId = $data[$pid];
                 if ($root == $parentId) {
                     $tree[] =& $list[$key];
-                } else if(isset($refer[$parentId])){
+                } else if (isset($refer[$parentId])) {
                     $parent =& $refer[$parentId];
-                    if(is_object($parent)) {
+                    if (is_object($parent)) {
                         $parent = $parent->toArray();
                     }
                     $parent[$child][] =& $list[$key];
@@ -42,8 +46,6 @@ if(!function_exists('list_to_tree')){
         return $tree;
     }
 }
-
-
 
 
 /**
@@ -68,21 +70,22 @@ if (!function_exists('randomString')) {
     }
 }
 
-if(!function_exists('qrCode')) {
-    function qrCode($logo,$size,$path,$url,$absolute = false) {
+if (!function_exists('qrCode')) {
+    function qrCode($logo, $size, $path, $url, $absolute = false)
+    {
 //         if (!file_exists(public_path($path))) {
 //             mkdir(public_path($path));
 //         }
         is_dir(public_path($path)) || mkdir(public_path($path), 0755, true);
-        
+
         QrCode::format('png')
             ->size($size)
-            ->merge($logo,.15,$absolute)
-            ->generate($url,$path.'/qrcode.png');
+            ->merge($logo, .15, $absolute)
+            ->generate($url, $path . '/qrcode.png');
     }
 }
 
-if(! function_exists('get_rnd_num')){
+if (!function_exists('get_rnd_num')) {
     function get_rnd_num($len)
     {
         $str = '';
@@ -93,16 +96,17 @@ if(! function_exists('get_rnd_num')){
     }
 }
 
-if(! function_exists('xml_to_array')) {
-    function xml_to_array( $xml ) {
+if (!function_exists('xml_to_array')) {
+    function xml_to_array($xml)
+    {
         $reg = "/<(\w+)[^>]*>([\\x00-\\xFF]*)<\\/\\1>/";
-        if(preg_match_all($reg, $xml, $matches)) {
+        if (preg_match_all($reg, $xml, $matches)) {
             $count = count($matches[0]);
-            for($i = 0; $i < $count; $i++) {
-                $subxml= $matches[2][$i];
+            for ($i = 0; $i < $count; $i++) {
+                $subxml = $matches[2][$i];
                 $key = $matches[1][$i];
-                if(preg_match( $reg, $subxml )) {
-                    $arr[$key] = xml_to_array( $subxml );
+                if (preg_match($reg, $subxml)) {
+                    $arr[$key] = xml_to_array($subxml);
                 } else {
                     $arr[$key] = $subxml;
                 }
@@ -112,26 +116,28 @@ if(! function_exists('xml_to_array')) {
     }
 }
 
-if(! function_exists('sendMsg')) {
-    function sendMsg($param) {
+if (!function_exists('sendMsg')) {
+    function sendMsg($param)
+    {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>
                 <root>
-                    <username>'.$param['username'].'</username>
-                    <password>'.$param['password'].'</password>
-                    <veryCode>'.$param['veryCode'].'</veryCode>
-                    <mobile>'  .$param['mobile']  .'</mobile>
-                    <content>' .$param['content'] .'</content>
-                    <msgtype>' .$param['msgtype'] .'</msgtype>
-                    <tempid>'  .$param['tempid']  .'</tempid>
-                    <code>'.$param['code'].'</code>
+                    <username>' . $param['username'] . '</username>
+                    <password>' . $param['password'] . '</password>
+                    <veryCode>' . $param['veryCode'] . '</veryCode>
+                    <mobile>' . $param['mobile'] . '</mobile>
+                    <content>' . $param['content'] . '</content>
+                    <msgtype>' . $param['msgtype'] . '</msgtype>
+                    <tempid>' . $param['tempid'] . '</tempid>
+                    <code>' . $param['code'] . '</code>
                 </root>';
-        return array('arg0'=>$xml);
+        return array('arg0' => $xml);
     }
 }
 
 
-if(! function_exists('sendSms')){
-    function sendSms($mobile, $message,$config){
+if (!function_exists('sendSms')) {
+    function sendSms($mobile, $message, $config)
+    {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $config['send_url']);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
@@ -160,8 +166,9 @@ if(! function_exists('sendSms')){
 /**
  * 获取随机数
  */
-if(! function_exists('getRandom')){
-    function getRandom() {
+if (!function_exists('getRandom')) {
+    function getRandom()
+    {
         return rand(100000, 999999);
     }
 }
@@ -169,14 +176,14 @@ if(! function_exists('getRandom')){
 /**
  * 选择下拉框组件
  *
- * @author	alan
- * @param	array $arr
- * @param 	int or string $selected
- * @param 	string $show_field 支持多个字段显示 格式field_a,field_b
- * @param   string $val_field
- * @return 	string
+ * @param array $arr
+ * @param int or string $selected
+ * @param string $show_field 支持多个字段显示 格式field_a,field_b
+ * @param string $val_field
+ * @return    string
+ * @author    alan
  */
-if(! function_exists('makeOption')) {
+if (!function_exists('makeOption')) {
     function makeOption($arr, $selected = '', $show_field = '', $val_field = '')
     {
         $ret = '';
@@ -207,23 +214,24 @@ if(! function_exists('makeOption')) {
 /**
  * 生成复选框checkbox
  *
- * @author	alan
- * @param	array $arr
- * @param	string $name
- * @param 	string or $checked_array
- * @param 	int $per_line
- * @param 	string $value_field
- * @param 	string $text_field
- * @return 	string
+ * @param array $arr
+ * @param string $name
+ * @param string or $checked_array
+ * @param int $per_line
+ * @param string $value_field
+ * @param string $text_field
+ * @return    string
+ * @author    alan
  */
-if(!function_exists('makeCheckbox')){
-    function makeCheckbox($arr, $name, $checked_array=[], $per_line=1, $value_field='', $text_field='', $class='lay-skin="primary"', $label='') {
+if (!function_exists('makeCheckbox')) {
+    function makeCheckbox($arr, $name, $checked_array = [], $per_line = 1, $value_field = '', $text_field = '', $class = 'lay-skin="primary"', $label = '')
+    {
         $ret = '';
         $i = 0;
         foreach ($arr as $k => $v) {
-            $show_name  = $name . '[]';
-            $show_id    = $name . '_' . $k;
-            if ($i%$per_line == 0 && $label == '') {
+            $show_name = $name . '[]';
+            $show_id = $name . '_' . $k;
+            if ($i % $per_line == 0 && $label == '') {
                 $ret .= '<div>';
             }
             if (is_array($v)) {
@@ -247,12 +255,12 @@ if(!function_exists('makeCheckbox')){
                 $ret .= '<input type="checkbox" name="' . $show_name . '" id="' . $show_id . '" value="' . $s_v . '" title="' . $s_t . '"' . $checked . $cls . '>';
             }
             $i++;
-            if ($i%$per_line == 0 && $label == '') {
+            if ($i % $per_line == 0 && $label == '') {
                 $ret .= '</div>';
             }
         }
         //最后一个DIV 补全
-        if ($i%$per_line != 0 && $label == '') {
+        if ($i % $per_line != 0 && $label == '') {
             $ret .= '</div>';
         }
         return $ret;
@@ -263,26 +271,27 @@ if(!function_exists('makeCheckbox')){
 /**
  * 生成单选按钮radio
  *
- * @author	alan
- * @param 	array $arr
- * @param 	int or string $check
- * @param 	string $name
- * @param 	string $id
- * @param 	string $val
- * @param 	string $field
- * @param 	int $show_num
- * @return 	string
+ * @param array $arr
+ * @param int or string $check
+ * @param string $name
+ * @param string $id
+ * @param string $val
+ * @param string $field
+ * @param int $show_num
+ * @return    string
+ * @author    alan
  */
-if(!function_exists('makeRadio')){
-    function makeRadio($arr, $check='', $name='', $id='', $val='', $field='', $show_num=10) {
+if (!function_exists('makeRadio')) {
+    function makeRadio($arr, $check = '', $name = '', $id = '', $val = '', $field = '', $show_num = 10)
+    {
         $ret = '';
         $m = 1;
         if (is_array($arr)) {
             foreach ($arr as $k => $v) {
-                $show_name  = $name;
-                $show_id    = $name . '_' . $k;
+                $show_name = $name;
+                $show_id = $name . '_' . $k;
                 if (is_array($v)) {
-                    $show_val   = $v[$val];
+                    $show_val = $v[$val];
                     $show_field = $v[$field];
                 } else {
                     $show_val = $k;
@@ -298,7 +307,7 @@ if(!function_exists('makeRadio')){
                     $ret .= '<br>';
                 }
 
-                $m ++;
+                $m++;
             }
             $ret = rtrim($ret);
         }
@@ -310,10 +319,10 @@ if(!function_exists('makeRadio')){
  * @date 2017-05-12
  * 生成单号
  */
-if(!function_exists('')){
-    function build_no($prex ='')
+if (!function_exists('')) {
+    function build_no($prex = '')
     {
-        return $prex.date('Ymd').substr(implode(NULL, array_map('ord', str_split(substr(uniqid(), 7, 13), 1))), 0, 8);
+        return $prex . date('Ymd') . substr(implode(NULL, array_map('ord', str_split(substr(uniqid(), 7, 13), 1))), 0, 8);
     }
 }
 
@@ -322,7 +331,7 @@ if(!function_exists('')){
  * @date 2017-05-15
  * 创建目录
  */
-if(!function_exists('mkdirs')){
+if (!function_exists('mkdirs')) {
     function mkdirs($path, $mode = 0777)
     {
         if (is_dir($path) || @mkdir($path, $mode)) return TRUE;
@@ -346,9 +355,10 @@ if (!function_exists('admin_view')) {
     }
 }
 
-if(!function_exists('is_weixin')){
-    function is_weixin(){
-        if ( strpos($_SERVER['HTTP_USER_AGENT'], 'MicroMessenger') !== false ) {
+if (!function_exists('is_weixin')) {
+    function is_weixin()
+    {
+        if (strpos($_SERVER['HTTP_USER_AGENT'], 'MicroMessenger') !== false) {
             return true;
         }
         return false;
@@ -361,14 +371,15 @@ if(!function_exists('is_weixin')){
  * curl GET
  */
 if (!function_exists('curlGet')) {
-    function curlGet($url){
+    function curlGet($url)
+    {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_TIMEOUT,5);
-        $data =  curl_exec($ch);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+        $data = curl_exec($ch);
         if (curl_errno($ch)) {
-           return false;
+            return false;
         }
         curl_close($ch);
         return $data;
@@ -380,7 +391,8 @@ if (!function_exists('curlGet')) {
  * curl Post
  */
 if (!function_exists('curlPost')) {
-    function curlPost($url, $curl_post = []){
+    function curlPost($url, $curl_post = [])
+    {
         $ch = curl_init(); //初始化
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_HEADER, 0);
@@ -388,22 +400,24 @@ if (!function_exists('curlPost')) {
         curl_setopt($ch, CURLOPT_BINARYTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, 1);  //post提交方式
         curl_setopt($ch, CURLOPT_POSTFIELDS, $curl_post);
-        curl_setopt($ch, CURLOPT_TIMEOUT,5);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
         $data = curl_exec($ch);
         if (curl_errno($ch)) {
-           return false;
+            return false;
         }
         curl_close($ch);
         return $data;
     }
 }
 
-if(!function_exists('objToArr')){
-    function objToArr($array) {
-        if(is_object($array)) {
+if (!function_exists('objToArr')) {
+    function objToArr($array)
+    {
+        if (is_object($array)) {
             $array = (array)$array;
-        } if(is_array($array)) {
-            foreach($array as $key=>$value) {
+        }
+        if (is_array($array)) {
+            foreach ($array as $key => $value) {
                 $array[$key] = objToArr($value);
             }
         }
@@ -411,9 +425,10 @@ if(!function_exists('objToArr')){
     }
 }
 
-if(!function_exists('arrToObj')){
-    function arrToObj($array) {
-        if (!is_array($array))  return;
+if (!function_exists('arrToObj')) {
+    function arrToObj($array)
+    {
+        if (!is_array($array)) return;
 
         foreach ($array as $k => $v) {
             if (is_array($v) || is_object($v)) {
@@ -440,7 +455,7 @@ if (!function_exists('now')) {
 if (!function_exists('formatTime')) {
     function formatTime($val)
     {
-        return $val?Carbon::createFromTimestamp($val)->toDateString():'';
+        return $val ? Carbon::createFromTimestamp($val)->toDateString() : '';
     }
 }
 
@@ -450,7 +465,7 @@ if (!function_exists('formatTime')) {
 if (!function_exists('formatDate')) {
     function formatDate($val)
     {
-        return (strtotime($val)>0)?Carbon::parse($val)->toDateString():'';
+        return (strtotime($val) > 0) ? Carbon::parse($val)->toDateString() : '';
     }
 }
 
@@ -475,7 +490,7 @@ if (!function_exists('currentGroup')) {
 if (!function_exists('isExceptRole')) {
     function isExceptRole($roles)
     {
-        return str_contains(implode(',',$roles),['超级管理员']);
+        return str_contains(implode(',', $roles), ['超级管理员']);
     }
 }
 
@@ -487,8 +502,14 @@ if (!function_exists('isExceptRole')) {
 if (!function_exists('getGroupsByHospital')) {
     function getGroupsByHospital($hospital_id = '')
     {
+
+        $group_ids = getGroupsByRole();
         $original_data = Hospital::query()
-            ->with('groups')
+            ->with(['groups' => function ($query) use ($group_ids) {
+                $query->when($group_ids, function ($query) use ($group_ids) {
+                    return $query->whereIn('followup_group_id', $group_ids);
+                });
+            }])
             ->when($hospital_id, function ($query) use ($hospital_id) {
                 $hospital_id = is_array($hospital_id) ? $hospital_id : [$hospital_id];
                 return $query->whereIn('id', $hospital_id);
@@ -509,8 +530,13 @@ if (!function_exists('getGroupsByHospital')) {
 if (!function_exists('getGroupsByDepartment')) {
     function getGroupsByDepartment($department_id = '')
     {
+        $group_ids = getGroupsByRole();
         $original_data = Department::query()
-            ->with('groups')
+            ->with(['groups' => function ($query) use ($group_ids) {
+                $query->when($group_ids, function ($query) use ($group_ids) {
+                    return $query->whereIn('followup_group_id', $group_ids);
+                });
+            }])
             ->when($department_id, function ($query) use ($department_id) {
                 $department_id = is_array($department_id) ? $department_id : [$department_id];
                 return $query->whereIn('depart_id', $department_id);
@@ -523,5 +549,39 @@ if (!function_exists('getGroupsByDepartment')) {
     }
 }
 
+
+/**
+ * 获取当前用户下的随访组数据
+ * @return Hospital[]|\Illuminate\Database\Eloquent\Collection
+ */
+if (!function_exists('getGroupsByRole')) {
+    function getGroupsByRole()
+    {
+        $admin_user = Auth::guard('admin')->user();
+        $admin_role = $admin_user->role->isNotEmpty() ? $admin_user->role->pluck('type', 'name')->toArray() : [];
+
+        $group_ids = [];
+
+        if( isExceptRole(array_keys($admin_role))){
+            $group_ids = FollowupGroup::query()->where('is_del', 0)->pluck('id')->toArray();
+        }else{
+
+            if (in_array(Role::TYPE_HOSPITAL, $admin_role)) {
+                //用户绑定的医院数据、科室数据、随访组数据
+                $original_admin = Admin::query()->with('hospitals.groups')->find($admin_user->id);
+                $group_ids = $original_admin->hospitals->pluck('groups')->collapse()->pluck('followup_group_id')->unique()->all();
+            }
+
+            if (in_array(Role::TYPE_GROUP, $admin_role)) {
+                //用户绑定的随访组
+                $group_ids = $admin_user->group->pluck('id')->toArray();
+            }
+
+        }
+        
+        return $group_ids;
+
+    }
+}
 
 

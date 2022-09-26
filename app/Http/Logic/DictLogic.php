@@ -42,7 +42,7 @@ class DictLogic extends BaseLogic
 
     }
 
-    public function getListByType($hospital_id, $type, $department_id = '')
+    public function getListByType($type, $hospital_id = '', $department_id = '')
     {
         $where['dict_type'] = $type;
 

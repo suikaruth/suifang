@@ -7,9 +7,11 @@ use App\Http\Logic\FileLogic;
 use App\Http\Models\Admin;
 use App\Http\Models\Department;
 use App\Http\Models\FollowupGroup;
+use App\Http\Models\FollowupGroupDepartment;
 use App\Http\Models\Hospital;
 use App\Http\Models\PatientGroup;
 use App\Http\Models\Plan;
+use App\Http\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -18,12 +20,14 @@ use Illuminate\Support\Facades\Auth;
 class AjaxController extends Controller
 {
     protected $current_group;
+    protected $admin_user;
 
     public function __construct()
     {
         parent::__construct();
         $this->middleware(function ($request, $next) {
             $this->current_group = currentGroup()->getCurrentGroup();
+            $this->admin_user = Auth::guard('admin')->user();
             return $next($request);
         });
     }
@@ -352,19 +356,30 @@ class AjaxController extends Controller
         $department_id = $request->input('department_id');
 
         $data = [];
-        $info = Department::query()->with(['groups'])
+
+        $admin_role = $this->admin_user->role->isNotEmpty()?$this->admin_user->role->pluck('type', 'name')->toArray():[];
+        //随访组角色需过滤随访组数据
+        $group_ids = [];
+        if (in_array(Role::TYPE_GROUP, $admin_role)) {
+            $group_ids = $this->admin_user->group->pluck('id')->toArray();
+        }
+
+        $infos = FollowupGroupDepartment::query()->with(['group'])
             ->where('depart_id', $department_id)
-            ->first();
+            ->when($group_ids, function ($query) use ($group_ids) {
+                return $query->whereIn('followup_group_id', $group_ids);
+            })
+            ->get();
 
         array_push($data, [
             'id' => '',
             'text' => '',
         ]);
-        if ($info->groups && $info->groups->isNotEmpty()) {
-            foreach ($info->groups as $group) {
+        if ($infos->isNotEmpty()) {
+            foreach ($infos as $info) {
                 array_push($data, [
-                    'id' => $group['id'],
-                    'text' => $group['name'],
+                    'id' => $info['group']['id'],
+                    'text' => $info['group']['name'],
                 ]);
             }
         }

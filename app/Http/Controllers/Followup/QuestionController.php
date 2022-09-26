@@ -27,7 +27,7 @@ class QuestionController extends BackendController
 
         $list = $this->logic->getLists($request,$this->hospital_id);
 
-        $disease_list = $this->dictLogic->getListByType('', 1);
+        $disease_list = $this->dictLogic->getListByType(1);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         foreach ($list as $key => $val) {
@@ -105,7 +105,7 @@ class QuestionController extends BackendController
         }
 
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1);
+        $disease_list = $this->dictLogic->getListByType( 1);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         return view('backend.question.question_edit',compact('info','disease_list'));
@@ -121,7 +121,7 @@ class QuestionController extends BackendController
 
         $info['value'] = explode(',', $info['value']);
 
-        $disease_list = $this->dictLogic->getListByType($this->hospital_id, 1);
+        $disease_list = $this->dictLogic->getListByType(1);
         $disease_list = $disease_list->pluck('dict_name','dict_id')->toArray();
 
         return view('backend.question.question_detail',compact('info','disease_list'));

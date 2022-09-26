@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="form-group clearfix select-group">
-                    <label class="col-xs-12 col-sm-3 col-md-2 control-label"><span class="red_icon">*</span>随访组权限 (随访组管理权限)</label>
+                    <label class="col-xs-12 col-sm-3 col-md-2 control-label">随访组权限 (随访组管理权限)</label>
                     <div class="col-sm-6 col-xs-12">
                         <select name="followup_group_id[]" id="followup_group_id_user" class="form-control"  multiple="multiple">
                             <option value="">请选择随访组</option>

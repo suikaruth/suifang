@@ -153,10 +153,10 @@ class UserController extends BackendController
             return $this->ajaxReturn(['code'=>100,'msg'=>'请选择医院权限数据']);
         }
 
-        if($group_count > 0 && !$group_id)
-        {
-            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择随访组权限数据']);
-        }
+//        if($group_count > 0 && !$group_id)
+//        {
+//            return $this->ajaxReturn(['code'=>100,'msg'=>'请选择随访组权限数据']);
+//        }
 
         return $this->ajaxReturn(['code'=>200]);
     }
