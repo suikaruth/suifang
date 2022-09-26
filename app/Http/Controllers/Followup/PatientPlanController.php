@@ -52,7 +52,7 @@ class PatientPlanController extends BackendController
 
     public function index(Request $request)
     {
-        $list = $this->planLogic->getList($request,0);
+        $list = $this->planLogic->getList($request,$this->hospital_id);
 
         $plan_id = $request->input('plan_id');
         $plan_id = $plan_id ?: $list[0]['id'];

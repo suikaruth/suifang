@@ -6,6 +6,7 @@ use App\Http\Controllers\BackendController;
 use App\Http\Models\Dict;
 use App\Http\Models\Followup;
 use App\Http\Models\FollowupAnswer;
+use App\Http\Models\FollowupGroup;
 use App\Http\Models\Patient;
 use App\Http\Models\PatientPlan;
 use App\Http\Models\PatientGroup;
@@ -42,6 +43,7 @@ class ScheduleController extends BackendController
             PatientPlan::create([
                 'patient_id' => $patient->patientid,
                 'template_id' => $request->input('followup_id'),
+                'followup_group_id' => $request->input('followup_group_id'),
                 'type' => 1,
                 'start_time' => Carbon::parse($start_time)->startOfDay()->toDateTimeString(),
                 'end_time' => Carbon::parse($end_time)->endOfDay()->toDateTimeString(),
@@ -54,7 +56,16 @@ class ScheduleController extends BackendController
         $this->getfollowup();
         $dicts = (new Dict())->selectData(['hospital_id' => $patient['hospital_id'], 'dict_type' => 2]);
 
-        return admin_view('schedule.add', compact('dicts', 'patient'));
+        //患者所属随访组与登录用户随访组交集
+        $patient_groups = $patient->followupgroup->pluck('id')->toArray();
+        $admin_groups = $this->group_ids;
+
+        $groups = FollowupGroup::query()
+            ->whereIn('id',array_intersect($patient_groups,$admin_groups))
+            ->where('is_del',0)
+            ->get();
+
+        return admin_view('schedule.add', compact('dicts', 'patient','groups'));
     }
 
 

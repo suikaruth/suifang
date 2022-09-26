@@ -107,7 +107,7 @@ class PatientPlanLogic extends Base
      */
     public function getListsByPatientId($patient_id)
     {
-        $list = $this->model->with(['followup', 'plan', 'planlogs' => function ($query) {
+        $list = $this->model->with(['followup','group', 'plan.group', 'planlogs' => function ($query) {
             $query->where('updated_field', 'followup_mode');
         }])
             ->where(['patient_id' => $patient_id, 'type' => 1, 'is_del' => 0])

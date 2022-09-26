@@ -281,10 +281,15 @@ $(function () {
             btn: ['确定'],
             yes: function (index, layero) {
                 var group = $(layero).find("iframe")[0].contentWindow.getGroup();
-                layer.close(index);
-                $('.followup_group_id').val(group.id);
-                $('.followup_group_name').val(group.name);
-                parent.getPatientGroup(group.id);
+                if( group.id == undefined){
+                    parent.layer.msg('请选择随访组');
+                }else{
+                    layer.close(index);
+                    $('.followup_group_id').val(group.id);
+                    $('.followup_group_name').val(group.name);
+                    parent.getPatientGroup(group.id);
+                }
+
             },
             title: '选择随访组',
             area: ['55%', '65%'],

@@ -246,6 +246,29 @@ class FollowupGroupController extends BackendController
     public function chooseGroup(Request $request)
     {
 
+        if ($this->isAjax()) {
+            $hospital_id = $request->hospital_id??'';
+            $department_id = $request->department_id??'';
+            $group_id = [];
+            if($hospital_id){
+                $groups = getGroupsByHospital($hospital_id);
+                $group_id = $groups->pluck('followup_group_id')->unique()->all();
+            }
+
+            if($department_id){
+                $groups = getGroupsByDepartment($department_id);
+                $group_id = $groups->pluck('id')->unique()->all();
+            }
+
+            $msg = [
+                'code' => 200,
+                'msg'  => '操作成功',
+                'data' => $group_id,
+            ];
+
+            return $this->ajaxReturn($msg);
+        }
+
         return admin_view('followupgroup.choose_group');
 
     }

@@ -43,7 +43,7 @@
                     <div class="input-group">
                         <span class="input-group-addon">开始时间</span>
                         <input type="text" style="width: 200px" name="start_time" id="start_time" class="form-control"
-                               value="" autocomplete="off" data-rule="开始时间:required" />
+                               value="" autocomplete="off" data-rule="开始时间:required" readonly/>
                     </div>
                 </div>
 
@@ -51,9 +51,22 @@
                     <div class="input-group">
                         <span class="input-group-addon">结束时间</span>
                         <input type="text" style="width: 200px" name="end_time" id="end_time" class="form-control"
-                               value="" autocomplete="off" data-rule="结束时间:required"/>
+                               value="" autocomplete="off" data-rule="结束时间:required" readonly/>
                     </div>
                 </div>
+
+                <div class="form-group">
+                    <div class="input-group">
+                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;随访组</span>
+                        <select name="followup_group_id" id="followup_group_id" class="form-control" data-rule="随访组:required">
+                            <option value="">请选择随访组</option>
+                                @foreach($groups as $group)
+                                    <option value="{{$group['id']}}">{{$group['name']}}</option>
+                                @endforeach
+                        </select>
+                    </div>
+                </div>
+
             </div>
 
             {!! csrf_field() !!}
@@ -68,6 +81,16 @@
     </div>
     <script>
         $(function () {
+
+            if ($("#followup_id").length > 0) {
+                $("#followup_id").select2();
+            }
+
+
+            if ($("#followup_group_id").length > 0) {
+                $("#followup_group_id").select2();
+            }
+
 
             $('#start_time').daterangepicker({
                 startDate: new Date(),
@@ -103,6 +126,7 @@
                     return false;
                 }
             }
+
         });
     </script>
 @endsection

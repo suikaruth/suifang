@@ -186,10 +186,10 @@ class PatientLogic extends BaseLogic
      * 无计划的患者也需要展示 不能联表查询
      * 左侧展示所有患者 筛选条件单独处理
      */
-    public function getMedicalList($request,$hospital_id = [], $department_id = [])
+    public function getMedicalList($request,$hospital_id = [], $department_id = [],$group_ids = [])
     {
 
-        $followup_group_id = $request->input('followup_group_id')??'';
+        $followup_group_id = $request->input('followup_group_id')??$group_ids;
         $patient_group_id = $request->input('patient_group_id')??'';
 
         $status_original = $request->input('status') ?? '';
@@ -228,9 +228,10 @@ class PatientLogic extends BaseLogic
                 return $query->whereIn('p.department_id', $department_id);
             })
             ->when($followup_group_id, function ($query) use ($followup_group_id) {
+                $followup_group_id = is_array($followup_group_id) ? $followup_group_id : [$followup_group_id];
                 return $query
                     ->leftJoin('zpd_followup_group_patient as fgp', 'p.patientid', '=', 'fgp.patient_id')
-                    ->where('fgp.followup_group_id', $followup_group_id)
+                    ->whereIn('fgp.followup_group_id', $followup_group_id)
                     ->where('fgp.is_del', 0);
             })
             ->when($patient_group_id, function ($query) use ($patient_group_id) {

@@ -224,7 +224,7 @@
 }
 
 .text-br {
-    display: block;
+    display: inline-block;
     width: 120px;
     border-bottom: 0;
     border-right: 0;

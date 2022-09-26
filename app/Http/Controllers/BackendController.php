@@ -71,6 +71,8 @@ class BackendController extends Controller
 
                 $select_group_admin = $this->getGroups();
 
+                $this->group_ids = $select_group_admin->pluck('id')->toArray();
+
             }else{
 
                 $this->is_hospital = in_array(Role::TYPE_HOSPITAL, $this->admin_role);

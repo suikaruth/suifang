@@ -77,6 +77,7 @@
         <thead>
         <tr>
             <th></th>
+            <th>随访组</th>
             <th>随访表单</th>
             <th>状态</th>
             <th>随访方式</th>
@@ -99,6 +100,11 @@
                             <img class="today" src="{{asset('followup/img/today.png')}}">
                         @endif
                     </td>
+                    @if($suifang->followup_group_id)
+                        <td title="{{$suifang->group->name}}">{{$suifang->group->name}}</td>
+                    @else
+                        <td title="{{$suifang->plan->group->name}}">{{$suifang->plan->group->name}}</td>
+                    @endif
                     <td class="text-br" title="{{$suifang->followup->name}}">{{$suifang->followup->name}}</td>
                     <td>{{\App\Http\Models\PatientPlan::$statusMap[$suifang->status]}}</td>
                     <td>
@@ -134,7 +140,7 @@
         @else
             <tbody>
             <tr class="odd">
-                <td colspan="11" class="text-center" valign="top">无数据</td>
+                <td colspan="12" class="text-center" valign="top">无数据</td>
             </tr>
             </tbody>
         @endif

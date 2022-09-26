@@ -37,6 +37,7 @@ class PatientPlan extends Base
         'patient_id',
         'plan_id',
         'template_id',
+        'followup_group_id',
         'type',
         'status',
         'followup_mode',
@@ -138,6 +139,11 @@ class PatientPlan extends Base
     public function admin(){
 
         return $this->hasOne(Admin::class,'id','updated_by');
+    }
+
+    public function group()
+    {
+        return $this->belongsTo(FollowupGroup::class, 'followup_group_id', 'id')->where('is_del', 0);
     }
 
     /**
