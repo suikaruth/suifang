@@ -33,7 +33,12 @@ class MedicalPersonalController extends BackendController
 
         $patient_id = $patient_id ?: $list[0]['patientid'];
         $patient = $this->model->where('patientid', $patient_id)->first();
-        $suifangs = $this->plan_logic->getListsByPatientId($patient_id);
+
+        //过滤患者的计划数据
+        $followup_group_id = $request->input('followup_group_id')??$this->group_ids;
+        $followup_group_id = is_array($followup_group_id) ? $followup_group_id : [$followup_group_id];
+
+        $suifangs = $this->plan_logic->getListsByPatientId($patient_id,$followup_group_id);
 
         return admin_view('medical_personal.index', compact('list', 'patient', 'patient_id', 'suifangs'));
     }

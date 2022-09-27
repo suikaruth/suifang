@@ -118,6 +118,7 @@ class PatientPlanController extends BackendController
                 ->whereNotIn('patient_id', $patient_id_disabled)
                 ->update(['is_del' => 1]);
             $insert['plan_id'] = $plan_id;
+            $insert['followup_group_id'] = $plan->followup_group_id;
             $insert['status'] = 1;
             $insert['created_at'] = date('Y-m-d H:i:s', time());
             $datetype = ['天' => 'day', '周' => 'week', '月' => 'month'];

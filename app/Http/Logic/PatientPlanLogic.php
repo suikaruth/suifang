@@ -105,12 +105,16 @@ class PatientPlanLogic extends Base
      * @param $patient_id
      * @return PatientPlan[]|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
      */
-    public function getListsByPatientId($patient_id)
+    public function getListsByPatientId($patient_id,$group_ids = [])
     {
+
         $list = $this->model->with(['followup','group', 'plan.group', 'planlogs' => function ($query) {
             $query->where('updated_field', 'followup_mode');
         }])
             ->where(['patient_id' => $patient_id, 'type' => 1, 'is_del' => 0])
+            ->when($group_ids, function ($query) use ($group_ids) {
+                $query->whereIn('followup_group_id', $group_ids);
+            })
             ->orderBy('start_time')
             ->get();
 
