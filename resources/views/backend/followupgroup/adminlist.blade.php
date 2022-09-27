@@ -1,105 +1,75 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>随访系统</title>
-    <link rel="stylesheet" href="{{ URL::asset('/followup/ext/adminlte/bootstrap/css/bootstrap.min.css') }}">
-    <script src="{{ URL::asset('/followup/ext/adminlte/plugins/jQuery/jquery-2.2.3.min.js') }}"></script>
-    <script src="{{ URL::asset('/followup/ext/adminlte/bootstrap/js/bootstrap.min.js') }}"></script>
-    <script src="{{ URL::asset('/followup/ext/layer/layer/layer.js') }}"></script>
-    <link rel="stylesheet" href="{{ URL::asset('/followup/ext/font-awesome/css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="{{ URL::asset('/followup/ext/ionicons/css/ionicons.min.css') }}">
-    <link rel="stylesheet" href="{{ URL::asset('/followup/css/backend_skin') }}.css">
-    {!! Html::style('/followup/ext/select2/dist/css/select2.min.css') !!}
-    {!! Html::script('/followup/ext/select2/dist/js/select2.full.min.js',['type'=>'text/javascript']) !!}
+@extends('backend.layouts.adminNoHead')
+@section('content')
     <style type="text/css">
         .w40 {
             width: 40px;
         }
-
-        .box-body {
-            margin-top: 10px !important;
-            padding-bottom: 0 !important;
-        }
-        .select2-container--default .select2-selection--single{
-            height: 34px;
-        }
-        .select2-container--default .select2-selection--single .select2-selection__rendered{
-            line-height: 34px;
-        }
     </style>
-</head>
-<body>
-<div class="main">
 
-    <table class="table table-bordered table-hover">
-        <form method="get">
+
+
+    <div class="box-header">
+        <div class="searchbar">
+            <form method="get">
+                @include('backend.search_common.hospital')
+                <div class="input-group">
+                    <input type="text" name="name" class="form-control" value="{{$get['name']}}" placeholder="姓名">
+                </div>
+                <div class="input-group">
+                    <button class="btn" type="submit"><i class="fa fa-search"></i> 搜 索</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="box-body">
+        <table class="table table-bordered table-hover">
+            <thead>
             <tr>
-                <td>
-                    <input type="text" name="name" class="form-control" value="{{$get['name']}}"
-                           placeholder="姓名">
-                </td>
-                <td><select name="hospital_id" id="hospital_id" class="form-control">
-                        <option value="">请选择医院</option>
-                        @foreach($hospitals as $hospital)
-                            <option value="{{$hospital['id']}}" @if($get['hospital_id'] == $hospital['id']) selected @endif>{{$hospital['hospital_name']}}</option>
-                        @endforeach
-                    </select>
-                </td>
-                <td>
-                    <select name="department_id" id="department_id" class="form-control">
-                        <option value="">请选择科室</option>
-                        @foreach($deps as $dep)
-                            <option value="{{$dep['depart_id']}}"
-                                    @if($get['department_id'] == $dep['depart_id']) selected @endif>{{$dep['name']}}</option>
-                        @endforeach
-                    </select>
-                </td>
-                <td>
-                    <input type="submit" class="btn btn-sm btn-primary" value="搜索"/>
-                </td>
+                <th width="20%">工号</th>
+                <th width="20%">姓名</th>
+                <th width="20%">医院</th>
+                <th width="20%">科室</th>
+                <th width="20%">操作</th>
             </tr>
-        </form>
-        <tr>
-            <th width="20%">工号</th>
-            <th width="20%">姓名</th>
-            <th width="20%">科室</th>
-            <th width="40%">操作</th>
-        </tr>
-        @if ($list->isNotEmpty())
-            @foreach($list as $item)
-                <tr>
-                    <td>{{ $item->user_number }}</td>
-                    <td>{{ $item->realname }}</td>
-                    <td>{{ $item->department->name}}</td>
-                    <td>
-                        <a href="javascript:void(0);" data-id="{{$item->id}}"
-                           @if(!in_array($item->id,$admin_ids)) style="display: none;" @endif
-                           onclick="addfollowupgroup('{{$get['followup_group_id']}}','{{$item->id}}','{{$item->realname}}')"
-                           class="btn-sm btn-primary w40 add add-{{ $item->id }}">
-                            <i class="fa fa-plus-square"></i>
-                        </a>
-                        <a href="javascript:void(0);" data-id="{{$item->id}}"
-                           @if(in_array($item->id,$admin_ids)) style="display: none;" @endif
-                           onclick="deletefollowupgroup('{{$get['followup_group_id']}}','{{$item->id}}','{{$item->realname}}')"
-                           class="btn-sm btn-primary w40 delete-{{ $item->id }}">
-                            <i class="fa fa-trash-o"></i>
-                        </a>
-                    </td>
-                </tr>
-            @endforeach
-            @if($list->hasPages() > 0)
-                <tr>
-                    <td colspan="4" align="center"> {!! $list->render() !!}</td>
+            </thead>
+            @if ($list->isNotEmpty())
+                <tbody>
+                @foreach($list as $item)
+                    <tr>
+                        <td align="center">{{ $item->user_number }}</td>
+                        <td align="center">{{ $item->realname }}</td>
+                        <td align="center">{{ $item->hospital->hospital_name}}</td>
+                        <td align="center">{{ $item->department->name}}</td>
+                        <td align="center">
+                            <a href="javascript:void(0);" data-id="{{$item->id}}"
+                               @if(!in_array($item->id,$admin_ids)) style="display: none;" @endif
+                               onclick="addfollowupgroup('{{$get['followup_group_id']}}','{{$item->id}}','{{$item->realname}}')"
+                               class="btn-sm btn-primary w40 add add-{{ $item->id }}">
+                                <i class="fa fa-plus-square"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-id="{{$item->id}}"
+                               @if(in_array($item->id,$admin_ids)) style="display: none;" @endif
+                               onclick="deletefollowupgroup('{{$get['followup_group_id']}}','{{$item->id}}','{{$item->realname}}')"
+                               class="btn-sm btn-primary w40 delete-{{ $item->id }}">
+                                <i class="fa fa-trash-o"></i>
+                            </a>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+                @if($list->hasPages() > 0)
+                    <tr>
+                        <td colspan="5" align="center"> {!! $list->render() !!}</td>
+                    </tr>
+                @endif
+            @else
+                <tr class="odd">
+                    <td colspan="5" class="text-center" valign="top">无数据</td>
                 </tr>
             @endif
-        @else
-            <tr class="odd">
-                <td colspan="4" class="text-center" valign="top">无数据</td>
-            </tr>
-        @endif
-    </table>
+        </table>
+    </div>
     <script type="text/javascript">
         $(document).ready(function () {
             init();
@@ -195,6 +165,4 @@
             return false;
         }
     </script>
-</div>
-</body>
-</html>
+@endsection

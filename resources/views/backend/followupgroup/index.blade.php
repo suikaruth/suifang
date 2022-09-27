@@ -13,6 +13,7 @@
         <div class="box-header">
             <div class="searchbar">
                 <form method="get">
+                    @include('backend.search_common.hospitalbygroup')
                     <div class="input-group">
                         <input class="form-control" name="name" placeholder="随访组名称" value="{{$get['name']}}" autocomplete="off">
                     </div>
@@ -31,6 +32,8 @@
                 <tr>
                     <th><input type="checkbox" class="selectAll" data-select="0"/></th>
                     <th>ID</th>
+                    <th>随访组医院</th>
+                    <th>随访组科室</th>
                     <th>随访组名称</th>
                     <th>创建时间</th>
                     <th>操作</th>
@@ -42,6 +45,8 @@
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}"/></td>
                             <td>{{ $item->id }}</td>
+                            <td>{!! $item->hospital_name !!} </td>
+                            <td>{!! $item->department_name !!}</td>
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->created_at }}</td>
                             <td>

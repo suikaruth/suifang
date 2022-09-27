@@ -18,15 +18,33 @@ class FollowupGroupLogic extends BaseLogic
     /**
      * 列表
      */
-    public function getList($request,$is_except_role,$group_ids,$page = 20)
+    public function getList($request,$hospital_id = '',$page = 20)
     {
+        //查询医院、科室下的随访组数据
+        $hospital_id = $request->input('hospital_id')??$hospital_id;
+        $department_id = $request->input('department_id')??'';
+
+        $all = true;
+        if($hospital_id){
+            $all = false;
+            $groups = getGroupsByHospital($hospital_id);
+            $group_id = $groups->pluck('followup_group_id')->unique()->all();
+        }
+
+        if($department_id){
+            $all = false;
+            $groups = getGroupsByDepartment($department_id);
+            $group_id = $groups->pluck('id')->unique()->all();
+        }
+
+
         $name = $request->input('name');
-        $list = $this->model
+        $list = $this->model->with(['departments.hospital'])
             ->when($name, function ($query) use ($name) {
                 return $query->where('name', 'like', '%' . $name . '%');
             })
-            ->when(!$is_except_role, function ($query) use ($group_ids){
-                return $query->whereIn('id', $group_ids);
+            ->when(!$all, function ($query) use ($group_id) {
+                return $query->whereIn('id', $group_id);
             })
             ->paginate($page);
 

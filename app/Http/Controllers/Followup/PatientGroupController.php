@@ -30,8 +30,8 @@ class PatientGroupController extends BackendController
 
         foreach ($list as &$v){
             $hospitals = $v->followupgroup->departments->pluck('hospital')->pluck('hospital_name')->unique()->toArray();
-            $v['hospital_name'] = implode(',',$hospitals);
-            $v['department_name'] = implode(',',$v->followupgroup->departments->pluck('name')->toArray());
+            $v['hospital_name'] = implode('<br>',$hospitals);
+            $v['department_name'] = implode('<br>',$v->followupgroup->departments->pluck('name')->toArray());
         }
         unset($v);
 

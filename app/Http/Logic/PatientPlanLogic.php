@@ -139,7 +139,7 @@ class PatientPlanLogic extends Base
         $list = DB::table('zpd_patient_plan as a')
             ->leftJoin('zpd_patient as b', 'b.patientid', '=', 'a.patient_id')
             ->leftJoin('zpd_followup as g', 'g.id', '=', 'a.template_id')
-            ->leftJoin('zpd_followup_group as c', 'c.id', '=', 'g.followup_group_id')
+            ->leftJoin('zpd_followup_group as c', 'c.id', '=', 'a.followup_group_id')
             ->leftJoin('zpd_hospital as d', 'd.zpd_hospital_id', '=', 'b.hospital_id')
             ->leftJoin('zpd_department as e', 'e.depart_id', '=', 'b.department_id')
             ->leftJoin('zpd_plan as f', 'f.id', '=', 'a.plan_id')

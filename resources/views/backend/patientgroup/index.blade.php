@@ -53,8 +53,8 @@
                     @foreach($list as $item)
                         <tr>
                             <td><input type="checkbox" name="ids[]" value="{{$item->id}}" /></td>
-                            <th>{{ $item->hospital_name}}</th>
-                            <th>{{ $item->department_name}}</th>
+                            <th>{!! $item->hospital_name !!}</th>
+                            <th>{!! $item->department_name !!}</th>
                             <td>{{ $item->followupgroup->name }}</td>
                             <td>{{ $item->name }}</td>
                             <td>

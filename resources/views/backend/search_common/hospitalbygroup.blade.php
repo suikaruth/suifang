@@ -17,7 +17,7 @@
     </select>
 </div>
 
-<div class="input-group">
+<div class="input-group" @if($dn) style="display: none!important;" @endif>
     <select name="group_id" id="followup_group_id_without" class="form-control">
         <option value="">请选择随访组</option>
         @if($get['group_id'] || $get['department_id'])

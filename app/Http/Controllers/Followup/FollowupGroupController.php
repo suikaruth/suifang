@@ -26,9 +26,18 @@ class FollowupGroupController extends BackendController
      */
     public function index(Request $request)
     {
-        $list = $this->logic->getList($request,$this->is_except_role,$this->group_ids);
+        $list = $this->logic->getList($request,$this->hospital_id);
+
+        foreach ($list as &$v){
+            $hospitals = $v->departments->pluck('hospital')->pluck('hospital_name')->unique()->toArray();
+            $v['hospital_name'] = implode('<br>',$hospitals);
+            $v['department_name'] = implode('<br>',$v->departments->pluck('name')->toArray());
+        }
+        unset($v);
+
         $list->appends($_GET);
-        return admin_view('followupgroup.index', compact('list'));
+        $dn = true;
+        return admin_view('followupgroup.index', compact('list','dn'));
     }
 
     /**

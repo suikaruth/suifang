@@ -293,7 +293,11 @@
         });
 
         $('.add_new').click(function () {
-         
+            var hospital_id = $('#hospital_id').val();
+            if(!hospital_id){
+                layer.msg('请选择所属医院');
+                return false;
+            }
             layer.open({
                 type: 2,
                 title: '新增问题',
@@ -314,7 +318,14 @@
                     $.ajax({
                         url: "/followup/question/edit",
                         type: "post",
-                        data: {disease_id:data['disease_id'],question:data['question'],question1:data['question1'],type:data['type'],value:data['value'],},
+                        data: {
+                            hospital_id:hospital_id,
+                            disease_id:data['disease_id'],
+                            question:data['question'],
+                            question1:data['question1'],
+                            type:data['type'],
+                            value:data['value'],
+                        },
                         success: function (return_data) {
                             if (return_data['code']==200){
                                 if (data['type'] == 3) {

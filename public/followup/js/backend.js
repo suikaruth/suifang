@@ -109,6 +109,12 @@ $(function () {
                 area: [width, height],
                 shade:0.3,
                 content: url,
+                cancel: function () {
+                    //右上角关闭回调
+                    if (url.indexOf('followup/schedule/show') != -1) {
+                        window.parent.location.reload(); //父窗口刷新
+                    }
+                }
             });
         });
     });
