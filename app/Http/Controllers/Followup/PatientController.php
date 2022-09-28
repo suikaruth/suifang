@@ -197,7 +197,7 @@ class PatientController extends BackendController
         $group_ids = FollowupGroupDepartment::query()->where('depart_id',$info['department_id'])->pluck('followup_group_id')->toArray();
 
         $logic = new FollowupGroupLogic();
-        $list = $logic->getList($request,$this->is_except_role,$group_ids);
+        $list = $logic->getListByGroup($request,$group_ids);
         if (count($list) > 0) {
             foreach ($list as &$item) {
                 //判断是否已增加

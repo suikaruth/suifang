@@ -64,4 +64,19 @@ class FollowupGroupLogic extends BaseLogic
         }
     }
 
+    public function getListByGroup($request,$group_ids=[])
+    {
+        $name = $request->input('name');
+        $list = $this->model->with(['departments.hospital'])
+            ->whereIn('id', $group_ids)
+            ->when($name, function ($query) use ($name) {
+                return $query->where('name', 'like', '%' . $name . '%');
+            })
+            ->paginate(20);
+
+        return $list;
+
+    }
+
+
 }
