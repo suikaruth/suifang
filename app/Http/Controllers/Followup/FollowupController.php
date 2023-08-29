@@ -189,7 +189,11 @@ class FollowupController extends BackendController
                 ->toArray();
 
             $list[$key]['disease'] = implode(',', $disease);
-            $list[$key]['xuanjiao'] = \GuzzleHttp\json_decode($list[$key]['xuanjiao'],true);
+            
+            if($list[$key]['xuanjiao']){
+                $list[$key]['xuanjiao'] = \GuzzleHttp\json_decode($list[$key]['xuanjiao'],true);
+            }
+
         }
         $list->appends($disease_list);
 
